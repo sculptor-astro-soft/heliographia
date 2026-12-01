@@ -10,6 +10,8 @@
 #include "frameimg.h"
 #include "session.h"
 #include "version.h"
+#include "splash.h"
+#include "splash_img.h"
 #include "../core/ephem.h"
 
 #include <gdk/gdkkeysyms.h>
@@ -1348,10 +1350,17 @@ int main(int argc, char **argv)
     config_load(a);
     load_theme(a, argv[0]);
     gtk_init(&argc, &argv);
+    static const SplashText st = { "Heliographia", "Sunspots, drawn and counted",
+        "Observación de manchas solares y número de Wolf: sesiones de varias imágenes sobre el disco, grupos con k "
+        "personal y el seguimiento de la actividad del Sol.", HG_VERSION };
+    splash_show(splash_png, sizeof splash_png, &st);
+    splash_step(0.3, "Leyendo los instrumentos…");
     char ip[1200];
     snprintf(ip, sizeof ip, "%s/instruments.json", hg_data_dir());
     hg_instruments_load(ip, &a->instr);
+    splash_step(0.6, "Armando la ventana…");
     build(a);
+    splash_close();
     gtk_widget_show_all(a->win);
     app_refresh_cards(a);
     int n;
