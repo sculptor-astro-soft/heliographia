@@ -13,6 +13,7 @@
 #include "splash.h"
 #include "splash_img.h"
 #include "../core/ephem.h"
+#include "i18n.h"
 
 #include <gdk/gdkkeysyms.h>
 #include <math.h>
@@ -108,11 +109,11 @@ static int editable(App *a)
 static void update_mode(App *a)
 {
     char s[200] = "";
-    if (a->obs && a->obs->sealed) snprintf(s, sizeof s, "Sellada: solo se agregan notas (A)");
+    if (a->obs && a->obs->sealed) snprintf(s, sizeof s, _("Sellada: solo se agregan notas (A)"));
     else if (a->mark && a->view == VIEW_FRAME)
-        snprintf(s, sizeof s, "MARCAR — clic: umbra · Mayús+clic: poro · clic derecho: borrar%s",
-                 a->active_group < 0 ? " · próximo clic: grupo nuevo" : "");
-    else if (a->view == VIEW_DISK) snprintf(s, sizeof s, "Disco — arrastrá un cuadro sin limbo para ubicarlo");
+        snprintf(s, sizeof s, _("MARCAR — clic: umbra · Mayús+clic: poro · clic derecho: borrar%s"),
+                 a->active_group < 0 ? _(" · próximo clic: grupo nuevo") : "");
+    else if (a->view == VIEW_DISK) snprintf(s, sizeof s, _("Disco — arrastrá un cuadro sin limbo para ubicarlo"));
     gtk_label_set_text(GTK_LABEL(a->mode_label), s);
 }
 
@@ -122,7 +123,7 @@ void app_changed(App *a)
     char err[256];
     hg_obs_drop_empty_groups(a->obs);
     if (a->active_group > 0 && !hg_obs_group(a->obs, a->active_group)) a->active_group = 0;
-    if (hg_save(a->obs, err, sizeof err) != 0) hg_message(a, GTK_MESSAGE_ERROR, "No se pudo guardar: %s", err);
+    if (hg_save(a->obs, err, sizeof err) != 0) hg_message(a, GTK_MESSAGE_ERROR, _("No se pudo guardar: %s"), err);
     update_card(a);
     refresh_side(a);
     gtk_widget_queue_draw(a->area);
@@ -147,7 +148,7 @@ static char *card_text(const HgObs *o)
     else snprintf(rs, sizeof rs, "%s", hg_band_name(o->instr.band));
     char *t = g_strdup_printf("<b>%02d-%s %02d:%02d</b>%s\n<small>%s</small>\n%s · g %d · f %d%s", dd,
                               MONTHS[(mo + 11) % 12], h, mi, o->sealed ? "  \xf0\x9f\x94\x92" : "", name, rs, g, f,
-                              o->nframes ? "" : " · sin cuadros");
+                              o->nframes ? "" : _(" · sin cuadros"));
     g_free(name);
     return t;
 }
@@ -195,7 +196,7 @@ void app_refresh_cards(App *a)
         char err[256];
         HgObs *o = hg_obs_load(v[i], err, sizeof err);
         rows[i].dir = g_strdup(v[i]);
-        if (!o) { rows[i].key = g_strdup("(ilegibles)"); rows[i].text = g_strdup(base_name(v[i])); continue; }
+        if (!o) { rows[i].key = g_strdup(_("(ilegibles)")); rows[i].text = g_strdup(base_name(v[i])); continue; }
         int y, mo, dd, h, mi;
         double s;
         hg_cal(o->jd + 0.5 / 86400.0, &y, &mo, &dd, &h, &mi, &s);
@@ -204,7 +205,7 @@ void app_refresh_cards(App *a)
         switch (a->group_by) {
         case GROUP_BY_INSTRUMENT: rows[i].key = g_strdup(o->instr.name[0] ? o->instr.name : o->instrument); break;
         case GROUP_BY_BAND: rows[i].key = g_strdup(hg_band_name(o->instr.band)); break;
-        case GROUP_BY_CARRINGTON: rows[i].key = g_strdup_printf("Rotación %d", e.carrington); break;
+        case GROUP_BY_CARRINGTON: rows[i].key = g_strdup_printf(_("Rotación %d"), e.carrington); break;
         default: rows[i].key = g_strdup_printf("%s %d", MONTHS[(mo + 11) % 12], y);
         }
         rows[i].text = card_text(o);
@@ -280,7 +281,7 @@ void app_open_obs(App *a, const char *dir)
 {
     char err[256];
     HgObs *o = hg_obs_load(dir, err, sizeof err);
-    if (!o) { hg_message(a, GTK_MESSAGE_ERROR, "No se pudo abrir la observación: %s", err); return; }
+    if (!o) { hg_message(a, GTK_MESSAGE_ERROR, _("No se pudo abrir la observación: %s"), err); return; }
     hg_obs_free(a->obs);
     a->obs = o;
     a->active_group = 0;
@@ -301,15 +302,15 @@ static void refresh_frames(App *a)
     gtk_list_store_clear(a->frames);
     for (int i = 0; a->obs && i < a->obs->nframes; i++) {
         const HgFrame *fr = &a->obs->frames[i];
-        static const char *pl[] = { "<span foreground='#b00000'>sin ubicar</span>", "limbo", "por manchas", "a mano" };
+        static const char *pl[] = { N_("<span foreground='#b00000'>sin ubicar</span>"), N_("limbo"), N_("por manchas"), N_("a mano") };
         char *name = g_markup_escape_text(base_name(fr->path), -1);
         char extra[96] = "";
-        if (fr->placement == HG_PLACE_LIMB) snprintf(extra, sizeof extra, " · arco %.0f° · rms %.2f", fr->span_deg, fr->rms);
+        if (fr->placement == HG_PLACE_LIMB) snprintf(extra, sizeof extra, _(" · arco %.0f° · rms %.2f"), fr->span_deg, fr->rms);
         int n = 0;
         for (int j = 0; j < a->obs->nspots; j++) n += a->obs->spots[j].frame == i;
         char marks[32] = "";
-        if (n) snprintf(marks, sizeof marks, " · %d marcas", n);
-        char *t = g_strdup_printf("<b>%d</b>  %s\n<small>%s%s%s</small>", i + 1, name, pl[fr->placement & 3], extra,
+        if (n) snprintf(marks, sizeof marks, _(" · %d marcas"), n);
+        char *t = g_strdup_printf("<b>%d</b>  %s\n<small>%s%s%s</small>", i + 1, name, _(pl[fr->placement & 3]), extra,
                                   marks);
         GdkPixbuf *pb = hg_frame_thumb_cached(a->obs->dir, fr->path, HG_FRAME_THUMB);
         GtkTreeIter it;
@@ -345,12 +346,12 @@ static void set_frame(App *a, int idx)
     a->cur = idx;
     HgFrameInfo info;
     char err[256];
-    status(a, "Leyendo %s…", base_name(a->obs->frames[idx].path));
+    status(a, _("Leyendo %s…"), base_name(a->obs->frames[idx].path));
     pump();
     if (hg_frame_load(a->obs->frames[idx].path, &a->img, &info, err, sizeof err) != 0)
-        status(a, "No se pudo leer %s: %s", a->obs->frames[idx].path, err);
+        status(a, _("No se pudo leer %s: %s"), a->obs->frames[idx].path, err);
     else
-        status(a, "Cuadro %d de %d: %s (%dx%d)", idx + 1, a->obs->nframes, base_name(a->obs->frames[idx].path), info.w, info.h);
+        status(a, _("Cuadro %d de %d: %s (%dx%d)"), idx + 1, a->obs->nframes, base_name(a->obs->frames[idx].path), info.w, info.h);
     build_lut(a);
     a->fit = 1;
     a->view = VIEW_FRAME;
@@ -379,7 +380,7 @@ static void refresh_side(App *a)
     a->filling = 1;
     gtk_list_store_clear(a->groups);
     if (!o) {
-        gtk_label_set_markup(GTK_LABEL(a->title_label), "<b>Sin observación</b> — N crea una nueva");
+        gtk_label_set_markup(GTK_LABEL(a->title_label), _("<b>Sin observación</b> — N crea una nueva"));
         gtk_label_set_text(GTK_LABEL(a->totals_label), "");
         gtk_label_set_text(GTK_LABEL(a->seal_label), "");
         gtk_label_set_text(GTK_LABEL(a->limb_label), "");
@@ -391,7 +392,7 @@ static void refresh_side(App *a)
     HgSunEphem e;
     hg_sun_ephem(o->jd, &e);
     char *nm = g_markup_escape_text(o->instr.name, -1), *ob = g_markup_escape_text(o->observer, -1);
-    char *t = g_strdup_printf("<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · %.1f″</small>",
+    char *t = g_strdup_printf(_("<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · %.1f″</small>"),
                               d, nm, ob, e.P, e.B0, e.L0, e.carrington, e.sd_arcsec);
     gtk_label_set_markup(GTK_LABEL(a->title_label), t);
     g_free(t); g_free(nm); g_free(ob);
@@ -403,7 +404,7 @@ static void refresh_side(App *a)
         int f = hg_group_count(o, g->id), np = 0;
         for (int j = 0; j < o->nspots; j++) np += o->spots[j].group == g->id && o->spots[j].type == HG_SPOT_PORE;
         char pores[32] = "";
-        if (np) snprintf(pores, sizeof pores, " (%d poro%s)", np, np > 1 ? "s" : "");
+        if (np) snprintf(pores, sizeof pores, ngettext(" (%d poro)", " (%d poros)", np), np);
         char *s = g_strdup_printf("<b>%d</b>   f %d%s%s%s", g->number, f, pores, g->zurich[0] ? "   " : "", g->zurich);
         gtk_list_store_append(a->groups, &it);
         gtk_list_store_set(a->groups, &it, GR_ID, g->id, GR_TEXT, s, -1);
@@ -416,9 +417,9 @@ static void refresh_side(App *a)
     hg_obs_count(o, &g, &f);
     if (hg_band_photosphere(o->instr.band)) {
         t = g_strdup_printf("<span size='xx-large'><b>R %.1f</b></span>\ng %d · f %d · k %.3f%s", hg_obs_r(o), g, f,
-                            hg_obs_k(o), o->instr.k_provisional && !o->sealed ? " (provisional)" : "");
+                            hg_obs_k(o), o->instr.k_provisional && !o->sealed ? _(" (provisional)") : "");
     } else {
-        t = g_strdup_printf("<b>g %d · f %d</b>\n<small>%s: banda cromosférica,\nno da número de Wolf</small>", g, f,
+        t = g_strdup_printf(_("<b>g %d · f %d</b>\n<small>%s: banda cromosférica,\nno da número de Wolf</small>"), g, f,
                             hg_band_name(o->instr.band));
     }
     gtk_label_set_markup(GTK_LABEL(a->totals_label), t);
@@ -427,10 +428,9 @@ static void refresh_side(App *a)
     if (o->sealed) {
         hg_fmt_iso(o->sealed_jd, d, sizeof d, ' ');
         char notes[48] = "";
-        if (o->nnotes) snprintf(notes, sizeof notes, "\n%d nota%s agregada%s", o->nnotes, o->nnotes > 1 ? "s" : "",
-                                o->nnotes > 1 ? "s" : "");
-        t = g_strdup_printf("\xf0\x9f\x94\x92 Sellada el %s UT%s", d, notes);
-    } else t = g_strdup("Abierta — C la sella");
+        if (o->nnotes) snprintf(notes, sizeof notes, ngettext("\n%d nota agregada", "\n%d notas agregadas", o->nnotes), o->nnotes);
+        t = g_strdup_printf(_("\xf0\x9f\x94\x92 Sellada el %s UT%s"), d, notes);
+    } else t = g_strdup(_("Abierta — C la sella"));
     gtk_label_set_text(GTK_LABEL(a->seal_label), t);
     g_free(t);
 
@@ -439,22 +439,22 @@ static void refresh_side(App *a)
     if (a->cur >= 0 && a->cur < o->nframes) {
         const HgFrame *fr = &o->frames[a->cur];
         if (fr->placement == HG_PLACE_LIMB)
-            t = g_strdup_printf("Centro (%.1f, %.1f)\nRadio %.1f px%s\nrms %.2f px · %d puntos · arco %.0f°",
-                                fr->cx + 1, fr->cy + 1, fr->r, fabs(fr->r - R) < 0.01 ? " (fijo)" : "", fr->rms,
+            t = g_strdup_printf(_("Centro (%.1f, %.1f)\nRadio %.1f px%s\nrms %.2f px · %d puntos · arco %.0f°"),
+                                fr->cx + 1, fr->cy + 1, fr->r, fabs(fr->r - R) < 0.01 ? _(" (fijo)") : "", fr->rms,
                                 fr->npoints, fr->span_deg);
         else if (fr->placement == HG_PLACE_MANUAL)
-            t = g_strdup_printf("Ubicado a mano\ncentro (%.1f, %.1f), radio %.1f px", fr->cx + 1, fr->cy + 1, fr->r);
-        else t = g_strdup("Sin ubicar.\nL busca el limbo; si no se ve,\nubicalo a mano en la vista Disco (2).");
+            t = g_strdup_printf(_("Ubicado a mano\ncentro (%.1f, %.1f), radio %.1f px"), fr->cx + 1, fr->cy + 1, fr->r);
+        else t = g_strdup(_("Sin ubicar.\nL busca el limbo; si no se ve,\nubicalo a mano en la vista Disco (2)."));
     } else t = g_strdup("");
-    char *full = R > 0 ? g_strdup_printf("%s\n<small>Radio esperado %.1f px (%.4f″/px)</small>", t, R,
+    char *full = R > 0 ? g_strdup_printf(_("%s\n<small>Radio esperado %.1f px (%.4f″/px)</small>"), t, R,
                                          hg_instrument_scale(&o->instr))
-                       : g_strdup_printf("%s\n<small>Escala desconocida: radio libre</small>", t);
+                       : g_strdup_printf(_("%s\n<small>Escala desconocida: radio libre</small>"), t);
     gtk_label_set_markup(GTK_LABEL(a->limb_label), full);
     g_free(full);
     g_free(t);
     gtk_widget_set_sensitive(a->fixed_check, R > 0);
     if (a->last_scale > 0) {
-        t = g_strdup_printf("Usar %.4f″/px en el instrumento", a->last_scale);
+        t = g_strdup_printf(_("Usar %.4f″/px en el instrumento"), a->last_scale);
         gtk_button_set_label(GTK_BUTTON(a->calib_btn), t);
         g_free(t);
         gtk_widget_show(a->calib_btn);
@@ -489,7 +489,7 @@ static void act_limb(App *a, int all)
         HgLimbFit fit;
         if (i == a->cur && a->img) img = a->img;
         else {
-            status(a, "Limbo: cuadro %d de %d…", i + 1, a->obs->nframes);
+            status(a, _("Limbo: cuadro %d de %d…"), i + 1, a->obs->nframes);
             pump();
             if (hg_frame_load(a->obs->frames[i].path, &img, &info, err, sizeof err) != 0) continue;
         }
@@ -501,12 +501,12 @@ static void act_limb(App *a, int all)
                 hg_sun_ephem(jd, &e);
                 a->last_scale = e.sd_arcsec / fit.r;
             }
-            if (!all) status(a, "Limbo encontrado: radio %.1f px, rms %.2f px, arco %.0f°%s%s", fit.r, fit.rms,
+            if (!all) status(a, _("Limbo encontrado: radio %.1f px, rms %.2f px, arco %.0f°%s%s"), fit.r, fit.rms,
                              fit.span_deg, fit.msg[0] ? " — " : "", fit.msg);
-        } else if (!all) status(a, "Cuadro %d: %s", i + 1, fit.msg);
+        } else if (!all) status(a, _("Cuadro %d: %s"), i + 1, fit.msg);
         if (img != a->img) pm_image_free(img);
     }
-    if (all) status(a, "Limbo encontrado en %d de %d cuadros", found, to - from);
+    if (all) status(a, _("Limbo encontrado en %d de %d cuadros"), found, to - from);
     refresh_frames(a);
     app_changed(a);
 }
@@ -515,8 +515,8 @@ static void act_calibrate(App *a)
 {
     if (!a->obs || !(a->last_scale > 0)) return;
     HgInstrument *in = hg_instruments_find(&a->instr, a->obs->instrument);
-    if (!hg_confirm(a, "¿Guardar la escala %.4f″/px en «%s»?\n\nSe usa para el radio fijo de las próximas búsquedas "
-                       "del limbo con este instrumento.", a->last_scale, a->obs->instr.name))
+    if (!hg_confirm(a, _("¿Guardar la escala %.4f″/px en «%s»?\n\nSe usa para el radio fijo de las próximas búsquedas "
+                       "del limbo con este instrumento."), a->last_scale, a->obs->instr.name))
         return;
     if (in) in->scale = a->last_scale;
     a->obs->instr.scale = a->last_scale;
@@ -528,19 +528,19 @@ static void act_calibrate(App *a)
 static void act_import(App *a)
 {
     if (!a->obs) { if (!hg_new_obs_dialog(a)) return; }
-    if (!editable(a)) { hg_message(a, GTK_MESSAGE_INFO, "La observación está sellada: no se agregan cuadros."); return; }
-    GtkWidget *d = gtk_file_chooser_dialog_new("Importar imágenes de la sesión", GTK_WINDOW(a->win),
+    if (!editable(a)) { hg_message(a, GTK_MESSAGE_INFO, _("La observación está sellada: no se agregan cuadros.")); return; }
+    GtkWidget *d = gtk_file_chooser_dialog_new(_("Importar imágenes de la sesión"), GTK_WINDOW(a->win),
                                                GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
                                                GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
     gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(d), TRUE);
     GtkFileFilter *f = gtk_file_filter_new();
-    gtk_file_filter_set_name(f, "Imágenes (FITS, PNG, JPG, TIFF, BMP)");
+    gtk_file_filter_set_name(f, _("Imágenes (FITS, PNG, JPG, TIFF, BMP)"));
     const char *pats[] = { "*.fit", "*.fits", "*.fts", "*.FIT", "*.FITS", "*.png", "*.PNG", "*.jpg", "*.jpeg",
                            "*.JPG", "*.tif", "*.tiff", "*.TIF", "*.bmp", "*.BMP" };
     for (size_t i = 0; i < sizeof pats / sizeof *pats; i++) gtk_file_filter_add_pattern(f, pats[i]);
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(d), f);
     f = gtk_file_filter_new();
-    gtk_file_filter_set_name(f, "Todos los archivos");
+    gtk_file_filter_set_name(f, _("Todos los archivos"));
     gtk_file_filter_add_pattern(f, "*");
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(d), f);
     GSList *files = NULL;
@@ -553,7 +553,7 @@ static void act_import(App *a)
     for (GSList *l = files; l; l = l->next, n++) {
         char err[256];
         HgLimbFit fit;
-        status(a, "Importando %d de %d: %s…", n + 1, total, base_name(l->data));
+        status(a, _("Importando %d de %d: %s…"), n + 1, total, base_name(l->data));
         pump();
         int idx = hg_import_file(a->obs, l->data, fixed, &fit, err, sizeof err);
         if (idx < 0) g_string_append_printf(bad, "%s: %s\n", base_name(l->data), err);
@@ -561,9 +561,9 @@ static void act_import(App *a)
         g_free(l->data);
     }
     g_slist_free(files);
-    status(a, "Importados %d de %d cuadros, %d con el limbo ubicado", ok, total, limb);
-    if (bad->len) hg_message(a, GTK_MESSAGE_WARNING, "Algunas imágenes no se agregaron:\n\n%s\nUna observación usa un "
-                             "solo instrumento: otro instrumento es otra observación.", bad->str);
+    status(a, _("Importados %d de %d cuadros, %d con el limbo ubicado"), ok, total, limb);
+    if (bad->len) hg_message(a, GTK_MESSAGE_WARNING, _("Algunas imágenes no se agregaron:\n\n%s\nUna observación usa un "
+                             "solo instrumento: otro instrumento es otra observación."), bad->str);
     g_string_free(bad, TRUE);
     app_changed(a);
     refresh_frames(a);
@@ -575,8 +575,8 @@ static void act_import(App *a)
 static void act_remove_frame(App *a)
 {
     if (!editable(a) || a->cur < 0) return;
-    if (!hg_confirm(a, "¿Quitar el cuadro %d (%s) de la observación?\n\nEl archivo no se borra. Las marcas hechas en él "
-                       "quedan en el disco.", a->cur + 1, base_name(a->obs->frames[a->cur].path)))
+    if (!hg_confirm(a, _("¿Quitar el cuadro %d (%s) de la observación?\n\nEl archivo no se borra. Las marcas hechas en él "
+                       "quedan en el disco."), a->cur + 1, base_name(a->obs->frames[a->cur].path)))
         return;
     hg_obs_remove_frame(a->obs, a->cur);
     if (a->img) { pm_image_free(a->img); a->img = NULL; }
@@ -592,8 +592,8 @@ static void act_seal(App *a)
     if (!a->obs || a->obs->sealed) return;
     int g, f;
     hg_obs_count(a->obs, &g, &f);
-    if (!hg_confirm(a, "¿Sellar la observación?\n\ng %d · f %d · R %.1f\n\nDespués del sello la observación queda "
-                       "cerrada: no se cambian cuadros, manchas ni grupos. Se pueden agregar notas.", g, f, hg_obs_r(a->obs)))
+    if (!hg_confirm(a, _("¿Sellar la observación?\n\ng %d · f %d · R %.1f\n\nDespués del sello la observación queda "
+                       "cerrada: no se cambian cuadros, manchas ni grupos. Se pueden agregar notas."), g, f, hg_obs_r(a->obs)))
         return;
     hg_obs_seal(a->obs);
     a->mark = 0;
@@ -613,7 +613,7 @@ static void merge_into(GtkMenuItem *mi, App *a)
 static void act_merge(App *a)
 {
     if (!editable(a) || a->active_group <= 0 || a->obs->ngroups < 2) {
-        status(a, "Elegí un grupo en la lista para unirlo con otro");
+        status(a, _("Elegí un grupo en la lista para unirlo con otro"));
         return;
     }
     GtkWidget *m = gtk_menu_new();
@@ -622,7 +622,7 @@ static void act_merge(App *a)
         HgGroup *g = &a->obs->groups[i];
         if (g->id == a->active_group) continue;
         char t[64];
-        snprintf(t, sizeof t, "Unir el %d con el grupo %d", act ? act->number : 0, g->number);
+        snprintf(t, sizeof t, _("Unir el %d con el grupo %d"), act ? act->number : 0, g->number);
         GtkWidget *it = gtk_menu_item_new_with_label(t);
         g_object_set_data(G_OBJECT(it), "group", GINT_TO_POINTER(g->id));
         g_signal_connect(it, "activate", G_CALLBACK(merge_into), a);
@@ -704,8 +704,8 @@ static void draw_frame(App *a, cairo_t *cr, int W, int H)
     if (!a->img) {
         cairo_set_source_rgb(cr, 0.7, 0.7, 0.7);
         cairo_move_to(cr, 20, 30);
-        cairo_show_text(cr, a->obs ? (a->obs->nframes ? "No se pudo leer el cuadro" : "Sin cuadros: I importa las imágenes de la sesión")
-                                   : "N crea una observación nueva");
+        cairo_show_text(cr, a->obs ? (a->obs->nframes ? _("No se pudo leer el cuadro") : _("Sin cuadros: I importa las imágenes de la sesión"))
+                                   : _("N crea una observación nueva"));
         return;
     }
     PmView v = frame_view(a, W, H);
@@ -779,7 +779,7 @@ static void draw_frame(App *a, cairo_t *cr, int W, int H)
         cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
         cairo_set_font_size(cr, 13);
         cairo_move_to(cr, 16, 24);
-        cairo_show_text(cr, "Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista Disco (2)");
+        cairo_show_text(cr, _("Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista Disco (2)"));
     }
 }
 
@@ -804,7 +804,7 @@ static void draw_disk_view(App *a, cairo_t *cr, int W, int H)
     cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
     cairo_set_font_size(cr, 11);
     cairo_move_to(cr, 10, H - 10);
-    cairo_show_text(cr, "Orientación de la imagen (x a la derecha, y arriba). Las coordenadas heliográficas llegan en la 0.3.");
+    cairo_show_text(cr, _("Orientación de la imagen (x a la derecha, y arriba). Las coordenadas heliográficas llegan en la 0.3."));
 }
 
 static gboolean on_expose(GtkWidget *w, GdkEventExpose *ev, App *a)
@@ -859,9 +859,9 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *ev, App *a)
         /* arrastrar el cuadro actual si no está ubicado por limbo */
         if (editable(a) && a->cur >= 0 && ev->button == 1) {
             HgFrame *fr = &a->obs->frames[a->cur];
-            if (fr->placement == HG_PLACE_LIMB) { status(a, "El cuadro %d está ubicado por el limbo", a->cur + 1); return TRUE; }
+            if (fr->placement == HG_PLACE_LIMB) { status(a, _("El cuadro %d está ubicado por el limbo"), a->cur + 1); return TRUE; }
             if (!(fr->r > 0)) fr->r = hg_ref_radius(a->obs);
-            if (!(fr->r > 0)) { status(a, "Sin escala ni limbo en otro cuadro: no se sabe el radio del disco"); return TRUE; }
+            if (!(fr->r > 0)) { status(a, _("Sin escala ni limbo en otro cuadro: no se sabe el radio del disco")); return TRUE; }
             a->moving_frame = TRUE;
         }
         return TRUE;
@@ -881,12 +881,12 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *ev, App *a)
         return TRUE;
     }
     if (a->mark && ev->button == 1 && editable(a)) {
-        if (!placed) { status(a, "Primero ubicá el cuadro: L busca el limbo"); return TRUE; }
+        if (!placed) { status(a, _("Primero ubicá el cuadro: L busca el limbo")); return TRUE; }
         if (near > 0) {
             HgSpot *s = hg_obs_spot(a->obs, near);
             a->selected_spot = near;
             a->active_group = s->group;
-            if (s->frame != a->cur && s->frame >= 0) status(a, "Esa mancha ya está marcada desde el cuadro %d", s->frame + 1);
+            if (s->frame != a->cur && s->frame >= 0) status(a, _("Esa mancha ya está marcada desde el cuadro %d"), s->frame + 1);
             refresh_side(a);
             gtk_widget_queue_draw(w);
             return TRUE;
@@ -935,7 +935,7 @@ static gboolean on_motion(GtkWidget *w, GdkEventMotion *ev, App *a)
         }
         double u = (ev->x - x0) / rad, v = -(ev->y - y0) / rad, rho = hypot(u, v);
         if (rho <= 1) status(a, "u %+.3f  v %+.3f   ρ %.3f   μ %.3f", u, v, rho, sqrt(1 - rho * rho));
-        else status(a, "fuera del disco (ρ %.3f)", rho);
+        else status(a, _("fuera del disco (ρ %.3f)"), rho);
         return TRUE;
     }
     if (!a->img) return TRUE;
@@ -953,10 +953,10 @@ static gboolean on_motion(GtkWidget *w, GdkEventMotion *ev, App *a)
     int ix = (int)floor(x + 0.5), iy = (int)floor(y + 0.5);
     float val = pm_image_get(a->img, 0, ix, iy);
     char s[256];
-    int n = snprintf(s, sizeof s, "x %d  y %d   valor %.0f", ix + 1, iy + 1, val);
+    int n = snprintf(s, sizeof s, _("x %d  y %d   valor %.0f"), ix + 1, iy + 1, val);
     if (frame_placed(a) && hg_frame_to_disk(a->obs, a->cur, x, y, &u, &vv) && n > 0) {
         double rho = hypot(u, vv);
-        snprintf(s + n, sizeof s - (size_t)n, rho <= 1 ? "    u %+.3f  v %+.3f   ρ %.3f   μ %.3f" : "    fuera del disco",
+        snprintf(s + n, sizeof s - (size_t)n, rho <= 1 ? "    u %+.3f  v %+.3f   ρ %.3f   μ %.3f" : _("    fuera del disco"),
                  u, vv, rho, rho <= 1 ? sqrt(1 - rho * rho) : 0);
     }
     gtk_label_set_text(GTK_LABEL(a->info_label), s);
@@ -1078,11 +1078,13 @@ CB(view_frame, set_view(a, VIEW_FRAME))
 CB(view_disk, set_view(a, VIEW_DISK))
 CB(quit, gtk_main_quit())
 
+static void cb_language(GtkWidget *w, App *a) { (void)w; i18n_dialog(GTK_WINDOW(a->win)); }
+
 static void cb_theme(GtkCheckMenuItem *mi, App *a)
 {
     a->classic_theme = gtk_check_menu_item_get_active(mi);
     app_config_save(a);
-    status(a, "El tema se aplica la próxima vez que se abra Heliographia");
+    status(a, _("El tema se aplica la próxima vez que se abra Heliographia"));
 }
 
 static GtkWidget *menu_item(GtkWidget *menu, const char *label, const char *key, GCallback cb, App *a)
@@ -1170,36 +1172,37 @@ static void build(App *a)
 
     /* menú */
     GtkWidget *bar = gtk_menu_bar_new(), *m;
-    m = submenu(bar, "_Archivo");
-    menu_item(m, "_Nueva observación…", "N", G_CALLBACK(cb_new_obs), a);
-    menu_item(m, "_Importar imágenes…", "I", G_CALLBACK(cb_import), a);
-    menu_item(m, "_Quitar el cuadro actual", NULL, G_CALLBACK(cb_remove_frame), a);
+    m = submenu(bar, _("_Archivo"));
+    menu_item(m, _("_Nueva observación…"), "N", G_CALLBACK(cb_new_obs), a);
+    menu_item(m, _("_Importar imágenes…"), "I", G_CALLBACK(cb_import), a);
+    menu_item(m, _("_Quitar el cuadro actual"), NULL, G_CALLBACK(cb_remove_frame), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
-    menu_item(m, "_Salir", "Ctrl+Q", G_CALLBACK(cb_quit), a);
-    m = submenu(bar, "_Observación");
-    menu_item(m, "Buscar el _limbo", "L", G_CALLBACK(cb_limb), a);
-    menu_item(m, "Limbo en _todos los cuadros", "Mayús+L", G_CALLBACK(cb_limb_all), a);
+    menu_item(m, _("_Salir"), "Ctrl+Q", G_CALLBACK(cb_quit), a);
+    m = submenu(bar, _("_Observación"));
+    menu_item(m, _("Buscar el _limbo"), "L", G_CALLBACK(cb_limb), a);
+    menu_item(m, _("Limbo en _todos los cuadros"), _("Mayús+L"), G_CALLBACK(cb_limb_all), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
-    menu_item(m, "_Grupo nuevo", "G", G_CALLBACK(cb_new_group), a);
-    menu_item(m, "_Unir grupos…", "U", G_CALLBACK(cb_merge), a);
-    menu_item(m, "_Renumerar grupos", "R", G_CALLBACK(cb_renumber), a);
-    menu_item(m, "_Borrar la mancha seleccionada", "X", G_CALLBACK(cb_delete_spot), a);
+    menu_item(m, _("_Grupo nuevo"), "G", G_CALLBACK(cb_new_group), a);
+    menu_item(m, _("_Unir grupos…"), "U", G_CALLBACK(cb_merge), a);
+    menu_item(m, _("_Renumerar grupos"), "R", G_CALLBACK(cb_renumber), a);
+    menu_item(m, _("_Borrar la mancha seleccionada"), "X", G_CALLBACK(cb_delete_spot), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
-    menu_item(m, "_Sellar la observación…", "C", G_CALLBACK(cb_seal), a);
-    menu_item(m, "Agregar _nota…", "A", G_CALLBACK(cb_note), a);
+    menu_item(m, _("_Sellar la observación…"), "C", G_CALLBACK(cb_seal), a);
+    menu_item(m, _("Agregar _nota…"), "A", G_CALLBACK(cb_note), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
-    menu_item(m, "_Instrumentos…", NULL, G_CALLBACK(cb_instruments), a);
-    m = submenu(bar, "_Ver");
-    menu_item(m, "_Cuadro", "1", G_CALLBACK(cb_view_frame), a);
-    menu_item(m, "_Disco", "2", G_CALLBACK(cb_view_disk), a);
+    menu_item(m, _("_Instrumentos…"), NULL, G_CALLBACK(cb_instruments), a);
+    m = submenu(bar, _("_Ver"));
+    menu_item(m, _("_Cuadro"), "1", G_CALLBACK(cb_view_frame), a);
+    menu_item(m, _("_Disco"), "2", G_CALLBACK(cb_view_disk), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
-    GtkWidget *th = gtk_check_menu_item_new_with_mnemonic("Tema clásico _Unix");
+    GtkWidget *th = gtk_check_menu_item_new_with_mnemonic(_("Tema clásico _Unix"));
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(th), a->classic_theme);
     g_signal_connect(th, "toggled", G_CALLBACK(cb_theme), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), th);
-    m = submenu(bar, "Ay_uda");
-    menu_item(m, "_Teclas", "F1", G_CALLBACK(cb_keys), a);
-    menu_item(m, "_Acerca de Heliographia", NULL, G_CALLBACK(cb_about), a);
+    menu_item(m, _("_Idioma…"), NULL, G_CALLBACK(cb_language), a);
+    m = submenu(bar, _("Ay_uda"));
+    menu_item(m, _("_Teclas"), "F1", G_CALLBACK(cb_keys), a);
+    menu_item(m, _("_Acerca de Heliographia"), NULL, G_CALLBACK(cb_about), a);
     gtk_box_pack_start(GTK_BOX(vb), bar, FALSE, FALSE, 0);
 
     a->paned_l = gtk_hpaned_new();
@@ -1210,7 +1213,7 @@ static void build(App *a)
     gtk_widget_set_can_focus(a->notebook, FALSE);
     GtkWidget *lv = gtk_vbox_new(FALSE, 2);
     a->group_combo = gtk_combo_box_new_text();
-    const char *gb[] = { "Agrupar por fecha", "Agrupar por instrumento", "Agrupar por banda", "Agrupar por rotación de Carrington" };
+    const char *gb[] = { _("Agrupar por fecha"), _("Agrupar por instrumento"), _("Agrupar por banda"), _("Agrupar por rotación de Carrington") };
     for (int i = 0; i < 4; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(a->group_combo), gb[i]);
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->group_combo), a->group_by < 0 || a->group_by > 3 ? 0 : a->group_by);
     g_signal_connect(a->group_combo, "changed", G_CALLBACK(on_group_by), a);
@@ -1219,7 +1222,7 @@ static void build(App *a)
     a->cards_view = pix_text_view(GTK_TREE_MODEL(a->cards), CARD_PIX, CARD_TEXT);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->cards_view)), "changed", G_CALLBACK(on_card_selected), a);
     gtk_box_pack_start(GTK_BOX(lv), scrolled(a->cards_view), TRUE, TRUE, 0);
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->notebook), lv, gtk_label_new("Fichas"));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->notebook), lv, gtk_label_new(_("Fichas")));
 
     GtkWidget *fv = gtk_vbox_new(FALSE, 2);
     a->frames = gtk_list_store_new(FR_N, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_INT);
@@ -1227,10 +1230,10 @@ static void build(App *a)
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->frames_view)), "changed", G_CALLBACK(on_frame_selected), a);
     gtk_box_pack_start(GTK_BOX(fv), scrolled(a->frames_view), TRUE, TRUE, 0);
     GtkWidget *fb = gtk_hbox_new(TRUE, 2);
-    gtk_box_pack_start(GTK_BOX(fb), button("Importar (I)", G_CALLBACK(cb_import), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(fb), button("Quitar", G_CALLBACK(cb_remove_frame), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(fb), button(_("Importar (I)"), G_CALLBACK(cb_import), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(fb), button(_("Quitar"), G_CALLBACK(cb_remove_frame), a), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(fv), fb, FALSE, FALSE, 0);
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->notebook), fv, gtk_label_new("Cuadros"));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->notebook), fv, gtk_label_new(_("Cuadros")));
     gtk_widget_set_size_request(a->notebook, 270, -1);
     gtk_paned_pack1(GTK_PANED(a->paned_l), a->notebook, FALSE, FALSE);
 
@@ -1266,26 +1269,26 @@ static void build(App *a)
     a->limb_label = gtk_label_new(NULL);
     gtk_misc_set_alignment(GTK_MISC(a->limb_label), 0, 0);
     gtk_box_pack_start(GTK_BOX(lb), a->limb_label, FALSE, FALSE, 0);
-    a->fixed_check = gtk_check_button_new_with_label("Radio fijo (efeméride y escala)");
+    a->fixed_check = gtk_check_button_new_with_label(_("Radio fijo (efeméride y escala)"));
     gtk_widget_set_can_focus(a->fixed_check, FALSE);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->fixed_check), TRUE);
     gtk_box_pack_start(GTK_BOX(lb), a->fixed_check, FALSE, FALSE, 0);
     GtkWidget *hb = gtk_hbox_new(TRUE, 2);
-    gtk_box_pack_start(GTK_BOX(hb), button("Buscar (L)", G_CALLBACK(cb_limb), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(hb), button("Todos (⇧L)", G_CALLBACK(cb_limb_all), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Buscar (L)"), G_CALLBACK(cb_limb), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Todos (⇧L)"), G_CALLBACK(cb_limb_all), a), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(lb), hb, FALSE, FALSE, 0);
-    a->calib_btn = button("Usar la escala", G_CALLBACK(cb_calibrate), a);
+    a->calib_btn = button(_("Usar la escala"), G_CALLBACK(cb_calibrate), a);
     gtk_widget_set_no_show_all(a->calib_btn, TRUE);
     gtk_box_pack_start(GTK_BOX(lb), a->calib_btn, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(rv), frame_box("Limbo", lb), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(rv), frame_box(_("Limbo"), lb), FALSE, FALSE, 0);
 
     a->preset_combo = gtk_combo_box_new_text();
-    const char *pr[] = { "Normal (1 – 99.9 %)", "Suave (0.1 – 99.99 %)", "Mínimo – máximo", "Brillante (0.5 – 99.95 %)" };
+    const char *pr[] = { _("Normal (1 – 99.9 %)"), _("Suave (0.1 – 99.99 %)"), _("Mínimo – máximo"), _("Brillante (0.5 – 99.95 %)") };
     for (int i = 0; i < 4; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(a->preset_combo), pr[i]);
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->preset_combo), 0);
     gtk_widget_set_can_focus(a->preset_combo, FALSE);
     g_signal_connect(a->preset_combo, "changed", G_CALLBACK(on_preset), a);
-    gtk_box_pack_start(GTK_BOX(rv), frame_box("Imagen", a->preset_combo), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(rv), frame_box(_("Imagen"), a->preset_combo), FALSE, FALSE, 0);
 
     GtkWidget *gb2 = gtk_vbox_new(FALSE, 3);
     a->groups = gtk_list_store_new(GR_N, G_TYPE_INT, G_TYPE_STRING);
@@ -1293,11 +1296,11 @@ static void build(App *a)
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->groups_view)), "changed", G_CALLBACK(on_group_selected), a);
     gtk_box_pack_start(GTK_BOX(gb2), scrolled(a->groups_view), TRUE, TRUE, 0);
     hb = gtk_hbox_new(TRUE, 2);
-    gtk_box_pack_start(GTK_BOX(hb), button("Nuevo (G)", G_CALLBACK(cb_new_group), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(hb), button("Unir (U)", G_CALLBACK(cb_merge), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(hb), button("Borrar (X)", G_CALLBACK(cb_delete_spot), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Nuevo (G)"), G_CALLBACK(cb_new_group), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Unir (U)"), G_CALLBACK(cb_merge), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Borrar (X)"), G_CALLBACK(cb_delete_spot), a), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(gb2), hb, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(rv), frame_box("Grupos", gb2), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(rv), frame_box(_("Grupos"), gb2), TRUE, TRUE, 0);
 
     GtkWidget *tb = gtk_vbox_new(FALSE, 3);
     a->totals_label = gtk_label_new(NULL);
@@ -1307,10 +1310,10 @@ static void build(App *a)
     gtk_label_set_justify(GTK_LABEL(a->seal_label), GTK_JUSTIFY_CENTER);
     gtk_box_pack_start(GTK_BOX(tb), a->seal_label, FALSE, FALSE, 0);
     hb = gtk_hbox_new(TRUE, 2);
-    gtk_box_pack_start(GTK_BOX(hb), button("Sellar (C)", G_CALLBACK(cb_seal), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(hb), button("Nota (A)", G_CALLBACK(cb_note), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Sellar (C)"), G_CALLBACK(cb_seal), a), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), button(_("Nota (A)"), G_CALLBACK(cb_note), a), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(tb), hb, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(rv), frame_box("Número de Wolf", tb), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(rv), frame_box(_("Número de Wolf"), tb), FALSE, FALSE, 0);
     gtk_widget_set_size_request(rv, 250, -1);
     gtk_paned_pack2(GTK_PANED(a->paned_r), rv, FALSE, FALSE);
 
@@ -1341,6 +1344,7 @@ static void load_theme(App *a, const char *exe)
 
 int main(int argc, char **argv)
 {
+    i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) hg_set_data_dir(argv[i + 1]);
     if (hg_cli_wants(argc, argv)) return hg_cli_run(argc, argv);
@@ -1350,15 +1354,15 @@ int main(int argc, char **argv)
     config_load(a);
     load_theme(a, argv[0]);
     gtk_init(&argc, &argv);
-    static const SplashText st = { "Heliographia", "Sunspots, drawn and counted",
-        "Observación de manchas solares y número de Wolf: sesiones de varias imágenes sobre el disco, grupos con k "
-        "personal y el seguimiento de la actividad del Sol.", HG_VERSION };
+    const SplashText st = { "Heliographia", "Sunspots, drawn and counted",
+        N_("Observación de manchas solares y número de Wolf: sesiones de varias imágenes sobre el disco, grupos con k "
+        "personal y el seguimiento de la actividad del Sol."), HG_VERSION };
     splash_show(splash_png, sizeof splash_png, &st);
-    splash_step(0.3, "Leyendo los instrumentos…");
+    splash_step(0.3, _("Leyendo los instrumentos…"));
     char ip[1200];
     snprintf(ip, sizeof ip, "%s/instruments.json", hg_data_dir());
     hg_instruments_load(ip, &a->instr);
-    splash_step(0.6, "Armando la ventana…");
+    splash_step(0.6, _("Armando la ventana…"));
     build(a);
     splash_close();
     gtk_widget_show_all(a->win);
@@ -1369,7 +1373,7 @@ int main(int argc, char **argv)
     else refresh_side(a);
     hg_strv_free(v, n);
     if (n > 0) app_refresh_cards(a);
-    status(a, "Heliographia %s — F1 muestra las teclas", HG_VERSION);
+    status(a, _("Heliographia %s — F1 muestra las teclas"), HG_VERSION);
     gtk_main();
     hg_obs_free(a->obs);
     if (a->img) pm_image_free(a->img);

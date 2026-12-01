@@ -4,6 +4,7 @@
 #include "obs.h"
 #include "ephem.h"
 #include "json.h"
+#include "gettext.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -18,12 +19,12 @@
 /* ---------- nombres ---------- */
 
 static const char *BAND_ID[] = { "blanca", "continuo", "halpha", "cak" };
-static const char *BAND_NAME[] = { "Luz blanca", "Continuo (~540 nm)", "H-alfa", "Ca II K" };
+static const char *BAND_NAME[] = { N_("Luz blanca"), N_("Continuo (~540 nm)"), N_("H-alfa"), "Ca II K" };
 static const char *METHOD_ID[] = { "imaging", "afocal", "projection", "visual" };
-static const char *METHOD_NAME[] = { "Cámara a foco primario", "Afocal (ocular + celular)", "Proyección", "Visual" };
+static const char *METHOD_NAME[] = { N_("Cámara a foco primario"), N_("Afocal (ocular + celular)"), N_("Proyección"), N_("Visual") };
 
 const char *hg_band_id(HgBand b) { return b < HG_BAND_COUNT ? BAND_ID[b] : BAND_ID[0]; }
-const char *hg_band_name(HgBand b) { return b < HG_BAND_COUNT ? BAND_NAME[b] : BAND_NAME[0]; }
+const char *hg_band_name(HgBand b) { return _(b < HG_BAND_COUNT ? BAND_NAME[b] : BAND_NAME[0]); }
 int hg_band_photosphere(HgBand b) { return b == HG_BAND_WHITE || b == HG_BAND_CONTINUUM; }
 HgBand hg_band_from_id(const char *s)
 {
@@ -31,7 +32,7 @@ HgBand hg_band_from_id(const char *s)
     return HG_BAND_WHITE;
 }
 const char *hg_method_id(HgMethod m) { return m < HG_METHOD_COUNT ? METHOD_ID[m] : METHOD_ID[0]; }
-const char *hg_method_name(HgMethod m) { return m < HG_METHOD_COUNT ? METHOD_NAME[m] : METHOD_NAME[0]; }
+const char *hg_method_name(HgMethod m) { return _(m < HG_METHOD_COUNT ? METHOD_NAME[m] : METHOD_NAME[0]); }
 HgMethod hg_method_from_id(const char *s)
 {
     for (int i = 0; i < HG_METHOD_COUNT; i++) if (s && !strcmp(s, METHOD_ID[i])) return (HgMethod)i;
@@ -387,9 +388,9 @@ int hg_obs_save(HgObs *o, char *err, size_t errlen)
         char path[1100], tmp[1200];
         snprintf(path, sizeof path, "%s/%s", o->dir, files[i].name);
         FILE *f = open_tmp(path, tmp, sizeof tmp);
-        if (!f) { snprintf(err, errlen, "no se pudo escribir %s: %s", path, strerror(errno)); return -1; }
+        if (!f) { snprintf(err, errlen, _("no se pudo escribir %s: %s"), path, strerror(errno)); return -1; }
         files[i].fn(f, o);
-        if (close_tmp(f, tmp, path) != 0) { snprintf(err, errlen, "no se pudo escribir %s", path); return -1; }
+        if (close_tmp(f, tmp, path) != 0) { snprintf(err, errlen, _("no se pudo escribir %s"), path); return -1; }
     }
     return 0;
 }
@@ -404,7 +405,7 @@ static JVal *load_in(const char *dir, const char *name)
 HgObs *hg_obs_load(const char *dir, char *err, size_t errlen)
 {
     JVal *card = load_in(dir, "card.json");
-    if (!card) { snprintf(err, errlen, "no hay card.json en %s", dir); return NULL; }
+    if (!card) { snprintf(err, errlen, _("no hay card.json en %s"), dir); return NULL; }
     HgObs *o = calloc(1, sizeof *o);
     if (!o) { json_free(card); return NULL; }
     snprintf(o->dir, sizeof o->dir, "%s", dir);
@@ -505,29 +506,29 @@ HgObs *hg_obs_load(const char *dir, char *err, size_t errlen)
 int hg_obs_add_frame(HgObs *o, const char *path, int w, int h, double jd,
                      double focal_mm, double pixel_um, char *err, size_t errlen)
 {
-    if (o->sealed) { snprintf(err, errlen, "la observación está sellada"); return -1; }
+    if (o->sealed) { snprintf(err, errlen, _("la observación está sellada")); return -1; }
     const HgInstrument *in = &o->instr;
     if (in->sensor_w > 0 && (w != in->sensor_w || h != in->sensor_h)) {
-        snprintf(err, errlen, "%dx%d px no es el tamaño de %s (%dx%d)", w, h, in->name, in->sensor_w, in->sensor_h);
+        snprintf(err, errlen, _("%dx%d px no es el tamaño de %s (%dx%d)"), w, h, in->name, in->sensor_w, in->sensor_h);
         return -1;
     }
     if (o->nframes > 0 && (w != o->frames[0].w || h != o->frames[0].h)) {
-        snprintf(err, errlen, "%dx%d px no coincide con los cuadros de la observación (%dx%d)",
+        snprintf(err, errlen, _("%dx%d px no coincide con los cuadros de la observación (%dx%d)"),
                  w, h, o->frames[0].w, o->frames[0].h);
         return -1;
     }
     if (focal_mm > 0 && in->focal_mm > 0 && fabs(focal_mm / in->focal_mm - 1) > 0.05) {
-        snprintf(err, errlen, "FOCALLEN = %.0f mm no es la focal de %s (%.0f mm)", focal_mm, in->name, in->focal_mm);
+        snprintf(err, errlen, _("FOCALLEN = %.0f mm no es la focal de %s (%.0f mm)"), focal_mm, in->name, in->focal_mm);
         return -1;
     }
     if (pixel_um > 0 && in->pixel_um > 0 && fabs(pixel_um / in->pixel_um - 1) > 0.05) {
-        snprintf(err, errlen, "XPIXSZ = %.2f µm no es el píxel de %s (%.2f µm)", pixel_um, in->name, in->pixel_um);
+        snprintf(err, errlen, _("XPIXSZ = %.2f µm no es el píxel de %s (%.2f µm)"), pixel_um, in->name, in->pixel_um);
         return -1;
     }
     for (int i = 0; i < o->nframes; i++)
-        if (!strcmp(o->frames[i].path, path)) { snprintf(err, errlen, "ya está en la observación"); return -1; }
+        if (!strcmp(o->frames[i].path, path)) { snprintf(err, errlen, _("ya está en la observación")); return -1; }
     HgFrame *v = realloc(o->frames, (size_t)(o->nframes + 1) * sizeof *v);
-    if (!v) { snprintf(err, errlen, "sin memoria"); return -1; }
+    if (!v) { snprintf(err, errlen, _("sin memoria")); return -1; }
     o->frames = v;
     HgFrame *fr = &o->frames[o->nframes];
     memset(fr, 0, sizeof *fr);

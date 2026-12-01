@@ -4,6 +4,7 @@
 #include "../core/fits.h"
 #include "../core/load.h"
 #include "../core/stats.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -51,7 +52,7 @@ int hg_frame_load(const char *path, PmImage **out, HgFrameInfo *info, char *err,
     char msg[256] = "";
     if (pm_fits_probe(path)) {
         if (pm_load(path, &img, msg, sizeof msg) != PM_OK || !img) {
-            snprintf(err, errlen, "%s", msg[0] ? msg : "no se pudo leer el FITS");
+            snprintf(err, errlen, "%s", msg[0] ? msg : _("no se pudo leer el FITS"));
             return -1;
         }
     } else {
@@ -60,20 +61,20 @@ int hg_frame_load(const char *path, PmImage **out, HgFrameInfo *info, char *err,
         if (!pb) {
             /* BMP de secuencias planetarias: el lector de Photometria. */
             if (pm_load(path, &img, msg, sizeof msg) != PM_OK || !img) {
-                snprintf(err, errlen, "%s", ge ? ge->message : "formato no reconocido");
+                snprintf(err, errlen, "%s", ge ? ge->message : _("formato no reconocido"));
                 if (ge) g_error_free(ge);
                 return -1;
             }
         } else {
             img = from_pixbuf(pb);
             g_object_unref(pb);
-            if (!img) { snprintf(err, errlen, "sin memoria"); return -1; }
+            if (!img) { snprintf(err, errlen, _("sin memoria")); return -1; }
             pm_image_set_path(img, path);
         }
         if (ge) g_error_free(ge);
     }
     img = to_luma(img);
-    if (!img) { snprintf(err, errlen, "sin memoria"); return -1; }
+    if (!img) { snprintf(err, errlen, _("sin memoria")); return -1; }
     info->w = img->w;
     info->h = img->h;
     if (img->hdr) {

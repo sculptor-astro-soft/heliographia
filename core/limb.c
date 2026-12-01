@@ -1,6 +1,7 @@
 /* Heliographia — búsqueda del limbo solar.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "limb.h"
+#include "gettext.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -247,7 +248,7 @@ int hg_limb_fit_points(HgLimbPoint *p, int n, double r_fixed, HgLimbFit *f)
     f->fixed_radius = fixed;
     f->npoints = n;
     if (n < (fixed ? 5 : 8)) {
-        snprintf(f->msg, sizeof f->msg, n ? "muy pocos puntos de limbo (%d)" : "no se ve el limbo", n);
+        snprintf(f->msg, sizeof f->msg, n ? _("muy pocos puntos de limbo (%d)") : _("no se ve el limbo"), n);
         return 0;
     }
     double best_c[3] = { 0 };
@@ -283,7 +284,7 @@ int hg_limb_fit_points(HgLimbPoint *p, int n, double r_fixed, HgLimbFit *f)
         if (c > best) { best = c; best_c[0] = cx; best_c[1] = cy; best_c[2] = r; }
     }
     if (best < (fixed ? 5 : 8)) {
-        snprintf(f->msg, sizeof f->msg, "los puntos no forman un arco de limbo");
+        snprintf(f->msg, sizeof f->msg, _("los puntos no forman un arco de limbo"));
         return 0;
     }
     double cx = best_c[0], cy = best_c[1], r = best_c[2];
@@ -304,11 +305,11 @@ int hg_limb_fit_points(HgLimbPoint *p, int n, double r_fixed, HgLimbFit *f)
     double chord = 2 * r * sin(fmin(f->span_deg, 180.0) * M_PI / 360.0);
     if (m < (fixed ? 5 : 8) || chord < 60 || !(r > 0) || !isfinite(r)) {
         f->ok = 0;
-        snprintf(f->msg, sizeof f->msg, "no se ve el limbo (arco demasiado corto)");
+        snprintf(f->msg, sizeof f->msg, _("no se ve el limbo (arco demasiado corto)"));
         return 0;
     }
     if (!fixed && f->span_deg < 60)
-        snprintf(f->msg, sizeof f->msg, "arco de %.0f°: el radio libre es poco confiable", f->span_deg);
+        snprintf(f->msg, sizeof f->msg, _("arco de %.0f°: el radio libre es poco confiable"), f->span_deg);
     return 1;
 }
 
