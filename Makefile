@@ -49,6 +49,8 @@ asan:
 install: $(APP)
 	install -Dm755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
 	install -Dm644 data/themes/classic.gtkrc $(DESTDIR)$(DATADIR)/themes/classic.gtkrc
+	install -d $(DESTDIR)$(DATADIR)/fonts
+	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	install -Dm644 heliographia.desktop $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
 	install -Dm644 README.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/README.md
 	install -Dm644 docs/DISENO.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/DISENO.md
