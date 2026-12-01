@@ -1,0 +1,195 @@
+/* Heliographia — pruebas del núcleo (sin GTK).
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "../core/ephem.h"
+#include "../core/fits.h"
+#include "../core/limb.h"
+#include "../core/obs.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+static int fails, checks;
+
+#define CHECK(cond, ...) do { checks++; if (!(cond)) { fails++; printf("FALLA %s:%d: ", __FILE__, __LINE__); \
+    printf(__VA_ARGS__); printf("\n"); } } while (0)
+
+static int near(double a, double b, double tol) { return fabs(a - b) <= tol; }
+
+static void test_ephem(void)
+{
+    /* Meeus, ejemplo 29.a: 1992 oct 13, 0h TD. */
+    HgSunEphem e;
+    hg_sun_ephem(2448908.5, &e);
+    CHECK(near(e.P, 26.27, 0.02), "P = %.3f (Meeus 26.27)", e.P);
+    CHECK(near(e.B0, 5.99, 0.02), "B0 = %.3f (Meeus 5.99)", e.B0);
+    CHECK(near(e.L0, 238.63, 0.03), "L0 = %.3f (Meeus 238.63)", e.L0);
+    CHECK(e.carrington == 1861, "rotación %d (la 1861 empezó el 4 de octubre de 1992)", e.carrington);
+
+    /* Semidiámetro cerca del perihelio y del afelio. */
+    hg_sun_ephem(hg_jd(2026, 1, 3, 12, 0, 0), &e);
+    CHECK(near(e.sd_arcsec, 975.5, 0.5), "SD perihelio %.2f", e.sd_arcsec);
+    hg_sun_ephem(hg_jd(2026, 7, 4, 12, 0, 0), &e);
+    CHECK(near(e.sd_arcsec, 943.9, 0.5), "SD afelio %.2f", e.sd_arcsec);
+
+    /* Las rotaciones de Carrington avanzan de a una cada ~27.28 días y L0 baja. */
+    HgSunEphem a, b;
+    hg_sun_ephem(hg_jd(2026, 12, 1, 12, 0, 0), &a);
+    hg_sun_ephem(hg_jd(2026, 12, 1, 12, 0, 0) + 27.2753, &b);
+    CHECK(b.carrington == a.carrington + 1, "rotación %d → %d", a.carrington, b.carrington);
+    CHECK(near(a.carr_frac + 1, b.carr_frac, 0.01), "rotación con decimales %.3f → %.3f", a.carr_frac, b.carr_frac);
+    hg_sun_ephem(hg_jd(2026, 12, 1, 12, 0, 0) + 1, &b);
+    double dl = a.L0 - b.L0;
+    if (dl < 0) dl += 360;
+    CHECK(near(dl, 13.2, 0.2), "L0 baja %.2f°/día", dl);
+
+    double jd;
+    CHECK(hg_parse_iso("2026-12-01T13:45:30", &jd), "parse");
+    char s[40];
+    hg_fmt_iso(jd, s, sizeof s, 'T');
+    CHECK(!strcmp(s, "2026-12-01T13:45:30Z"), "fmt %s", s);
+    CHECK(hg_parse_iso("2026-12-01 13:45", &jd), "parse con espacio");
+    CHECK(!hg_parse_iso("2026-13-01", &jd), "mes 13 rechazado");
+}
+
+/* Cuadro sintético: disco con oscurecimiento al limbo y dos manchas, centro
+ * fuera del cuadro (se ve solo un arco), con supermuestreo en el borde. */
+static PmImage *synth(int w, int h, double cx, double cy, double R, unsigned seed)
+{
+    PmImage *img = pm_image_new(w, h, 1);
+    srand(seed);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            double acc = 0;
+            for (int sy = 0; sy < 4; sy++)
+                for (int sx = 0; sx < 4; sx++) {
+                    double px = x + (sx + 0.5) / 4 - 0.5, py = y + (sy + 0.5) / 4 - 0.5;
+                    double d = hypot(px - cx, py - cy);
+                    double v = 80;
+                    if (d < R) {
+                        double mu = sqrt(1 - (d / R) * (d / R));
+                        v = 80 + 3000 * (1 - 0.6 * (1 - mu));
+                        if (hypot(px - (cx + 0.92 * R), py - cy) < 18) v *= 0.3;   /* mancha cerca del limbo */
+                        if (hypot(px - 900, py - 600) < 25) v *= 0.25;
+                    }
+                    acc += v;
+                }
+            img->data[(size_t)y * w + x] = (float)(acc / 16 + (rand() % 41 - 20));
+        }
+    return img;
+}
+
+static void test_limb(void)
+{
+    double cx = -380.3, cy = 512.7, R = 1300;
+    PmImage *img = synth(1200, 900, cx, cy, R, 7);
+    HgLimbFit f;
+    CHECK(hg_limb_fit(img, R, &f), "ajuste radio fijo: %s", f.msg);
+    CHECK(near(f.cx, cx, 0.6) && near(f.cy, cy, 0.6), "centro fijo (%.2f, %.2f) vs (%.2f, %.2f)", f.cx, f.cy, cx, cy);
+    CHECK(f.rms < 0.6, "rms %.3f", f.rms);
+    CHECK(f.span_deg > 30 && f.span_deg < 60, "arco %.1f°", f.span_deg);
+    CHECK(hg_limb_fit(img, 0, &f), "ajuste radio libre: %s", f.msg);
+    CHECK(near(f.r, R, 3), "radio libre %.2f vs %.2f", f.r, R);
+    pm_image_free(img);
+
+    /* Disco entero (afocal): el radio libre sale preciso. */
+    img = synth(800, 700, 410.2, 345.9, 280, 3);
+    CHECK(hg_limb_fit(img, 0, &f), "disco entero: %s", f.msg);
+    CHECK(near(f.r, 280, 0.5) && near(f.cx, 410.2, 0.5), "disco entero r %.2f cx %.2f", f.r, f.cx);
+    CHECK(f.span_deg > 350, "arco completo %.1f", f.span_deg);
+    pm_image_free(img);
+
+    /* Cuadro todo adentro del disco: no hay limbo y las manchas no lo engañan. */
+    img = synth(600, 400, 300, 200, 5000, 5);
+    CHECK(!hg_limb_fit(img, 5000, &f), "encontró limbo donde no hay (%.1f, %.1f)", f.cx, f.cy);
+    pm_image_free(img);
+}
+
+static void test_obs(void)
+{
+    char dir[] = "/tmp/hgtestXXXXXX";
+    CHECK(mkdtemp(dir) != NULL, "mkdtemp");
+    hg_set_data_dir(dir);
+
+    HgInstruments L = { 0 };
+    HgInstrument in;
+    hg_instrument_default(&in);
+    snprintf(in.name, sizeof in.name, "Refractor 80 f/15 + SV205 \"AstroSolar\"");
+    hg_instrument_make_id(&L, in.name, in.id, sizeof in.id);
+    CHECK(!strcmp(in.id, "refractor-80-f-15-sv205-astrosolar"), "id %s", in.id);
+    in.focal_mm = 1200; in.pixel_um = 1.45; in.k = 0.8; in.sensor_w = 3264; in.sensor_h = 2448;
+    hg_instruments_add(&L, &in);
+    char ip[1200];
+    snprintf(ip, sizeof ip, "%s/instruments.json", dir);
+    CHECK(hg_instruments_save(ip, &L) == 0, "guardar instrumentos");
+    hg_instruments_free(&L);
+    CHECK(hg_instruments_load(ip, &L) == 1, "leer instrumentos");
+    CHECK(!strcmp(L.v[0].name, in.name) && L.v[0].k == 0.8, "instrumento leído");
+    CHECK(near(hg_instrument_scale(&L.v[0]), 0.2492, 0.0005), "escala %.4f", hg_instrument_scale(&L.v[0]));
+
+    HgObs *o = hg_obs_new(dir, hg_jd(2026, 12, 1, 13, 45, 0), &L.v[0], "Observador");
+    CHECK(near(hg_obs_radius_px(o), 3906, 10), "radio %.1f px", hg_obs_radius_px(o));
+    char err[256];
+    CHECK(hg_obs_add_frame(o, "/x/a.fits", 3264, 2448, 0, 1200, 1.45, err, sizeof err) == 0, "cuadro: %s", err);
+    CHECK(hg_obs_add_frame(o, "/x/b.png", 1920, 1080, 0, 0, 0, err, sizeof err) < 0, "otro sensor aceptado");
+    CHECK(hg_obs_add_frame(o, "/x/c.fits", 3264, 2448, 0, 600, 0, err, sizeof err) < 0, "otra focal aceptada");
+    CHECK(hg_obs_add_frame(o, "/x/a.fits", 3264, 2448, 0, 0, 0, err, sizeof err) < 0, "cuadro repetido aceptado");
+
+    int g1 = hg_obs_new_group(o);
+    hg_obs_add_spot(o, 0, 0.30, 0.10, HG_SPOT_UMBRA, g1);
+    hg_obs_add_spot(o, 0, 0.31, 0.11, HG_SPOT_UMBRA, g1);
+    hg_obs_add_spot(o, 0, 0.32, 0.10, HG_SPOT_PORE, g1);
+    hg_obs_add_spot(o, 0, 0.33, 0.12, HG_SPOT_PENUMBRA, g1);
+    int s4 = hg_obs_add_spot(o, 0, -0.5, -0.2, HG_SPOT_UMBRA, 0);   /* grupo nuevo */
+    int g, f;
+    hg_obs_count(o, &g, &f);
+    CHECK(g == 2 && f == 4, "g %d f %d", g, f);
+    CHECK(near(hg_obs_r(o), 0.8 * 24, 1e-9), "R %.2f", hg_obs_r(o));
+    CHECK(hg_obs_spot_near(o, 0.301, 0.101, 0.005) > 0, "mancha cercana");
+    hg_obs_tidy_groups(o);
+    CHECK(hg_obs_group(o, hg_obs_spot(o, s4)->group)->number == 1, "numeración de izquierda a derecha");
+    snprintf(o->note, sizeof o->note, "Seeing \"malo\"\ncon nubes");
+    CHECK(hg_obs_save(o, err, sizeof err) == 0, "guardar: %s", err);
+
+    HgObs *p = hg_obs_load(o->dir, err, sizeof err);
+    CHECK(p != NULL, "leer: %s", err);
+    if (p) {
+        hg_obs_count(p, &g, &f);
+        CHECK(g == 2 && f == 4 && p->nframes == 1, "leído g %d f %d cuadros %d", g, f, p->nframes);
+        CHECK(!strcmp(p->note, o->note), "nota");
+        CHECK(near(p->jd, o->jd, 1e-5), "fecha");
+        CHECK(p->instr.focal_mm == 1200, "instrumento copiado");
+        CHECK(p->next_id == o->next_id, "next_id");
+
+        CHECK(hg_obs_seal(p), "sellar");
+        CHECK(hg_obs_add_spot(p, 0, 0, 0, HG_SPOT_UMBRA, 0) < 0, "mancha agregada a una sellada");
+        p->instr.k = 2.0;   /* cambia la k del instrumento: la sellada guarda la suya */
+        CHECK(near(hg_obs_r(p), 19.2, 1e-9), "R sellado %.2f", hg_obs_r(p));
+        CHECK(hg_obs_add_note(p, "Revisado con HMI") == 0 && p->nnotes == 1, "nota después del sello");
+        CHECK(hg_obs_save(p, err, sizeof err) == 0, "guardar sellada");
+        HgObs *q = hg_obs_load(p->dir, err, sizeof err);
+        CHECK(q && q->sealed && q->nnotes == 1 && !strcmp(q->notes_after[0].text, "Revisado con HMI"), "sello leído");
+        hg_obs_free(q);
+        hg_obs_free(p);
+    }
+    int n;
+    char **list = hg_obs_list(dir, &n);
+    CHECK(n == 1, "lista %d", n);
+    hg_strv_free(list, n);
+    hg_obs_free(o);
+    hg_instruments_free(&L);
+    char cmd[300];
+    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+    if (system(cmd) != 0) printf("no se pudo borrar %s\n", dir);
+}
+
+int main(void)
+{
+    test_ephem();
+    test_limb();
+    test_obs();
+    printf("%d comprobaciones, %d fallas\n", checks, fails);
+    return fails != 0;
+}
