@@ -5,6 +5,7 @@
 #include "session.h"
 #include "version.h"
 #include "../core/ephem.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -15,7 +16,7 @@
 static void usage(FILE *f)
 {
     fprintf(f,
-        "Heliographia %s — manchas solares y número de Wolf.\n\n"
+        _("Heliographia %s — manchas solares y número de Wolf.\n\n"
         "Uso: heliographia [opciones]          (sin acciones abre la ventana)\n\n"
         "  --data DIR                  carpeta de datos (por defecto ~/.local/share/heliographia)\n"
         "  --ephem [FECHA]             P, B0, L0, semidiámetro y rotación de Carrington (UT)\n"
@@ -30,7 +31,7 @@ static void usage(FILE *f)
         "  --free-radius               al importar, busca el limbo con radio libre\n"
         "  --seal OBS                  sella (cierra) una observación\n"
         "  --version, --help\n\n"
-        "FECHA: 2026-12-01T13:45:00 o \"2026-12-01 13:45\" (UT).\n", HG_VERSION);
+        "FECHA: 2026-12-01T13:45:00 o \"2026-12-01 13:45\" (UT).\n"), HG_VERSION);
 }
 
 int hg_cli_wants(int argc, char **argv)
@@ -67,26 +68,26 @@ static void print_obs(const HgObs *o)
     int g, f;
     hg_fmt_iso(o->jd, d, sizeof d, ' ');
     hg_obs_count(o, &g, &f);
-    printf("%s\n  fecha UT     %s\n  instrumento  %s (%s)\n  observador   %s\n", o->id, d, o->instr.name,
+    printf(_("%s\n  fecha UT     %s\n  instrumento  %s (%s)\n  observador   %s\n"), o->id, d, o->instr.name,
            hg_band_name(o->instr.band), o->observer);
-    printf("  cuadros      %d\n", o->nframes);
+    printf(_("  cuadros      %d\n"), o->nframes);
     for (int i = 0; i < o->nframes; i++) {
         const HgFrame *fr = &o->frames[i];
-        static const char *pl[] = { "sin ubicar", "limbo", "por manchas", "a mano" };
-        printf("    %2d  %-11s", i + 1, pl[fr->placement & 3]);
+        static const char *pl[] = { N_("sin ubicar"), N_("limbo"), N_("por manchas"), N_("a mano") };
+        printf("    %2d  %-11s", i + 1, _(pl[fr->placement & 3]));
         if (fr->placement != HG_PLACE_NONE)
-            printf(" centro (%.1f, %.1f) r %.1f", fr->cx + 1, fr->cy + 1, fr->r);
-        if (fr->placement == HG_PLACE_LIMB) printf(" rms %.2f arco %.0f°", fr->rms, fr->span_deg);
+            printf(_(" centro (%.1f, %.1f) r %.1f"), fr->cx + 1, fr->cy + 1, fr->r);
+        if (fr->placement == HG_PLACE_LIMB) printf(_(" rms %.2f arco %.0f°"), fr->rms, fr->span_deg);
         const char *b = strrchr(fr->path, '/');
         printf("  %s\n", b ? b + 1 : fr->path);
     }
     if (hg_band_photosphere(o->instr.band))
-        printf("  g %d  f %d  k %.3f%s  R %.1f\n", g, f, hg_obs_k(o), o->instr.k_provisional ? " (provisional)" : "",
+        printf("  g %d  f %d  k %.3f%s  R %.1f\n", g, f, hg_obs_k(o), o->instr.k_provisional ? _(" (provisional)") : "",
                hg_obs_r(o));
     else
-        printf("  g %d  f %d  (banda cromosférica: no da número de Wolf)\n", g, f);
-    if (o->sealed) { hg_fmt_iso(o->sealed_jd, d, sizeof d, ' '); printf("  sellada      %s UT\n", d); }
-    for (int i = 0; i < o->nnotes; i++) printf("  nota         %s\n", o->notes_after[i].text);
+        printf(_("  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"), g, f);
+    if (o->sealed) { hg_fmt_iso(o->sealed_jd, d, sizeof d, ' '); printf(_("  sellada      %s UT\n"), d); }
+    for (int i = 0; i < o->nnotes; i++) printf(_("  nota         %s\n"), o->notes_after[i].text);
 }
 
 static int do_import(HgObs *o, char **files, int n, int fixed)
@@ -96,10 +97,10 @@ static int do_import(HgObs *o, char **files, int n, int fixed)
         char err[256];
         HgLimbFit fit;
         int idx = hg_import_file(o, files[i], fixed, &fit, err, sizeof err);
-        if (idx < 0) { fprintf(stderr, "  rechazado %s: %s\n", files[i], err); bad++; continue; }
-        if (fit.ok) printf("  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n", files[i], fit.r, fit.rms, fit.span_deg,
+        if (idx < 0) { fprintf(stderr, _("  rechazado %s: %s\n"), files[i], err); bad++; continue; }
+        if (fit.ok) printf(_("  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n"), files[i], fit.r, fit.rms, fit.span_deg,
                            fit.msg[0] ? " — " : "", fit.msg);
-        else printf("  %s: sin limbo (%s), queda para ubicar a mano\n", files[i], fit.msg);
+        else printf(_("  %s: sin limbo (%s), queda para ubicar a mano\n"), files[i], fit.msg);
     }
     return bad;
 }
@@ -135,19 +136,19 @@ int hg_cli_run(int argc, char **argv)
         else if (!strcmp(a, "--import")) {
             files = argv + i + 1;
             while (i + 1 < argc && strncmp(argv[i + 1], "--", 2) != 0) { i++; nfiles++; }
-        } else { fprintf(stderr, "heliographia: opción desconocida %s\n\n", a); usage(stderr); return 2; }
+        } else { fprintf(stderr, _("heliographia: opción desconocida %s\n\n"), a); usage(stderr); return 2; }
     }
 
     double jd = hg_jd_now();
-    if (date && !hg_parse_iso(date, &jd)) { fprintf(stderr, "heliographia: fecha inválida: %s\n", date); return 2; }
+    if (date && !hg_parse_iso(date, &jd)) { fprintf(stderr, _("heliographia: fecha inválida: %s\n"), date); return 2; }
 
     if (ephem) {
         HgSunEphem e;
         char d[40];
         hg_sun_ephem(jd, &e);
         hg_fmt_iso(jd, d, sizeof d, 'T');
-        printf("Fecha UT        %s\nP               %+.2f°\nB0              %+.2f°\nL0              %.2f°\n"
-               "Semidiámetro    %.2f″  (distancia %.6f UA)\nRotación        %d  (%.3f)\n",
+        printf(_("Fecha UT        %s\nP               %+.2f°\nB0              %+.2f°\nL0              %.2f°\n"
+               "Semidiámetro    %.2f″  (distancia %.6f UA)\nRotación        %d  (%.3f)\n"),
                d, e.P, e.B0, e.L0, e.sd_arcsec, e.r_au, e.carrington, e.carr_frac);
     }
 
@@ -159,9 +160,9 @@ int hg_cli_run(int argc, char **argv)
         if (hg_frame_load(limb, &img, &info, err, sizeof err) != 0) { fprintf(stderr, "heliographia: %s\n", err); return 1; }
         int ok = hg_limb_fit(img, radius, &fit);
         printf("%s  %dx%d\n", limb, info.w, info.h);
-        if (!ok) { printf("  sin limbo: %s\n", fit.msg); pm_image_free(img); return 1; }
-        printf("  centro (%.2f, %.2f)  radio %.2f px%s\n  rms %.3f px, %d de %d puntos, arco %.1f°\n",
-               fit.cx + 1, fit.cy + 1, fit.r, fit.fixed_radius ? " (fijo)" : "", fit.rms, fit.ninliers, fit.npoints,
+        if (!ok) { printf(_("  sin limbo: %s\n"), fit.msg); pm_image_free(img); return 1; }
+        printf(_("  centro (%.2f, %.2f)  radio %.2f px%s\n  rms %.3f px, %d de %d puntos, arco %.1f°\n"),
+               fit.cx + 1, fit.cy + 1, fit.r, fit.fixed_radius ? _(" (fijo)") : "", fit.rms, fit.ninliers, fit.npoints,
                fit.span_deg);
         if (fit.msg[0]) printf("  %s\n", fit.msg);
         if (!fit.fixed_radius && info.jd > 0) {
@@ -169,7 +170,7 @@ int hg_cli_run(int argc, char **argv)
             hg_sun_ephem(info.jd, &e);
             char d[40];
             hg_fmt_iso(info.jd, d, sizeof d, ' ');
-            printf("  escala %.4f″/px (semidiámetro %.2f″ el %s UT)\n", e.sd_arcsec / fit.r, e.sd_arcsec, d);
+            printf(_("  escala %.4f″/px (semidiámetro %.2f″ el %s UT)\n"), e.sd_arcsec / fit.r, e.sd_arcsec, d);
         }
         pm_image_free(img);
     }
@@ -181,11 +182,11 @@ int hg_cli_run(int argc, char **argv)
     int rc = 0;
 
     if (instruments) {
-        if (!L.n) printf("No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n");
+        if (!L.n) printf(_("No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n"));
         for (int i = 0; i < L.n; i++) {
             HgInstrument *in = &L.v[i];
-            printf("%-28s %s\n    %s, %s, escala %.4f″/px, k %.3f%s\n", in->id, in->name, hg_band_name(in->band),
-                   hg_method_name(in->method), hg_instrument_scale(in), in->k, in->k_provisional ? " (provisional)" : "");
+            printf(_("%-28s %s\n    %s, %s, escala %.4f″/px, k %.3f%s\n"), in->id, in->name, hg_band_name(in->band),
+                   hg_method_name(in->method), hg_instrument_scale(in), in->k, in->k_provisional ? _(" (provisional)") : "");
         }
     }
 
@@ -209,9 +210,9 @@ int hg_cli_run(int argc, char **argv)
     if (new_obs) {
         HgInstrument *in = hg_instruments_find(&L, instr_id);
         if (!in) {
-            fprintf(stderr, "heliographia: --new necesita --instrument con uno de: ");
+            fprintf(stderr, _("heliographia: --new necesita --instrument con uno de: "));
             for (int i = 0; i < L.n; i++) fprintf(stderr, "%s%s", i ? ", " : "", L.v[i].id);
-            fprintf(stderr, "%s\n", L.n ? "" : "(no hay instrumentos)");
+            fprintf(stderr, "%s\n", L.n ? "" : _("(no hay instrumentos)"));
             hg_instruments_free(&L);
             return 2;
         }
@@ -244,7 +245,7 @@ int hg_cli_run(int argc, char **argv)
         if (!o) rc = 1;
         else {
             char err[256];
-            if (!hg_obs_seal(o)) printf("%s ya estaba sellada.\n", o->id);
+            if (!hg_obs_seal(o)) printf(_("%s ya estaba sellada.\n"), o->id);
             else if (hg_save(o, err, sizeof err) != 0) { fprintf(stderr, "heliographia: %s\n", err); rc = 1; }
             else print_obs(o);
             hg_obs_free(o);

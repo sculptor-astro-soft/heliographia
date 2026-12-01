@@ -1,0 +1,1326 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Heliographia package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Heliographia\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/"
+"issues\n"
+"POT-Creation-Date: 2026-12-01 20:41-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: core/bmp.c:38 core/fits.c:241
+#, c-format
+msgid "no se pudo abrir: %s"
+msgstr ""
+
+#: core/bmp.c:44
+msgid "BMP vacío o demasiado grande"
+msgstr ""
+
+#: core/bmp.c:48 core/bmp.c:95 core/obs.c:531 src/frameimg.c:71
+#: src/frameimg.c:77
+#, c-format
+msgid "sin memoria"
+msgstr ""
+
+#: core/bmp.c:51
+msgid "no se pudo leer el archivo"
+msgstr ""
+
+#: core/bmp.c:52
+msgid "no es un BMP"
+msgstr ""
+
+#: core/bmp.c:64
+msgid "cabecera BMP desconocida"
+msgstr ""
+
+#: core/bmp.c:68
+msgid "dimensiones BMP inválidas"
+msgstr ""
+
+#: core/bmp.c:69
+msgid "BMP de esta profundidad todavía no soportado (se leen 8, 24 y 32 bits)"
+msgstr ""
+
+#: core/bmp.c:70
+msgid "BMP comprimido no soportado"
+msgstr ""
+
+#: core/bmp.c:73
+msgid "BMP truncado"
+msgstr ""
+
+#: core/bmp.c:115
+msgid "imagen leída de un BMP de 8 bits por canal"
+msgstr ""
+
+#: core/fits.c:80
+#, c-format
+msgid "cabecera demasiado larga%s"
+msgstr ""
+
+#: core/fits.c:96
+#, c-format
+msgid "no es un archivo FITS%s"
+msgstr ""
+
+#: core/fits.c:130
+msgid "cabecera sin END"
+msgstr ""
+
+#: core/fits.c:137
+#, c-format
+msgid "BITPIX inválido%s"
+msgstr ""
+
+#: core/fits.c:141
+#, c-format
+msgid "NAXIS inválido%s"
+msgstr ""
+
+#: core/fits.c:145
+#, c-format
+msgid "PCOUNT o GCOUNT inválidos%s"
+msgstr ""
+
+#: core/fits.c:156
+#, c-format
+msgid "NAXISn negativo%s"
+msgstr ""
+
+#: core/fits.c:158 core/fits.c:162
+#, c-format
+msgid "tamaño desbordado%s"
+msgstr ""
+
+#: core/fits.c:196 core/fits.c:208
+#, c-format
+msgid "imagen comprimida (fpack): todavía no soportada%s"
+msgstr ""
+
+#: core/fits.c:197
+#, c-format
+msgid "la HDU pedida no es una imagen%s"
+msgstr ""
+
+#: core/fits.c:211
+#, c-format
+msgid "el archivo no tiene una imagen de 2 ejes%s"
+msgstr ""
+
+#: core/fits.c:223
+msgid "cubo de datos: se lee solo el primer plano"
+msgstr ""
+
+#: core/fits.c:244
+#, c-format
+msgid "no es un archivo común%s"
+msgstr ""
+
+#: core/fits.c:298
+#, c-format
+msgid "imagen demasiado grande o sin memoria%s"
+msgstr ""
+
+#: core/fits.c:310
+msgid "archivo truncado: faltan datos, completados con NaN"
+msgstr ""
+
+#: core/fits.c:315
+#, c-format
+msgid "sin memoria%s"
+msgstr ""
+
+#: core/fits.c:368
+#, c-format
+msgid "imagen demasiado grande%s"
+msgstr ""
+
+#: core/fits.c:475
+#, c-format
+msgid "no se pudo escribir: %s"
+msgstr ""
+
+#: core/fits.c:549
+#, c-format
+msgid "error al escribir: %s"
+msgstr ""
+
+#: core/header.c:15
+#, c-format
+msgid "heliographia: sin memoria\n"
+msgstr ""
+
+#: core/image.c:65
+msgid "(sin nombre)"
+msgstr ""
+
+#: core/limb.c:251
+#, c-format
+msgid "muy pocos puntos de limbo (%d)"
+msgstr ""
+
+#: core/limb.c:251
+#, c-format
+msgid "no se ve el limbo"
+msgstr ""
+
+#: core/limb.c:287
+#, c-format
+msgid "los puntos no forman un arco de limbo"
+msgstr ""
+
+#: core/limb.c:308
+#, c-format
+msgid "no se ve el limbo (arco demasiado corto)"
+msgstr ""
+
+#: core/limb.c:312
+#, c-format
+msgid "arco de %.0f°: el radio libre es poco confiable"
+msgstr ""
+
+#: core/load.c:24
+#, c-format
+msgid "formato no reconocido (se leen FITS y BMP)"
+msgstr ""
+
+#: core/obs.c:22
+msgid "Luz blanca"
+msgstr ""
+
+#: core/obs.c:22
+msgid "Continuo (~540 nm)"
+msgstr ""
+
+#: core/obs.c:22
+msgid "H-alfa"
+msgstr ""
+
+#: core/obs.c:24
+msgid "Cámara a foco primario"
+msgstr ""
+
+#: core/obs.c:24
+msgid "Afocal (ocular + celular)"
+msgstr ""
+
+#: core/obs.c:24
+msgid "Proyección"
+msgstr ""
+
+#: core/obs.c:24
+msgid "Visual"
+msgstr ""
+
+#: core/obs.c:391
+#, c-format
+msgid "no se pudo escribir %s: %s"
+msgstr ""
+
+#: core/obs.c:393
+#, c-format
+msgid "no se pudo escribir %s"
+msgstr ""
+
+#: core/obs.c:408
+#, c-format
+msgid "no hay card.json en %s"
+msgstr ""
+
+#: core/obs.c:509
+#, c-format
+msgid "la observación está sellada"
+msgstr ""
+
+#: core/obs.c:512
+#, c-format
+msgid "%dx%d px no es el tamaño de %s (%dx%d)"
+msgstr ""
+
+#: core/obs.c:516
+#, c-format
+msgid "%dx%d px no coincide con los cuadros de la observación (%dx%d)"
+msgstr ""
+
+#: core/obs.c:521
+#, c-format
+msgid "FOCALLEN = %.0f mm no es la focal de %s (%.0f mm)"
+msgstr ""
+
+#: core/obs.c:525
+#, c-format
+msgid "XPIXSZ = %.2f µm no es el píxel de %s (%.2f µm)"
+msgstr ""
+
+#: core/obs.c:529
+#, c-format
+msgid "ya está en la observación"
+msgstr ""
+
+#: core/stretch.c:13
+msgid "Lineal"
+msgstr ""
+
+#: core/stretch.c:13
+msgid "Raíz"
+msgstr ""
+
+#: core/stretch.c:13
+msgid "Logarítmica"
+msgstr ""
+
+#: core/stretch.c:13
+msgid "Asinh"
+msgstr ""
+
+#: core/stretch.c:13
+msgid "Ecualización"
+msgstr ""
+
+#: core/stretch.c:19
+msgid "Mín/Máx"
+msgstr ""
+
+#: core/stretch.c:19
+msgid "Auto"
+msgstr ""
+
+#: core/stretch.c:19
+msgid "Débil"
+msgstr ""
+
+#: core/stretch.c:19
+msgid "Brillante"
+msgstr ""
+
+#: core/stretch.c:19
+msgid "Planetario"
+msgstr ""
+
+#: core/stretch.c:19
+msgid "Luna"
+msgstr ""
+
+#: src/app.c:112
+#, c-format
+msgid "Sellada: solo se agregan notas (A)"
+msgstr ""
+
+#: src/app.c:114
+#, c-format
+msgid "MARCAR — clic: umbra · Mayús+clic: poro · clic derecho: borrar%s"
+msgstr ""
+
+#: src/app.c:115
+msgid " · próximo clic: grupo nuevo"
+msgstr ""
+
+#: src/app.c:116
+#, c-format
+msgid "Disco — arrastrá un cuadro sin limbo para ubicarlo"
+msgstr ""
+
+#: src/app.c:126
+#, c-format
+msgid "No se pudo guardar: %s"
+msgstr ""
+
+#: src/app.c:151
+msgid " · sin cuadros"
+msgstr ""
+
+#: src/app.c:199
+msgid "(ilegibles)"
+msgstr ""
+
+#: src/app.c:208
+#, c-format
+msgid "Rotación %d"
+msgstr ""
+
+#: src/app.c:284
+#, c-format
+msgid "No se pudo abrir la observación: %s"
+msgstr ""
+
+#: src/app.c:305
+msgid "<span foreground='#b00000'>sin ubicar</span>"
+msgstr ""
+
+#: src/app.c:305 src/cli.c:76
+msgid "limbo"
+msgstr ""
+
+#: src/app.c:305 src/cli.c:76
+msgid "por manchas"
+msgstr ""
+
+#: src/app.c:305 src/cli.c:76
+msgid "a mano"
+msgstr ""
+
+#: src/app.c:308
+#, c-format
+msgid " · arco %.0f° · rms %.2f"
+msgstr ""
+
+#: src/app.c:312
+#, c-format
+msgid " · %d marcas"
+msgstr ""
+
+#: src/app.c:349
+#, c-format
+msgid "Leyendo %s…"
+msgstr ""
+
+#: src/app.c:352
+#, c-format
+msgid "No se pudo leer %s: %s"
+msgstr ""
+
+#: src/app.c:354
+#, c-format
+msgid "Cuadro %d de %d: %s (%dx%d)"
+msgstr ""
+
+#: src/app.c:383
+msgid "<b>Sin observación</b> — N crea una nueva"
+msgstr ""
+
+#: src/app.c:395
+#, c-format
+msgid ""
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · "
+"%.1f″</small>"
+msgstr ""
+
+#: src/app.c:407
+#, c-format
+msgid " (%d poro)"
+msgid_plural " (%d poros)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.c:420 src/cli.c:85 src/cli.c:189
+msgid " (provisional)"
+msgstr ""
+
+#: src/app.c:422
+#, c-format
+msgid ""
+"<b>g %d · f %d</b>\n"
+"<small>%s: banda cromosférica,\n"
+"no da número de Wolf</small>"
+msgstr ""
+
+#: src/app.c:431
+#, c-format
+msgid ""
+"\n"
+"%d nota agregada"
+msgid_plural ""
+"\n"
+"%d notas agregadas"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.c:432
+#, c-format
+msgid "🔒 Sellada el %s UT%s"
+msgstr ""
+
+#: src/app.c:433
+msgid "Abierta — C la sella"
+msgstr ""
+
+#: src/app.c:442
+#, c-format
+msgid ""
+"Centro (%.1f, %.1f)\n"
+"Radio %.1f px%s\n"
+"rms %.2f px · %d puntos · arco %.0f°"
+msgstr ""
+
+#: src/app.c:443 src/cli.c:165
+msgid " (fijo)"
+msgstr ""
+
+#: src/app.c:446
+#, c-format
+msgid ""
+"Ubicado a mano\n"
+"centro (%.1f, %.1f), radio %.1f px"
+msgstr ""
+
+#: src/app.c:447
+msgid ""
+"Sin ubicar.\n"
+"L busca el limbo; si no se ve,\n"
+"ubicalo a mano en la vista Disco (2)."
+msgstr ""
+
+#: src/app.c:449
+#, c-format
+msgid ""
+"%s\n"
+"<small>Radio esperado %.1f px (%.4f″/px)</small>"
+msgstr ""
+
+#: src/app.c:451
+#, c-format
+msgid ""
+"%s\n"
+"<small>Escala desconocida: radio libre</small>"
+msgstr ""
+
+#: src/app.c:457
+#, c-format
+msgid "Usar %.4f″/px en el instrumento"
+msgstr ""
+
+#: src/app.c:492
+#, c-format
+msgid "Limbo: cuadro %d de %d…"
+msgstr ""
+
+#: src/app.c:504
+#, c-format
+msgid "Limbo encontrado: radio %.1f px, rms %.2f px, arco %.0f°%s%s"
+msgstr ""
+
+#: src/app.c:506
+#, c-format
+msgid "Cuadro %d: %s"
+msgstr ""
+
+#: src/app.c:509
+#, c-format
+msgid "Limbo encontrado en %d de %d cuadros"
+msgstr ""
+
+#: src/app.c:518
+#, c-format
+msgid ""
+"¿Guardar la escala %.4f″/px en «%s»?\n"
+"\n"
+"Se usa para el radio fijo de las próximas búsquedas del limbo con este "
+"instrumento."
+msgstr ""
+
+#: src/app.c:531
+msgid "La observación está sellada: no se agregan cuadros."
+msgstr ""
+
+#: src/app.c:532
+msgid "Importar imágenes de la sesión"
+msgstr ""
+
+#: src/app.c:537
+msgid "Imágenes (FITS, PNG, JPG, TIFF, BMP)"
+msgstr ""
+
+#: src/app.c:543
+msgid "Todos los archivos"
+msgstr ""
+
+#: src/app.c:556
+#, c-format
+msgid "Importando %d de %d: %s…"
+msgstr ""
+
+#: src/app.c:564
+#, c-format
+msgid "Importados %d de %d cuadros, %d con el limbo ubicado"
+msgstr ""
+
+#: src/app.c:565
+#, c-format
+msgid ""
+"Algunas imágenes no se agregaron:\n"
+"\n"
+"%s\n"
+"Una observación usa un solo instrumento: otro instrumento es otra "
+"observación."
+msgstr ""
+
+#: src/app.c:578
+#, c-format
+msgid ""
+"¿Quitar el cuadro %d (%s) de la observación?\n"
+"\n"
+"El archivo no se borra. Las marcas hechas en él quedan en el disco."
+msgstr ""
+
+#: src/app.c:595
+#, c-format
+msgid ""
+"¿Sellar la observación?\n"
+"\n"
+"g %d · f %d · R %.1f\n"
+"\n"
+"Después del sello la observación queda cerrada: no se cambian cuadros, "
+"manchas ni grupos. Se pueden agregar notas."
+msgstr ""
+
+#: src/app.c:616
+msgid "Elegí un grupo en la lista para unirlo con otro"
+msgstr ""
+
+#: src/app.c:625
+#, c-format
+msgid "Unir el %d con el grupo %d"
+msgstr ""
+
+#: src/app.c:707
+msgid "No se pudo leer el cuadro"
+msgstr ""
+
+#: src/app.c:707
+msgid "Sin cuadros: I importa las imágenes de la sesión"
+msgstr ""
+
+#: src/app.c:708
+msgid "N crea una observación nueva"
+msgstr ""
+
+#: src/app.c:782
+msgid ""
+"Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista "
+"Disco (2)"
+msgstr ""
+
+#: src/app.c:807
+msgid ""
+"Orientación de la imagen (x a la derecha, y arriba). Las coordenadas "
+"heliográficas llegan en la 0.3."
+msgstr ""
+
+#: src/app.c:862
+#, c-format
+msgid "El cuadro %d está ubicado por el limbo"
+msgstr ""
+
+#: src/app.c:864
+msgid "Sin escala ni limbo en otro cuadro: no se sabe el radio del disco"
+msgstr ""
+
+#: src/app.c:884
+msgid "Primero ubicá el cuadro: L busca el limbo"
+msgstr ""
+
+#: src/app.c:889
+#, c-format
+msgid "Esa mancha ya está marcada desde el cuadro %d"
+msgstr ""
+
+#: src/app.c:938
+#, c-format
+msgid "fuera del disco (ρ %.3f)"
+msgstr ""
+
+#: src/app.c:956
+#, c-format
+msgid "x %d  y %d   valor %.0f"
+msgstr ""
+
+#: src/app.c:959
+#, c-format
+msgid "    fuera del disco"
+msgstr ""
+
+#: src/app.c:1087
+msgid "El tema se aplica la próxima vez que se abra Heliographia"
+msgstr ""
+
+#: src/app.c:1175
+msgid "_Archivo"
+msgstr ""
+
+#: src/app.c:1176
+msgid "_Nueva observación…"
+msgstr ""
+
+#: src/app.c:1177
+msgid "_Importar imágenes…"
+msgstr ""
+
+#: src/app.c:1178
+msgid "_Quitar el cuadro actual"
+msgstr ""
+
+#: src/app.c:1180
+msgid "_Salir"
+msgstr ""
+
+#: src/app.c:1181
+msgid "_Observación"
+msgstr ""
+
+#: src/app.c:1182
+msgid "Buscar el _limbo"
+msgstr ""
+
+#: src/app.c:1183
+msgid "Limbo en _todos los cuadros"
+msgstr ""
+
+#: src/app.c:1183
+msgid "Mayús+L"
+msgstr ""
+
+#: src/app.c:1185
+msgid "_Grupo nuevo"
+msgstr ""
+
+#: src/app.c:1186
+msgid "_Unir grupos…"
+msgstr ""
+
+#: src/app.c:1187
+msgid "_Renumerar grupos"
+msgstr ""
+
+#: src/app.c:1188
+msgid "_Borrar la mancha seleccionada"
+msgstr ""
+
+#: src/app.c:1190
+msgid "_Sellar la observación…"
+msgstr ""
+
+#: src/app.c:1191
+msgid "Agregar _nota…"
+msgstr ""
+
+#: src/app.c:1193
+msgid "_Instrumentos…"
+msgstr ""
+
+#: src/app.c:1194
+msgid "_Ver"
+msgstr ""
+
+#: src/app.c:1195
+msgid "_Cuadro"
+msgstr ""
+
+#: src/app.c:1196
+msgid "_Disco"
+msgstr ""
+
+#: src/app.c:1198
+msgid "Tema clásico _Unix"
+msgstr ""
+
+#: src/app.c:1202
+msgid "_Idioma…"
+msgstr ""
+
+#: src/app.c:1203
+msgid "Ay_uda"
+msgstr ""
+
+#: src/app.c:1204
+msgid "_Teclas"
+msgstr ""
+
+#: src/app.c:1205
+msgid "_Acerca de Heliographia"
+msgstr ""
+
+#: src/app.c:1216
+msgid "Agrupar por fecha"
+msgstr ""
+
+#: src/app.c:1216
+msgid "Agrupar por instrumento"
+msgstr ""
+
+#: src/app.c:1216
+msgid "Agrupar por banda"
+msgstr ""
+
+#: src/app.c:1216
+msgid "Agrupar por rotación de Carrington"
+msgstr ""
+
+#: src/app.c:1225
+msgid "Fichas"
+msgstr ""
+
+#: src/app.c:1233
+msgid "Importar (I)"
+msgstr ""
+
+#: src/app.c:1234
+msgid "Quitar"
+msgstr ""
+
+#: src/app.c:1236
+msgid "Cuadros"
+msgstr ""
+
+#: src/app.c:1272
+msgid "Radio fijo (efeméride y escala)"
+msgstr ""
+
+#: src/app.c:1277
+msgid "Buscar (L)"
+msgstr ""
+
+#: src/app.c:1278
+msgid "Todos (⇧L)"
+msgstr ""
+
+#: src/app.c:1280
+msgid "Usar la escala"
+msgstr ""
+
+#: src/app.c:1283
+msgid "Limbo"
+msgstr ""
+
+#: src/app.c:1286
+msgid "Normal (1 – 99.9 %)"
+msgstr ""
+
+#: src/app.c:1286
+msgid "Suave (0.1 – 99.99 %)"
+msgstr ""
+
+#: src/app.c:1286
+msgid "Mínimo – máximo"
+msgstr ""
+
+#: src/app.c:1286
+msgid "Brillante (0.5 – 99.95 %)"
+msgstr ""
+
+#: src/app.c:1291
+msgid "Imagen"
+msgstr ""
+
+#: src/app.c:1299
+msgid "Nuevo (G)"
+msgstr ""
+
+#: src/app.c:1300
+msgid "Unir (U)"
+msgstr ""
+
+#: src/app.c:1301
+msgid "Borrar (X)"
+msgstr ""
+
+#: src/app.c:1303
+msgid "Grupos"
+msgstr ""
+
+#: src/app.c:1313
+msgid "Sellar (C)"
+msgstr ""
+
+#: src/app.c:1314
+msgid "Nota (A)"
+msgstr ""
+
+#: src/app.c:1316
+msgid "Número de Wolf"
+msgstr ""
+
+#: src/app.c:1358
+msgid ""
+"Observación de manchas solares y número de Wolf: sesiones de varias imágenes "
+"sobre el disco, grupos con k personal y el seguimiento de la actividad del "
+"Sol."
+msgstr ""
+
+#: src/app.c:1361
+msgid "Leyendo los instrumentos…"
+msgstr ""
+
+#: src/app.c:1365
+msgid "Armando la ventana…"
+msgstr ""
+
+#: src/app.c:1376
+#, c-format
+msgid "Heliographia %s — F1 muestra las teclas"
+msgstr ""
+
+#: src/cli.c:19
+#, c-format
+msgid ""
+"Heliographia %s — manchas solares y número de Wolf.\n"
+"\n"
+"Uso: heliographia [opciones]          (sin acciones abre la ventana)\n"
+"\n"
+"  --data DIR                  carpeta de datos (por defecto ~/.local/share/"
+"heliographia)\n"
+"  --ephem [FECHA]             P, B0, L0, semidiámetro y rotación de "
+"Carrington (UT)\n"
+"  --limb ARCHIVO              busca el limbo en una imagen\n"
+"        [--radius PX]         con el radio fijo (si no, radio libre)\n"
+"  --instruments               lista los instrumentos\n"
+"  --list                      lista las observaciones\n"
+"  --show OBS                  muestra una observación (id o carpeta)\n"
+"  --new --instrument ID [--date FECHA] [--observer NOMBRE] [--import "
+"ARCHIVOS…]\n"
+"                              crea una observación (fecha UT, por defecto "
+"ahora)\n"
+"  --obs OBS --import ARCHIVOS…  agrega cuadros a una observación\n"
+"  --free-radius               al importar, busca el limbo con radio libre\n"
+"  --seal OBS                  sella (cierra) una observación\n"
+"  --version, --help\n"
+"\n"
+"FECHA: 2026-12-01T13:45:00 o \"2026-12-01 13:45\" (UT).\n"
+msgstr ""
+
+#: src/cli.c:71
+#, c-format
+msgid ""
+"%s\n"
+"  fecha UT     %s\n"
+"  instrumento  %s (%s)\n"
+"  observador   %s\n"
+msgstr ""
+
+#: src/cli.c:73
+#, c-format
+msgid "  cuadros      %d\n"
+msgstr ""
+
+#: src/cli.c:76
+msgid "sin ubicar"
+msgstr ""
+
+#: src/cli.c:79
+#, c-format
+msgid " centro (%.1f, %.1f) r %.1f"
+msgstr ""
+
+#: src/cli.c:80
+#, c-format
+msgid " rms %.2f arco %.0f°"
+msgstr ""
+
+#: src/cli.c:88
+#, c-format
+msgid "  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"
+msgstr ""
+
+#: src/cli.c:89
+#, c-format
+msgid "  sellada      %s UT\n"
+msgstr ""
+
+#: src/cli.c:90
+#, c-format
+msgid "  nota         %s\n"
+msgstr ""
+
+#: src/cli.c:100
+#, c-format
+msgid "  rechazado %s: %s\n"
+msgstr ""
+
+#: src/cli.c:101
+#, c-format
+msgid "  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n"
+msgstr ""
+
+#: src/cli.c:103
+#, c-format
+msgid "  %s: sin limbo (%s), queda para ubicar a mano\n"
+msgstr ""
+
+#: src/cli.c:139
+#, c-format
+msgid ""
+"heliographia: opción desconocida %s\n"
+"\n"
+msgstr ""
+
+#: src/cli.c:143
+#, c-format
+msgid "heliographia: fecha inválida: %s\n"
+msgstr ""
+
+#: src/cli.c:150
+#, c-format
+msgid ""
+"Fecha UT        %s\n"
+"P               %+.2f°\n"
+"B0              %+.2f°\n"
+"L0              %.2f°\n"
+"Semidiámetro    %.2f″  (distancia %.6f UA)\n"
+"Rotación        %d  (%.3f)\n"
+msgstr ""
+
+#: src/cli.c:163
+#, c-format
+msgid "  sin limbo: %s\n"
+msgstr ""
+
+#: src/cli.c:164
+#, c-format
+msgid ""
+"  centro (%.2f, %.2f)  radio %.2f px%s\n"
+"  rms %.3f px, %d de %d puntos, arco %.1f°\n"
+msgstr ""
+
+#: src/cli.c:173
+#, c-format
+msgid "  escala %.4f″/px (semidiámetro %.2f″ el %s UT)\n"
+msgstr ""
+
+#: src/cli.c:185
+#, c-format
+msgid ""
+"No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n"
+msgstr ""
+
+#: src/cli.c:188
+#, c-format
+msgid ""
+"%-28s %s\n"
+"    %s, %s, escala %.4f″/px, k %.3f%s\n"
+msgstr ""
+
+#: src/cli.c:213
+#, c-format
+msgid "heliographia: --new necesita --instrument con uno de: "
+msgstr ""
+
+#: src/cli.c:215
+msgid "(no hay instrumentos)"
+msgstr ""
+
+#: src/cli.c:248
+#, c-format
+msgid "%s ya estaba sellada.\n"
+msgstr ""
+
+#: src/dialogs.c:45
+#, c-format
+msgid "No se pudo guardar %s"
+msgstr ""
+
+#: src/dialogs.c:106
+#, c-format
+msgid "%.4f″/px → el disco mide hoy %.0f px de diámetro"
+msgstr ""
+
+#: src/dialogs.c:107
+#, c-format
+msgid "escala desconocida: el limbo se ajusta con radio libre"
+msgstr ""
+
+#: src/dialogs.c:173
+msgid "Instrumentos"
+msgstr ""
+
+#: src/dialogs.c:174
+msgid "Nuevo"
+msgstr ""
+
+#: src/dialogs.c:175
+msgid "Borrar"
+msgstr ""
+
+#: src/dialogs.c:200
+msgid "Nombre"
+msgstr ""
+
+#: src/dialogs.c:202
+msgid "Abertura (mm)"
+msgstr ""
+
+#: src/dialogs.c:203
+msgid "Focal (mm)"
+msgstr ""
+
+#: src/dialogs.c:204
+msgid "Píxel (µm)"
+msgstr ""
+
+#: src/dialogs.c:205
+msgid "Escala medida (″/px, 0 = calcular)"
+msgstr ""
+
+#: src/dialogs.c:209
+msgid "Sensor ancho (px, 0 = no controlar)"
+msgstr ""
+
+#: src/dialogs.c:210
+msgid "Sensor alto (px)"
+msgstr ""
+
+#: src/dialogs.c:211
+msgid "Filtro"
+msgstr ""
+
+#: src/dialogs.c:212
+msgid "Banda"
+msgstr ""
+
+#: src/dialogs.c:215
+msgid "Método"
+msgstr ""
+
+#: src/dialogs.c:218
+msgid "Imagen espejada (diagonal)"
+msgstr ""
+
+#: src/dialogs.c:219
+msgid "Constante k"
+msgstr ""
+
+#: src/dialogs.c:220
+msgid "k provisional (hasta ajustarla con varias observaciones)"
+msgstr ""
+
+#: src/dialogs.c:222
+msgid ""
+"<small>El filtro y la banda son parte del instrumento: cada combinación "
+"óptica tiene su propia k.\n"
+"Luz blanca y continuo dan número de Wolf; H-alfa y Ca II K no.</small>"
+msgstr ""
+
+#: src/dialogs.c:243
+#, c-format
+msgid ""
+"¿Borrar «%s»?\n"
+"\n"
+"Las observaciones hechas con él conservan su copia del instrumento."
+msgstr ""
+
+#: src/dialogs.c:256
+msgid "Poné un nombre al instrumento."
+msgstr ""
+
+#: src/dialogs.c:278
+msgid ""
+"Primero cargá un instrumento: telescopio, cámara o celular, filtro y banda."
+msgstr ""
+
+#: src/dialogs.c:282
+msgid "Observación nueva"
+msgstr ""
+
+#: src/dialogs.c:283
+msgid "Crear"
+msgstr ""
+
+#: src/dialogs.c:291
+msgid "Fecha y hora (UT)"
+msgstr ""
+
+#: src/dialogs.c:294
+msgid "Instrumento"
+msgstr ""
+
+#: src/dialogs.c:301
+msgid "Observador"
+msgstr ""
+
+#: src/dialogs.c:303
+msgid "Seeing (1–5, 0 = sin dato)"
+msgstr ""
+
+#: src/dialogs.c:304
+msgid "Transparencia (1–5)"
+msgstr ""
+
+#: src/dialogs.c:305
+msgid "Nota"
+msgstr ""
+
+#: src/dialogs.c:307
+msgid ""
+"<small>Una observación usa un solo instrumento. Con otro instrumento el "
+"mismo día, creá otra observación.</small>"
+msgstr ""
+
+#: src/dialogs.c:315
+msgid "Fecha inválida. Usá 2026-12-01 13:45 (hora universal)."
+msgstr ""
+
+#: src/dialogs.c:328
+#, c-format
+msgid "No se pudo crear la observación: %s"
+msgstr ""
+
+#: src/dialogs.c:351
+msgid "Nota agregada después del sello"
+msgstr ""
+
+#: src/dialogs.c:351
+msgid "Nota de la observación"
+msgstr ""
+
+#: src/dialogs.c:383
+msgid "observación nueva"
+msgstr ""
+
+#: src/dialogs.c:383
+msgid "importar imágenes de la sesión"
+msgstr ""
+
+#: src/dialogs.c:384
+msgid "Tab / Mayús+Tab"
+msgstr ""
+
+#: src/dialogs.c:384
+msgid "cuadro siguiente / anterior"
+msgstr ""
+
+#: src/dialogs.c:384
+msgid "vista Cuadro / Disco"
+msgstr ""
+
+#: src/dialogs.c:385
+msgid "L / Mayús+L"
+msgstr ""
+
+#: src/dialogs.c:385
+msgid "buscar el limbo en el cuadro / en todos"
+msgstr ""
+
+#: src/dialogs.c:386
+msgid "modo marcar: clic umbra, Mayús+clic poro, clic derecho borra"
+msgstr ""
+
+#: src/dialogs.c:387
+msgid "el próximo clic empieza un grupo nuevo"
+msgstr ""
+
+#: src/dialogs.c:387
+msgid "unir el grupo elegido con otro"
+msgstr ""
+
+#: src/dialogs.c:388
+msgid "renumerar los grupos de izquierda a derecha"
+msgstr ""
+
+#: src/dialogs.c:388
+msgid "X / Supr"
+msgstr ""
+
+#: src/dialogs.c:388
+msgid "borrar la mancha seleccionada"
+msgstr ""
+
+#: src/dialogs.c:389
+msgid "sellar (cerrar) la observación"
+msgstr ""
+
+#: src/dialogs.c:389
+msgid "agregar una nota"
+msgstr ""
+
+#: src/dialogs.c:390
+msgid "acercar / alejar / encuadrar; la rueda también acerca"
+msgstr ""
+
+#: src/dialogs.c:391
+msgid "Esc"
+msgstr ""
+
+#: src/dialogs.c:391
+msgid "salir del modo marcar"
+msgstr ""
+
+#: src/dialogs.c:391
+msgid "pantalla completa"
+msgstr ""
+
+#: src/dialogs.c:391
+msgid "salir"
+msgstr ""
+
+#: src/dialogs.c:397
+msgid "Teclas"
+msgstr ""
+
+#: src/dialogs.c:407
+#, c-format
+msgid ""
+"Heliographia %s\n"
+"\n"
+"Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre "
+"el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf "
+"Counter.\n"
+"\n"
+"Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
+"Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical "
+"Algorithms (caps. 25 y 29)."
+msgstr ""
+
+#: src/frameimg.c:55
+msgid "no se pudo leer el FITS"
+msgstr ""
+
+#: src/frameimg.c:64
+msgid "formato no reconocido"
+msgstr ""
+
+#: src/i18n.c:95
+msgid "Automático (el del sistema)"
+msgstr ""
+
+#: src/i18n.c:98
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+
+#: src/i18n.c:105
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
+msgstr ""
+
+#: src/i18n.c:123
+msgid "Idioma"
+msgstr ""
+
+#: src/i18n.c:124
+msgid "Cancelar"
+msgstr ""
+
+#: src/i18n.c:124
+msgid "_Aceptar"
+msgstr ""
+
+#: src/i18n.c:128
+msgid "Idioma:"
+msgstr ""
+
+#: src/splash.c:138
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr ""
+
+#: src/splash.c:178
+#, c-format
+msgid "Iniciando…"
+msgstr ""
+
+#: src/splash.c:195
+msgid "Listo."
+msgstr ""
