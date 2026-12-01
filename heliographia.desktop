@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Heliographia
+GenericName=Manchas solares y número de Wolf
+Comment=Conteo de manchas solares en sesiones de varias imágenes
+Exec=heliographia
+Terminal=false
+Categories=Education;Science;Astronomy;
