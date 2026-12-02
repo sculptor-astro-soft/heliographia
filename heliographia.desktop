@@ -4,5 +4,7 @@ Name=Heliographia
 GenericName=Manchas solares y número de Wolf
 Comment=Conteo de manchas solares en sesiones de varias imágenes
 Exec=heliographia
+Icon=sculptor-astro-soft
+StartupWMClass=Heliographia
 Terminal=false
 Categories=Education;Science;Astronomy;
