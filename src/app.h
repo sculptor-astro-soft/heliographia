@@ -19,6 +19,7 @@ typedef struct {
     GtkWidget *title_label, *limb_label, *fixed_check, *calib_btn, *preset_combo;
     GtkWidget *groups_view, *totals_label, *seal_label, *info_label, *mode_label;
     GtkListStore *groups;
+    GtkWidget *mark_btn;    /* botón Marcar de la barra */
 
     HgInstruments instr;
     HgObs *obs;

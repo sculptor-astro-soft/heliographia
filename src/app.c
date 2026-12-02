@@ -15,6 +15,8 @@
 #include "splash_img.h"
 #include "../core/ephem.h"
 #include "i18n.h"
+#include "sculptor_icons.h"
+#include "hg_icons.h"
 
 #include <gdk/gdkkeysyms.h>
 #include <math.h>
@@ -116,6 +118,14 @@ static void update_mode(App *a)
                  a->active_group < 0 ? _(" · próximo clic: grupo nuevo") : "");
     else if (a->view == VIEW_DISK) snprintf(s, sizeof s, _("Disco — arrastrá un cuadro sin limbo para ubicarlo"));
     gtk_label_set_text(GTK_LABEL(a->mode_label), s);
+    if (a->mark_btn) {
+        int on = a->mark && a->view == VIEW_FRAME;
+        if (gtk_toggle_tool_button_get_active(GTK_TOGGLE_TOOL_BUTTON(a->mark_btn)) != on) {
+            a->filling++;
+            gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(a->mark_btn), on);
+            a->filling--;
+        }
+    }
 }
 
 void app_changed(App *a)
@@ -1160,6 +1170,100 @@ static GtkWidget *pix_text_view(GtkTreeModel *m, int pixcol, int textcol)
     return tv;
 }
 
+/* ---------- barra de herramientas (criterio común de la familia: sculptor_icons) ---------- */
+
+static void cb_zoom_in(GtkWidget *w, App *a)
+{
+    (void)w;
+    GtkAllocation al;
+    gtk_widget_get_allocation(a->area, &al);
+    zoom_at(a, 1.25, al.width / 2.0, al.height / 2.0);
+}
+
+static void cb_zoom_out(GtkWidget *w, App *a)
+{
+    (void)w;
+    GtkAllocation al;
+    gtk_widget_get_allocation(a->area, &al);
+    zoom_at(a, 0.8, al.width / 2.0, al.height / 2.0);
+}
+
+static void cb_zoom_fit(GtkWidget *w, App *a) { (void)w; a->fit = 1; gtk_widget_queue_draw(a->area); }
+
+static void cb_mark_toggle(GtkToggleToolButton *b, App *a)
+{
+    if (a->filling) return;
+    int on = gtk_toggle_tool_button_get_active(b);
+    if (on && !editable(a)) { update_mode(a); return; }
+    a->mark = on;
+    if (a->mark && a->view != VIEW_FRAME) set_view(a, VIEW_FRAME);
+    update_mode(a);
+    gtk_widget_grab_focus(a->area);
+}
+
+/* El nombre del menú sin el subrayado, más la tecla: el tooltip del botón. */
+static void tool_tip(GtkToolItem *it, const char *label, const char *key)
+{
+    char t[200];
+    int n = 0;
+    for (const char *p = label; *p && n < (int)sizeof t - 1; p++)
+        if (*p != '_') t[n++] = *p;
+    t[n] = 0;
+    if (n >= 3 && !strcmp(t + n - 3, "…")) t[n -= 3] = 0;
+    if (key) snprintf(t + n, sizeof t - (size_t)n, " (%s)", key);
+    gtk_tool_item_set_tooltip_text(it, t);
+}
+
+static GtkToolItem *tool(GtkWidget *tb, const char *stock, const char *label, const char *key, GCallback cb, App *a)
+{
+    GtkToolItem *it = gtk_tool_button_new_from_stock(stock);
+    char t[200];
+    int n = 0;
+    for (const char *p = label; *p && n < (int)sizeof t - 1; p++)
+        if (*p != '_') t[n++] = *p;
+    t[n] = 0;
+    gtk_tool_button_set_label(GTK_TOOL_BUTTON(it), t);
+    tool_tip(it, label, key);
+    g_signal_connect(it, "clicked", cb, a);
+    gtk_toolbar_insert(GTK_TOOLBAR(tb), it, -1);
+    return it;
+}
+
+static void tool_sep(GtkWidget *tb) { gtk_toolbar_insert(GTK_TOOLBAR(tb), gtk_separator_tool_item_new(), -1); }
+
+static GtkWidget *build_toolbar(App *a)
+{
+    GtkWidget *tb = gtk_toolbar_new();
+    gtk_toolbar_set_show_arrow(GTK_TOOLBAR(tb), TRUE);
+    tool(tb, GTK_STOCK_NEW, _("_Nueva observación…"), "N", G_CALLBACK(cb_new_obs), a);
+    tool(tb, GTK_STOCK_OPEN, _("_Importar imágenes…"), "I", G_CALLBACK(cb_import), a);
+    tool_sep(tb);
+    tool(tb, "hg-frame", _("_Cuadro"), "1", G_CALLBACK(cb_view_frame), a);
+    tool(tb, "hg-disk", _("_Disco"), "2", G_CALLBACK(cb_view_disk), a);
+    tool_sep(tb);
+    tool(tb, GTK_STOCK_ZOOM_IN, _("Acercar"), "+", G_CALLBACK(cb_zoom_in), a);
+    tool(tb, GTK_STOCK_ZOOM_OUT, _("Alejar"), "−", G_CALLBACK(cb_zoom_out), a);
+    tool(tb, GTK_STOCK_ZOOM_FIT, _("Encuadrar"), "0", G_CALLBACK(cb_zoom_fit), a);
+    tool_sep(tb);
+    tool(tb, "hg-limb", _("Buscar el _limbo"), "L", G_CALLBACK(cb_limb), a);
+    tool(tb, "hg-limb-all", _("Limbo en _todos los cuadros"), _("Mayús+L"), G_CALLBACK(cb_limb_all), a);
+    tool_sep(tb);
+    GtkToolItem *mk = gtk_toggle_tool_button_new_from_stock("hg-mark");
+    gtk_tool_button_set_label(GTK_TOOL_BUTTON(mk), _("Marcar"));
+    tool_tip(mk, _("Marcar manchas"), "M");
+    g_signal_connect(mk, "toggled", G_CALLBACK(cb_mark_toggle), a);
+    gtk_toolbar_insert(GTK_TOOLBAR(tb), mk, -1);
+    a->mark_btn = GTK_WIDGET(mk);
+    tool(tb, "hg-group", _("_Grupo nuevo"), "G", G_CALLBACK(cb_new_group), a);
+    tool(tb, "hg-merge", _("_Unir grupos…"), "U", G_CALLBACK(cb_merge), a);
+    tool(tb, "hg-delete", _("_Borrar la mancha seleccionada"), "X", G_CALLBACK(cb_delete_spot), a);
+    tool_sep(tb);
+    tool(tb, "hg-note", _("Agregar _nota…"), "A", G_CALLBACK(cb_note), a);
+    tool(tb, "hg-seal", _("_Sellar la observación…"), "C", G_CALLBACK(cb_seal), a);
+    sculptor_toolbar_apply(tb, 0);   /* 20 px, solo íconos: criterio de la familia (sin visión nocturna todavía) */
+    return tb;
+}
+
 static void build(App *a)
 {
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
@@ -1170,6 +1274,7 @@ static void build(App *a)
 
     GtkWidget *vb = gtk_vbox_new(FALSE, 0);
     gtk_container_add(GTK_CONTAINER(a->win), vb);
+    hg_icons_init();
 
     /* menú */
     GtkWidget *bar = gtk_menu_bar_new(), *m;
@@ -1205,6 +1310,7 @@ static void build(App *a)
     menu_item(m, _("_Teclas"), "F1", G_CALLBACK(cb_keys), a);
     menu_item(m, _("_Acerca de Heliographia"), NULL, G_CALLBACK(cb_about), a);
     gtk_box_pack_start(GTK_BOX(vb), bar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vb), build_toolbar(a), FALSE, FALSE, 0);
 
     a->paned_l = gtk_hpaned_new();
     gtk_box_pack_start(GTK_BOX(vb), a->paned_l, TRUE, TRUE, 0);
