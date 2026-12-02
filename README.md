@@ -84,6 +84,34 @@ make install    # PREFIX=/usr/local
 `tests/mksession DIR` genera una sesión sintética de tres cuadros FITS como los del refractor 80 mm f/15 con la
 SV205, para probar sin Sol.
 
+### Debian y Ubuntu
+
+GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
+los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig) y `gettext`, que
+compila las traducciones:
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
+git clone https://github.com/sculptor-astro-soft/heliographia.git
+cd heliographia
+make
+make test
+sudo make install          # o ./heliographia sin instalar
+```
+
+No usa la red: no hace falta `curl`.
+
+Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
+
+En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
+
 ## Hoja de ruta
 
 - **0.1** — esta: varias imágenes, limbo, ubicación a mano, marcar manchas, g y f, ficha con miniatura, sello.
