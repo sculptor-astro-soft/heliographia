@@ -39,7 +39,7 @@ APP  = heliographia
 # Photometria; json de Uranographia; ephem, limb y obs son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
        core/json.o core/ephem.o core/limb.o core/obs.o
-SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/app.o
+SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o src/hg_icons.o src/app.o
 
 all: $(APP) $(MO)
 
