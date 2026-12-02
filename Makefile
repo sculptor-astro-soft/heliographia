@@ -28,7 +28,7 @@ APP  = heliographia
 # Photometria; json de Uranographia; ephem, limb y obs son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
        core/json.o core/ephem.o core/limb.o core/obs.o
-SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app.o
+SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/app.o
 
 all: $(APP) $(MO)
 
@@ -73,6 +73,22 @@ install: $(APP) $(MO)
 	install -Dm644 heliographia.desktop $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
 	install -Dm644 README.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/README.md
 	install -Dm644 docs/DISENO.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/DISENO.md
+	$(MAKE) install-icon
+
+# The icon of the family (the constellation of Sculptor), shared by the five desktop apps:
+# uninstall leaves it, another app of the family may be using it
+ICON_SIZES = 16 22 24 32 48 64 128 256
+install-icon:
+	for s in $(ICON_SIZES); do install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps; \
+	  install -m 644 art/icon/sculptor-astro-soft-$$s.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/sculptor-astro-soft.png; done
+	install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps
+	install -m 644 art/icon/sculptor-astro-soft.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/
+	if [ -z "$(DESTDIR)" ] && [ -f $(PREFIX)/share/icons/hicolor/index.theme ]; then \
+	  gtk-update-icon-cache -q $(PREFIX)/share/icons/hicolor || true; fi
+
+# Redraws art/icon and src/app_icon_img.h (needs rsvg-convert)
+icon:
+	python3 tools/app_icon.py art/icon && mv art/icon/app_icon_img.h src/
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
@@ -83,7 +99,7 @@ clean:
 	rm -rf locale
 	rm -f $(APP) core/*.o src/*.o tests/test_core tests/test_core_asan
 
-.PHONY: all test asan install uninstall clean pot update-po
+.PHONY: icon install-icon all test asan install uninstall clean pot update-po
 
 tests/mksession: tests/mksession.c $(CORE:.o=.c) core/*.h
 	$(CC) $(CFLAGS) -o $@ tests/mksession.c $(CORE:.o=.c) $(LDLIBS)

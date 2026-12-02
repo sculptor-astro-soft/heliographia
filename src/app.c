@@ -11,6 +11,7 @@
 #include "session.h"
 #include "version.h"
 #include "splash.h"
+#include "app_icon.h"
 #include "splash_img.h"
 #include "../core/ephem.h"
 #include "i18n.h"
@@ -1354,6 +1355,7 @@ int main(int argc, char **argv)
     config_load(a);
     load_theme(a, argv[0]);
     gtk_init(&argc, &argv);
+    app_icon_init();
     const SplashText st = { "Heliographia", "Sunspots, drawn and counted",
         N_("Observación de manchas solares y número de Wolf: sesiones de varias imágenes sobre el disco, grupos con k "
         "personal y el seguimiento de la actividad del Sol."), HG_VERSION };
