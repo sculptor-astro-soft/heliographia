@@ -862,9 +862,6 @@ msgstr ""
 msgid "Número de Wolf"
 msgstr ""
 
-#: src/app.c:1466
-msgid "Observación solar: número de Wolf, mapeo heliográfico de manchas y rotación"
-msgstr ""
 
 #: src/app.c:1469
 msgid "Leyendo los instrumentos…"
