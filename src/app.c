@@ -1463,8 +1463,7 @@ int main(int argc, char **argv)
     gtk_init(&argc, &argv);
     app_icon_init();
     const SplashText st = { "Heliographia", "Sunspots, drawn and counted",
-        N_("Observación de manchas solares y número de Wolf: sesiones de varias imágenes sobre el disco, grupos con k "
-        "personal y el seguimiento de la actividad del Sol."), HG_VERSION };
+        N_("Observación solar: número de Wolf, mapeo heliográfico de manchas y rotación"), HG_VERSION };
     splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.3, _("Leyendo los instrumentos…"));
     char ip[1200];

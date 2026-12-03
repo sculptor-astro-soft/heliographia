@@ -863,10 +863,7 @@ msgid "Número de Wolf"
 msgstr ""
 
 #: src/app.c:1466
-msgid ""
-"Observación de manchas solares y número de Wolf: sesiones de varias imágenes "
-"sobre el disco, grupos con k personal y el seguimiento de la actividad del "
-"Sol."
+msgid "Observación solar: número de Wolf, mapeo heliográfico de manchas y rotación"
 msgstr ""
 
 #: src/app.c:1469
