@@ -86,20 +86,19 @@ install: $(APP) $(MO)
 	install -Dm644 docs/DISENO.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/DISENO.md
 	$(MAKE) install-icon
 
-# The icon of the family (the constellation of Sculptor), shared by the five desktop apps:
-# uninstall leaves it, another app of the family may be using it
+# The icon of Heliographia: the drawing of its splash medallion (art/icon, made by `make icon`)
 ICON_SIZES = 16 22 24 32 48 64 128 256
 install-icon:
 	for s in $(ICON_SIZES); do install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps; \
-	  install -m 644 art/icon/sculptor-astro-soft-$$s.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/sculptor-astro-soft.png; done
+	  install -m 644 art/icon/heliographia-$$s.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/heliographia.png; done
 	install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps
-	install -m 644 art/icon/sculptor-astro-soft.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/
+	install -m 644 art/icon/heliographia.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/
 	if [ -z "$(DESTDIR)" ] && [ -f $(PREFIX)/share/icons/hicolor/index.theme ]; then \
 	  gtk-update-icon-cache -q $(PREFIX)/share/icons/hicolor || true; fi
 
 # Redraws art/icon and src/app_icon_img.h (needs rsvg-convert)
 icon:
-	python3 tools/app_icon.py art/icon && mv art/icon/app_icon_img.h src/
+	python3 tools/app_icon.py art/splash/heliographia.svg heliographia art/icon && mv art/icon/app_icon_img.h src/
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
