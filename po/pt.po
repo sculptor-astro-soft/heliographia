@@ -882,9 +882,6 @@ msgstr "Nota (A)"
 msgid "Número de Wolf"
 msgstr "Número de Wolf"
 
-#: src/app.c:1466
-msgid "Observación de manchas solares y número de Wolf: sesiones de varias imágenes sobre el disco, grupos con k personal y el seguimiento de la actividad del Sol."
-msgstr "Observação de manchas solares e número de Wolf: sessões de várias imagens sobre o disco, grupos com k pessoal e o acompanhamento da atividade do Sol."
 
 #: src/app.c:1469
 msgid "Leyendo los instrumentos…"
