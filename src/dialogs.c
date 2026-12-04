@@ -1,5 +1,6 @@
 /* Heliographia — diálogos: instrumentos, observación nueva, notas, teclas.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "about.h"
 #include "app.h"
 #include "session.h"
 #include "version.h"
@@ -403,10 +404,11 @@ void hg_keys_dialog(App *a)
 
 void hg_about_dialog(App *a)
 {
-    hg_message(a, GTK_MESSAGE_INFO,
-               _("Heliographia %s\n\nManchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre el disco, "
-               "conteo de manchas y grupos, tarjetas selladas compatibles con Wolf Counter.\n\n"
-               "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
-               "Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29)."),
-               HG_VERSION);
+    const AboutText t = { "heliographia", "Heliographia", HG_VERSION,
+        "Solar observing: Wolf number, heliographic mapping of sunspots and rotation",
+        _("Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre el disco, conteo de "
+                 "manchas y grupos, tarjetas selladas compatibles con Wolf Counter.\n"
+                 "\n"
+                 "Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29).") };
+    about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
 }
