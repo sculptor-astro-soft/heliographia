@@ -90,7 +90,15 @@ int hg_import_video(HgObs *o, const char *video, const HgStackOpts *opts, int fi
     const char *b = strrchr(video, '/');
     snprintf(base, sizeof base, "%s", b ? b + 1 : video);
     char *dot = strrchr(base, '.');
-    if (dot && dot != base) *dot = 0;
+    int seq = !(dot && (!g_ascii_strcasecmp(dot, ".ser") || !g_ascii_strcasecmp(dot, ".avi")));
+    if (seq && b && b != video) {
+        /* Una secuencia (BMP, FITS, PNG…): el nombre es el de su carpeta (SharpCap: «15h05m23s»), no el de
+         * la imagen que se eligió. */
+        char *dn = g_path_get_dirname(video), *d = g_path_get_basename(dn);
+        snprintf(base, sizeof base, "%s", d);
+        g_free(d);
+        g_free(dn);
+    } else if (dot && dot != base) *dot = 0;
     for (int k = 1;; k++) {
         if (k == 1) snprintf(path, sizeof path, "%.900s/%.100s.fits", dir, base);
         else snprintf(path, sizeof path, "%.900s/%.100s-%d.fits", dir, base, k % 1000);

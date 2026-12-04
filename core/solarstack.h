@@ -12,7 +12,9 @@
  *   - se guardan como FITS de 32 bits flotantes, con DATE-OBS a la mitad de los cuadros usados;
  *   - una versión realzada (wavelets con la pista PRUDENTE según el ruido medido) solo para ver y
  *     marcar: las wavelets dejan anillos alrededor de las manchas que pasarían por poros, así que el
- *     limbo, el conteo y la detección usan siempre el apilado sin realzar.
+ *     limbo, el conteo y la detección usan siempre el apilado sin realzar. Por omisión la pista «al
+ *     límite» de Planetographia (la que iguala los finales de RegiStax del usuario); la prudente queda
+ *     como opción.
  */
 #ifndef HG_SOLARSTACK_H
 #define HG_SOLARSTACK_H
@@ -24,7 +26,7 @@ typedef struct {
     double keep_pct;      /* el mejor N % de los cuadros en cada celda (50) */
     double ap_arcsec;     /* lado del punto de alineado en segundos de arco (50) */
     int    ap_px;         /* si > 0, en píxeles (manda sobre ap_arcsec) */
-    int    enhance;       /* guardar también la versión realzada (1) */
+    int    enhance;       /* versión realzada para ver: 0 ninguna, 1 prudente, 2 al límite (como Planetographia) */
     double aperture_mm, focal_mm, pixel_um;   /* el telescopio, para la pista de las wavelets (0: sin datos) */
 } HgStackOpts;
 

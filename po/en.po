@@ -3,9 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Heliographia\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/"
-"issues\n"
-"POT-Creation-Date: 2026-12-04 18:13-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/issues\n"
+"POT-Creation-Date: 2026-12-04 19:35-0300\n"
 "PO-Revision-Date: 2026-12-01\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -166,27 +165,27 @@ msgstr "heliographia: out of memory\n"
 msgid "(sin nombre)"
 msgstr "(no name)"
 
-#: core/limb.c:251
+#: core/limb.c:290
 #, c-format
 msgid "muy pocos puntos de limbo (%d)"
 msgstr "too few limb points (%d)"
 
-#: core/limb.c:251
+#: core/limb.c:290
 #, c-format
 msgid "no se ve el limbo"
 msgstr "the limb is not visible"
 
-#: core/limb.c:287
+#: core/limb.c:326
 #, c-format
 msgid "los puntos no forman un arco de limbo"
 msgstr "the points do not make a limb arc"
 
-#: core/limb.c:308
+#: core/limb.c:347
 #, c-format
 msgid "no se ve el limbo (arco demasiado corto)"
 msgstr "the limb is not visible (arc too short)"
 
-#: core/limb.c:312
+#: core/limb.c:351
 #, c-format
 msgid "arco de %.0f°: el radio libre es poco confiable"
 msgstr "%.0f° arc: the free radius is unreliable"
@@ -485,9 +484,9 @@ msgid ""
 "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
 "resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
-"It is free software (GPL v3 or later): free of charge, and it will stay that "
-"way. If you find it useful, you can support its development with a voluntary "
-"contribution."
+"It is free software (GPL v3 or later): free of charge, and it will stay that"
+" way. If you find it useful, you can support its development with a "
+"voluntary contribution."
 
 #: src/about.c:109
 msgid "Contribuir con PayPal"
@@ -544,15 +543,15 @@ msgstr "Could not open the observation: %s"
 msgid "<span foreground='#b00000'>sin ubicar</span>"
 msgstr "<span foreground='#b00000'>not placed</span>"
 
-#: src/app.c:328 src/cli.c:81
+#: src/app.c:328 src/cli.c:82
 msgid "limbo"
 msgstr "limb"
 
-#: src/app.c:328 src/cli.c:81
+#: src/app.c:328 src/cli.c:82
 msgid "por manchas"
 msgstr "by spots"
 
-#: src/app.c:328 src/cli.c:81
+#: src/app.c:328 src/cli.c:82
 msgid "a mano"
 msgstr "by hand"
 
@@ -605,11 +604,11 @@ msgstr "<b>No observation</b> — N makes a new one"
 #: src/app.c:432
 #, c-format
 msgid ""
-"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · "
-"%.1f″</small>"
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d ·"
+" %.1f″</small>"
 msgstr ""
-"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · "
-"%.1f″</small>"
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d ·"
+" %.1f″</small>"
 
 #: src/app.c:444
 #, c-format
@@ -618,7 +617,7 @@ msgid_plural " (%d poros)"
 msgstr[0] " (%d pore)"
 msgstr[1] " (%d pores)"
 
-#: src/app.c:457 src/cli.c:91 src/cli.c:235
+#: src/app.c:457 src/cli.c:92 src/cli.c:237
 msgid " (provisional)"
 msgstr " (provisional)"
 
@@ -668,7 +667,7 @@ msgstr ""
 "Radius %.1f px%s\n"
 "rms %.2f px · %d points · arc %.0f°"
 
-#: src/app.c:480 src/cli.c:211
+#: src/app.c:480 src/cli.c:213
 msgid " (fijo)"
 msgstr " (fixed)"
 
@@ -739,13 +738,11 @@ msgstr "Limb found in %d of %d frames"
 msgid ""
 "¿Guardar la escala %.4f″/px en «%s»?\n"
 "\n"
-"Se usa para el radio fijo de las próximas búsquedas del limbo con este "
-"instrumento."
+"Se usa para el radio fijo de las próximas búsquedas del limbo con este instrumento."
 msgstr ""
 "Save the scale %.4f″/px in «%s»?\n"
 "\n"
-"It is used for the fixed radius of the next limb searches with this "
-"instrument."
+"It is used for the fixed radius of the next limb searches with this instrument."
 
 #: src/app.c:568 src/app.c:615
 msgid "La observación está sellada: no se agregan cuadros."
@@ -779,14 +776,12 @@ msgid ""
 "Algunas imágenes no se agregaron:\n"
 "\n"
 "%s\n"
-"Una observación usa un solo instrumento: otro instrumento es otra "
-"observación."
+"Una observación usa un solo instrumento: otro instrumento es otra observación."
 msgstr ""
 "Some images were not added:\n"
 "\n"
 "%s\n"
-"An observation uses a single instrument: another instrument is another "
-"observation."
+"An observation uses a single instrument: another instrument is another observation."
 
 #: src/app.c:616 src/dialogs.c:518
 msgid "Apilar un video"
@@ -866,15 +861,13 @@ msgid ""
 "\n"
 "g %d · f %d · R %.1f\n"
 "\n"
-"Después del sello la observación queda cerrada: no se cambian cuadros, "
-"manchas ni grupos. Se pueden agregar notas."
+"Después del sello la observación queda cerrada: no se cambian cuadros, manchas ni grupos. Se pueden agregar notas."
 msgstr ""
 "Seal the observation?\n"
 "\n"
 "g %d · f %d · R %.1f\n"
 "\n"
-"After the seal the observation is closed: frames, spots and groups are not "
-"changed. Notes can be added."
+"After the seal the observation is closed: frames, spots and groups are not changed. Notes can be added."
 
 #: src/app.c:725
 msgid "Elegí un grupo en la lista para unirlo con otro"
@@ -899,8 +892,8 @@ msgstr "N makes a new observation"
 
 #: src/app.c:891
 msgid ""
-"Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista "
-"Disco (2)"
+"Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista"
+" Disco (2)"
 msgstr ""
 "Frame not placed: L looks for the limb; if it is not visible, place it by "
 "hand in the Disk view (2)"
@@ -1194,29 +1187,23 @@ msgid ""
 "\n"
 "Uso: heliographia [opciones]          (sin acciones abre la ventana)\n"
 "\n"
-"  --data DIR                  carpeta de datos (por defecto ~/.local/share/"
-"heliographia)\n"
-"  --ephem [FECHA]             P, B0, L0, semidiámetro y rotación de "
-"Carrington (UT)\n"
+"  --data DIR                  carpeta de datos (por defecto ~/.local/share/heliographia)\n"
+"  --ephem [FECHA]             P, B0, L0, semidiámetro y rotación de Carrington (UT)\n"
 "  --limb ARCHIVO              busca el limbo en una imagen\n"
 "        [--radius PX]         con el radio fijo (si no, radio libre)\n"
 "  --instruments               lista los instrumentos\n"
 "  --list                      lista las observaciones\n"
 "  --show OBS                  muestra una observación (id o carpeta)\n"
-"  --new --instrument ID [--date FECHA] [--observer NOMBRE] [--import "
-"ARCHIVOS…]\n"
-"                              crea una observación (fecha UT, por defecto "
-"ahora)\n"
+"  --new --instrument ID [--date FECHA] [--observer NOMBRE] [--import ARCHIVOS…]\n"
+"                              crea una observación (fecha UT, por defecto ahora)\n"
 "  --obs OBS --import ARCHIVOS…  agrega cuadros a una observación\n"
 "  --free-radius               al importar, busca el limbo con radio libre\n"
-"  --video VIDEOS…             con --new u --obs: apila cada video (SER, AVI "
-"o una imagen de una\n"
+"  --video VIDEOS…             con --new u --obs: apila cada video (SER, AVI o una imagen de una\n"
 "                              secuencia) y lo agrega como un cuadro\n"
-"        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona "
-"(50)\n"
-"        [--ap SEG]            lado del punto de alineado en segundos de arco "
-"(50)\n"
+"        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona (50)\n"
+"        [--ap SEG]            lado del punto de alineado en segundos de arco (50)\n"
 "        [--no-enhance]        sin la versión realzada para ver\n"
+"        [--enhance-safe]      versión realzada con la pista prudente (por omisión, al límite)\n"
 "  --seal OBS                  sella (cierra) una observación\n"
 "  --version, --help\n"
 "\n"
@@ -1224,38 +1211,31 @@ msgid ""
 msgstr ""
 "Heliographia %s — sunspots and the Wolf number.\n"
 "\n"
-"Usage: heliographia [options]          (with no actions it opens the "
-"window)\n"
+"Usage: heliographia [options]          (with no actions it opens the window)\n"
 "\n"
-"  --data DIR                  data folder (default ~/.local/share/"
-"heliographia)\n"
-"  --ephem [DATE]              P, B0, L0, semidiameter and Carrington "
-"rotation (UT)\n"
+"  --data DIR                  data folder (default ~/.local/share/heliographia)\n"
+"  --ephem [DATE]              P, B0, L0, semidiameter and Carrington rotation (UT)\n"
 "  --limb FILE                 looks for the limb in an image\n"
 "        [--radius PX]         with the fixed radius (otherwise free radius)\n"
 "  --instruments               lists the instruments\n"
 "  --list                      lists the observations\n"
 "  --show OBS                  shows an observation (id or folder)\n"
 "  --new --instrument ID [--date DATE] [--observer NAME] [--import FILES…]\n"
-"                              makes an observation (UT date, now by "
-"default)\n"
+"                              makes an observation (UT date, now by default)\n"
 "  --obs OBS --import FILES…   adds frames to an observation\n"
-"  --free-radius               on import, looks for the limb with a free "
-"radius\n"
-"  --video VIDEOS…             with --new or --obs: stacks each video (SER, "
-"AVI or one image of a\n"
+"  --free-radius               on import, looks for the limb with a free radius\n"
+"  --video VIDEOS…             with --new or --obs: stacks each video (SER, AVI or one image of a\n"
 "                              sequence) and adds it as a frame\n"
-"        [--keep PCT]          the best PCT %% of the frames in each zone "
-"(50)\n"
-"        [--ap SEC]            side of the alignment point in arcseconds "
-"(50)\n"
+"        [--keep PCT]          the best PCT %% of the frames in each zone (50)\n"
+"        [--ap SEC]            side of the alignment point in arcseconds (50)\n"
 "        [--no-enhance]        without the sharpened version for viewing\n"
+"        [--enhance-safe]      sharpened version with the prudent hint (default: to the limit)\n"
 "  --seal OBS                  seals (closes) an observation\n"
 "  --version, --help\n"
 "\n"
 "DATE: 2026-12-01T13:45:00 or \"2026-12-01 13:45\" (UT).\n"
 
-#: src/cli.c:76
+#: src/cli.c:77
 #, c-format
 msgid ""
 "%s\n"
@@ -1268,81 +1248,81 @@ msgstr ""
 "  instrument   %s (%s)\n"
 "  observer     %s\n"
 
-#: src/cli.c:78
+#: src/cli.c:79
 #, c-format
 msgid "  cuadros      %d\n"
 msgstr "  frames       %d\n"
 
-#: src/cli.c:81
+#: src/cli.c:82
 msgid "sin ubicar"
 msgstr "not placed"
 
-#: src/cli.c:84
+#: src/cli.c:85
 #, c-format
 msgid " centro (%.1f, %.1f) r %.1f"
 msgstr " centre (%.1f, %.1f) r %.1f"
 
-#: src/cli.c:85
+#: src/cli.c:86
 #, c-format
 msgid " rms %.2f arco %.0f°"
 msgstr " rms %.2f arc %.0f°"
 
-#: src/cli.c:86
+#: src/cli.c:87
 #, c-format
 msgid " apilado %d/%d"
 msgstr " stacked %d/%d"
 
-#: src/cli.c:94
+#: src/cli.c:95
 #, c-format
 msgid "  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"
 msgstr "  g %d  f %d  (chromospheric band: no Wolf number)\n"
 
-#: src/cli.c:95
+#: src/cli.c:96
 #, c-format
 msgid "  sellada      %s UT\n"
 msgstr "  sealed       %s UT\n"
 
-#: src/cli.c:96
+#: src/cli.c:97
 #, c-format
 msgid "  nota         %s\n"
 msgstr "  note         %s\n"
 
-#: src/cli.c:119
+#: src/cli.c:120
 #, c-format
 msgid "  apilando %s\n"
 msgstr "  stacking %s\n"
 
-#: src/cli.c:122 src/cli.c:138
+#: src/cli.c:123 src/cli.c:139
 #, c-format
 msgid "  rechazado %s: %s\n"
 msgstr "  rejected %s: %s\n"
 
-#: src/cli.c:123
+#: src/cli.c:124
 #, c-format
 msgid "  %d de %d cuadros, puntos de %d px, %dx%d px, %.1f bits útiles\n"
 msgstr "  %d of %d frames, %d px points, %dx%d px, %.1f useful bits\n"
 
-#: src/cli.c:125
+#: src/cli.c:126
 #, c-format
 msgid "  limbo r %.1f rms %.2f arco %.0f°\n"
 msgstr "  limb r %.1f rms %.2f arc %.0f°\n"
 
-#: src/cli.c:126
+#: src/cli.c:127
 #, c-format
 msgid "  sin limbo (%s), queda para ubicar a mano\n"
 msgstr "  no limb (%s), left to be placed by hand\n"
 
-#: src/cli.c:139
+#: src/cli.c:140
 #, c-format
 msgid "  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n"
 msgstr "  %s: limb r %.1f rms %.2f arc %.0f°%s%s\n"
 
-#: src/cli.c:141
+#: src/cli.c:142
 #, c-format
 msgid "  %s: sin limbo (%s), queda para ubicar a mano\n"
 msgstr "  %s: no limb (%s), left to be placed by hand\n"
 
-#: src/cli.c:185
+#: src/cli.c:187
 #, c-format
 msgid ""
 "heliographia: opción desconocida %s\n"
@@ -1351,12 +1331,12 @@ msgstr ""
 "heliographia: unknown option %s\n"
 "\n"
 
-#: src/cli.c:189
+#: src/cli.c:191
 #, c-format
 msgid "heliographia: fecha inválida: %s\n"
 msgstr "heliographia: invalid date: %s\n"
 
-#: src/cli.c:196
+#: src/cli.c:198
 #, c-format
 msgid ""
 "Fecha UT        %s\n"
@@ -1373,12 +1353,12 @@ msgstr ""
 "Semidiameter    %.2f″  (distance %.6f AU)\n"
 "Rotation        %d  (%.3f)\n"
 
-#: src/cli.c:209
+#: src/cli.c:211
 #, c-format
 msgid "  sin limbo: %s\n"
 msgstr "  no limb: %s\n"
 
-#: src/cli.c:210
+#: src/cli.c:212
 #, c-format
 msgid ""
 "  centro (%.2f, %.2f)  radio %.2f px%s\n"
@@ -1387,12 +1367,12 @@ msgstr ""
 "  centre (%.2f, %.2f)  radius %.2f px%s\n"
 "  rms %.3f px, %d of %d points, arc %.1f°\n"
 
-#: src/cli.c:219
+#: src/cli.c:221
 #, c-format
 msgid "  escala %.4f″/px (semidiámetro %.2f″ el %s UT)\n"
 msgstr "  scale %.4f″/px (semidiameter %.2f″ on %s UT)\n"
 
-#: src/cli.c:231
+#: src/cli.c:233
 #, c-format
 msgid ""
 "No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n"
@@ -1400,7 +1380,7 @@ msgstr ""
 "There are no instruments. They are entered in the window (Observation → "
 "Instruments).\n"
 
-#: src/cli.c:234
+#: src/cli.c:236
 #, c-format
 msgid ""
 "%-28s %s\n"
@@ -1409,16 +1389,16 @@ msgstr ""
 "%-28s %s\n"
 "    %s, %s, scale %.4f″/px, k %.3f%s\n"
 
-#: src/cli.c:259
+#: src/cli.c:261
 #, c-format
 msgid "heliographia: --new necesita --instrument con uno de: "
 msgstr "heliographia: --new needs --instrument with one of: "
 
-#: src/cli.c:261
+#: src/cli.c:263
 msgid "(no hay instrumentos)"
 msgstr "(there are no instruments)"
 
-#: src/cli.c:296
+#: src/cli.c:298
 #, c-format
 msgid "%s ya estaba sellada.\n"
 msgstr "%s was already sealed.\n"
@@ -1504,14 +1484,11 @@ msgstr "Provisional k (until fitted with several observations)"
 
 #: src/dialogs.c:223
 msgid ""
-"<small>El filtro y la banda son parte del instrumento: cada combinación "
-"óptica tiene su propia k.\n"
+"<small>El filtro y la banda son parte del instrumento: cada combinación óptica tiene su propia k.\n"
 "Luz blanca y continuo dan número de Wolf; H-alfa y Ca II K no.</small>"
 msgstr ""
-"<small>The filter and the band are part of the instrument: each optical "
-"combination has its own k.\n"
-"White light and continuum give the Wolf number; H-alpha and Ca II K do not.</"
-"small>"
+"<small>The filter and the band are part of the instrument: each optical combination has its own k.\n"
+"White light and continuum give the Wolf number; H-alpha and Ca II K do not.</small>"
 
 #: src/dialogs.c:244
 #, c-format
@@ -1685,18 +1662,13 @@ msgstr "Keys"
 
 #: src/dialogs.c:411
 msgid ""
-"Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre "
-"el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf "
-"Counter.\n"
+"Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf Counter.\n"
 "\n"
-"Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical "
-"Algorithms (caps. 25 y 29)."
+"Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29)."
 msgstr ""
-"Sunspots and the Wolf number: sessions of several images placed on the disc, "
-"counts of spots and groups, sealed cards compatible with Wolf Counter.\n"
+"Sunspots and the Wolf number: sessions of several images placed on the disc, counts of spots and groups, sealed cards compatible with Wolf Counter.\n"
 "\n"
-"FITS core from Photometria; solar ephemeris after J. Meeus, Astronomical "
-"Algorithms (chapters 25 and 29)."
+"FITS core from Photometria; solar ephemeris after J. Meeus, Astronomical Algorithms (chapters 25 and 29)."
 
 #: src/dialogs.c:430
 msgid "Cancelando…"
@@ -1725,24 +1697,30 @@ msgid "Punto de alineado (segundos de arco)"
 msgstr "Alignment point (arcseconds)"
 
 #: src/dialogs.c:542
-msgid "Guardar también una versión realzada para ver (W)"
-msgstr "Also save a sharpened version for viewing (W)"
+msgid "Versión realzada para ver (W)"
+msgstr "Sharpened version for viewing (W)"
 
-#: src/dialogs.c:547
+#: src/dialogs.c:543
+msgid "Ninguna"
+msgstr "None"
+
+#: src/dialogs.c:544
+msgid "Prudente"
+msgstr "Prudent"
+
+#: src/dialogs.c:545
+msgid "Al límite (como Planetographia)"
+msgstr "To the limit (as in Planetographia)"
+
+#: src/dialogs.c:549
 msgid ""
-"<small>Apilado de superficie con puntos de alineado (motor de "
-"Planetographia): cada zona del disco se alinea por separado\n"
-"y toma sus mejores cuadros. 50″ es el tamaño de la zona donde el seeing es "
-"parejo. El limbo y el conteo\n"
-"se miden siempre sobre el apilado sin realzar: el realce deja anillos que "
-"pueden pasar por poros.</small>"
+"<small>Apilado de superficie con puntos de alineado (motor de Planetographia): cada zona del disco se alinea por separado\n"
+"y toma sus mejores cuadros. 50″ es el tamaño de la zona donde el seeing es parejo. El limbo y el conteo\n"
+"se miden siempre sobre el apilado sin realzar: el realce deja anillos que pueden pasar por poros.</small>"
 msgstr ""
-"<small>Surface stacking with alignment points (Planetographia engine): each "
-"zone of the disc is aligned separately\n"
-"and takes its best frames. 50″ is the size of the zone where the seeing is "
-"uniform. The limb and the count\n"
-"are always measured on the unsharpened stack: sharpening leaves rings that "
-"can pass for pores.</small>"
+"<small>Surface stacking with alignment points (Planetographia engine): each zone of the disc is aligned separately\n"
+"and takes its best frames. 50″ is the size of the zone where the seeing is uniform. The limb and the count\n"
+"are always measured on the unsharpened stack: sharpening leaves rings that can pass for pores.</small>"
 
 #: src/frameimg.c:56
 msgid "no se pudo leer el FITS"
@@ -1771,8 +1749,8 @@ msgstr ""
 
 #: src/i18n.c:105
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
-"Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
 msgstr ""
 "The new language will show when the Sculptor Astro Soft applications are "
 "opened again."
