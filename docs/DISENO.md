@@ -210,6 +210,15 @@ heliographia --import-card tarjeta.wolfcard
 
 **0.5 — videos para el conteo** (adelantada en dic-2026)
 - Hecho: SER, AVI sin comprimir y secuencias apilados con el motor de Planetographia (`core/video`, `stack`, `surface`, `fft`, `enhance`, copiados tal cual; el pegamento es `core/solarstack`). Modo superficie con puntos de alineado en segundos de arco (50″), el mejor 50 % por celda, un plano. El apilado se da vuelta a la convención de Heliographia (fila 0 abajo), se guarda en `stacks/` de la observación (apilado, ruido pares/impares y una versión realzada con la pista prudente, solo para ver) y entra como un cuadro más: el sensor se controla con el tamaño del video. El limbo y el conteo usan el apilado sin realzar.
+- Motor actualizado (4-dic-2026, Planetographia PR #5): AVI YUV sin comprimir (UYVY, YUY2, I420, YV12), cuadros
+  grabados pasado el final del RIFF (el video en luz blanca del usuario declaraba 145 de 571 y AutoStakkert y
+  RegiStax no lo abren), Sol que cruza el campo sin seguimiento y se recentra a mano (corrimiento global de la
+  imagen entera reducida; lienzo en la mediana de las posiciones), polvo del sensor medido y dividido (si no, el
+  polvo atrae el alineado a «corrimiento cero»), brillo igualado por cuadro. Con ese video: 571 cuadros apilados,
+  sin polvo, ~9 min con el realce.
+- Pendiente: el limbo de ese video (luz blanca, SharpCap UYVY, cielo en ~25 sobre 255 por la luz difusa) no se
+  encuentra ni en el apilado ni en un cuadro solo: `scan_line` pide cielo < 15 % del disco en los 4–20 px junto
+  al cruce, y ahí el limbo con oscurecimiento y la luz difusa dan ~40 %.
 - Falta: videos comprimidos del celular (MP4) con `ffmpeg` externo.
 
 **0.6 — ciencia**

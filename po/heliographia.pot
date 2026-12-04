@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Heliographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/"
 "issues\n"
-"POT-Creation-Date: 2026-12-04 17:01-0300\n"
+"POT-Creation-Date: 2026-12-04 18:13-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,9 +29,9 @@ msgid "BMP vacío o demasiado grande"
 msgstr ""
 
 #: core/bmp.c:48 core/bmp.c:95 core/obs.c:562 core/solarstack.c:108
-#: core/stack.c:522 core/stack.c:543 core/stack.c:666 core/stack.c:748
-#: core/surface.c:176 core/surface.c:283 core/surface.c:346 core/surface.c:470
-#: core/video.c:224 core/video.c:395 core/video.c:732 src/frameimg.c:72
+#: core/stack.c:524 core/stack.c:545 core/stack.c:668 core/stack.c:750
+#: core/surface.c:319 core/surface.c:459 core/surface.c:541 core/surface.c:710
+#: core/video.c:225 core/video.c:424 core/video.c:785 src/frameimg.c:72
 #: src/frameimg.c:78 src/frameimg.c:174
 #, c-format
 msgid "sin memoria"
@@ -278,54 +278,54 @@ msgstr ""
 msgid "el video tiene menos de dos cuadros"
 msgstr ""
 
-#: core/stack.c:66
+#: core/stack.c:68
 msgid "laplaciano"
 msgstr ""
 
-#: core/stack.c:66
+#: core/stack.c:68
 msgid "gradiente"
 msgstr ""
 
-#: core/stack.c:66
+#: core/stack.c:68
 msgid "Brenner"
 msgstr ""
 
-#: core/stack.c:72
+#: core/stack.c:74
 msgid "centroide"
 msgstr ""
 
-#: core/stack.c:72
+#: core/stack.c:74
 msgid "centroide + correlación de fase"
 msgstr ""
 
-#: core/stack.c:78
+#: core/stack.c:80
 msgid "el mejor cuadro"
 msgstr ""
 
-#: core/stack.c:78
+#: core/stack.c:80
 msgid "promedio de los mejores"
 msgstr ""
 
-#: core/stack.c:78
+#: core/stack.c:80
 msgid "un cuadro elegido"
 msgstr ""
 
-#: core/stack.c:546 core/stack.c:566
+#: core/stack.c:548 core/stack.c:568
 msgid "Midiendo la calidad"
 msgstr ""
 
-#: core/stack.c:546 core/stack.c:702 core/surface.c:190 core/surface.c:320
-#: core/surface.c:370
+#: core/stack.c:548 core/stack.c:704 core/surface.c:339 core/surface.c:513
+#: core/surface.c:606
 #, c-format
 msgid "cancelado"
 msgstr ""
 
-#: core/stack.c:656
+#: core/stack.c:658
 #, c-format
 msgid "no hay cuadros elegidos para apilar"
 msgstr ""
 
-#: core/stack.c:702 core/stack.c:745
+#: core/stack.c:704 core/stack.c:747
 msgid "Alineando y apilando"
 msgstr ""
 
@@ -373,83 +373,87 @@ msgstr ""
 msgid "Luna"
 msgstr ""
 
-#: core/surface.c:190
+#: core/surface.c:267
+msgid "Midiendo el polvo del sensor…"
+msgstr ""
+
+#: core/surface.c:339
 msgid "Midiendo los cuadros…"
 msgstr ""
 
-#: core/surface.c:278 core/surface.c:465 core/surface.c:492
+#: core/surface.c:454 core/surface.c:705 core/surface.c:732
 #, c-format
 msgid "no hay cuadros para apilar"
 msgstr ""
 
-#: core/surface.c:320
+#: core/surface.c:513
 msgid "Armando la referencia…"
 msgstr ""
 
-#: core/surface.c:370
+#: core/surface.c:606
 msgid "Alineando por puntos y apilando…"
 msgstr ""
 
-#: core/video.c:151
+#: core/video.c:152
 msgid "no es un SER (falta «LUCAM-RECORDER»)"
 msgstr ""
 
-#: core/video.c:158
+#: core/video.c:159
 msgid "cabecera del SER inservible"
 msgstr ""
 
-#: core/video.c:225
+#: core/video.c:226
 msgid "el SER no tiene cuadros"
 msgstr ""
 
-#: core/video.c:257 core/video.c:403
+#: core/video.c:258 core/video.c:432
 msgid "no se pudo leer el cuadro"
-msgstr ""
-
-#: core/video.c:366
-msgid ""
-"el AVI está comprimido: se leen solo AVI sin comprimir (para los comprimidos "
-"hace falta ffmpeg)"
 msgstr ""
 
 #: core/video.c:372
 msgid ""
-"AVI no soportado (se leen 8 bits gris, 16 bits gris y 24 o 32 bits color sin "
-"comprimir)"
+"el AVI está comprimido: se leen solo AVI sin comprimir, RGB, gris o YUV "
+"(para los comprimidos hace falta ffmpeg)"
 msgstr ""
 
-#: core/video.c:396
+#: core/video.c:378
+msgid ""
+"AVI no soportado (se leen 8 bits gris, 16 bits gris, 24 o 32 bits color y "
+"YUV sin comprimir)"
+msgstr ""
+
+#: core/video.c:425
 msgid "no se encontraron cuadros en el AVI"
 msgstr ""
 
-#: core/video.c:437
+#: core/video.c:490
 msgid "no hay imágenes"
 msgstr ""
 
-#: core/video.c:473
+#: core/video.c:526
 #, c-format
 msgid "%s tiene otro tamaño que la primera imagen"
 msgstr ""
 
-#: core/video.c:637
+#: core/video.c:690
 #, c-format
 msgid "no se pudo abrir %s"
 msgstr ""
 
-#: core/video.c:710
+#: core/video.c:763
 msgid "secuencia"
 msgstr ""
 
-#: core/video.c:711
+#: core/video.c:764
 #, c-format
 msgid "%s %d×%d %s %d bits, %d cuadros"
 msgstr ""
 
-#: core/video.c:717
+#: core/video.c:770
 msgid "cuadro fuera del video"
 msgstr ""
 
-#: core/video.c:754
+#: core/video.c:807
 #, c-format
 msgid "no se pudo crear %s"
 msgstr ""

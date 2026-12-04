@@ -52,6 +52,7 @@ typedef struct {
     int    ap_size;      /* superficie: lado de la ventana de cada punto de alineado (px) */
     double ap_min_bright;/* superficie: celdas más oscuras que esto × la mediana no tienen detalle (0,5) */
     int    mono;         /* apilar solo la luminancia (Sol en continuo, Luna): un plano */
+    int    dust;         /* superficie: medir y quitar el polvo del sensor (Sol) */
 } PgParams;
 
 enum { PG_MODE_DISC = 0, PG_MODE_SURFACE = 1 };
