@@ -61,37 +61,72 @@ static void push(PtList *L, double x, double y, double nx, double ny)
     L->p[L->n++] = (HgLimbPoint){ x, y, nx, ny, 0 };
 }
 
-/* Una línea de largo len (valores v[0..len-1], v[0] en el borde). Si el cielo
- * toca el borde y hay disco más adentro, devuelve la posición sub-píxel del
- * limbo (distancia desde el borde) y los niveles locales. */
-static int scan_line(const float *v, int len, double t_sky, double *pos, double *lsky, double *ldisk)
+/* Una línea de largo len (valores v[0..len-1], v[0] en el borde). Si el cielo toca el borde (los
+ * primeros píxeles están por debajo de t_sky) y más adentro hay disco, devuelve la posición sub-píxel
+ * del limbo (distancia desde el borde) y los niveles locales de cielo y de disco.
+ *
+ * El limbo es el PUNTO DE INFLEXIÓN del perfil (el máximo de la derivada), no el cruce a mitad de
+ * camino entre el cielo y el disco: con luz difusa (cielo en ~25/255, una aureola que cae al alejarse
+ * del limbo) y el oscurecimiento al limbo fuerte de la luz blanca, el disco junto al borde queda a
+ * apenas 2–3 veces el cielo, y la mitad del escalón se corre hacia adentro. El máximo de la derivada
+ * no depende de esos niveles. min_step: el escalón cielo → disco mínimo para aceptar la línea. */
+static int scan_line(const float *v, int len, double t_sky, double min_step, double *pos, double *lsky, double *ldisk)
 {
-    if (len < 24) return 0;
+    if (len < 40) return 0;
     if (!(v[0] < t_sky) || !(v[1] < t_sky) || !(v[2] < t_sky)) return 0;
     int x = 3;
     while (x < len - 1 && !(v[x] >= t_sky && v[x + 1] >= t_sky)) x++;
-    if (x >= len - 6) return 0;
+    if (x >= len - 26) return 0;
     double ds = 0, dd = 0;
     int ns = 0, nd = 0;
-    for (int i = x - 20; i <= x - 4; i++) if (i >= 0 && v[i] == v[i]) { ds += v[i]; ns++; }
-    for (int i = x + 4; i <= x + 20; i++) if (i < len && v[i] == v[i]) { dd += v[i]; nd++; }
-    if (ns < 1 || nd < 3) return 0;
+    for (int i = x - 24; i <= x - 6; i++) if (i >= 0 && v[i] == v[i]) { ds += v[i]; ns++; }
+    for (int i = x + 6; i <= x + 24; i++) if (i < len && v[i] == v[i]) { dd += v[i]; nd++; }
+    if (nd < 5) return 0;
+    if (ns < 1) {            /* el cruce está pegado al borde: el cielo son los primeros píxeles */
+        for (int i = 0; i < x; i++) if (v[i] == v[i]) { ds += v[i]; ns++; }
+        if (ns < 1) return 0;
+    }
     ds /= ns;
     dd /= nd;
-    /* El cielo tiene que ser mucho más oscuro que el disco: así el borde de
-     * una umbra que toca el borde del cuadro no pasa por limbo. */
-    if (dd <= ds || ds > 0.15 * dd) return 0;
-    double mid = 0.5 * (ds + dd);
-    for (int i = x - 8; i < x + 8; i++) {
-        if (i < 0 || i + 1 >= len) continue;
-        if (v[i] < mid && v[i + 1] >= mid) {
-            *pos = i + (mid - v[i]) / (v[i + 1] - v[i]);
-            *lsky = ds;
-            *ldisk = dd;
-            return 1;
-        }
+    if (!(dd - ds > min_step)) return 0;
+    /* máximo de la derivada del perfil suavizado (1-2-1), cerca del cruce */
+    int lo = x - 16 > 2 ? x - 16 : 2, hi = x + 16 < len - 3 ? x + 16 : len - 3, best = -1;
+    double gbest = 0, g[40];
+    for (int i = lo; i <= hi; i++) {
+        double sp = 0.25 * v[i + 2] + 0.5 * v[i + 1] + 0.25 * v[i];
+        double sm = 0.25 * v[i] + 0.5 * v[i - 1] + 0.25 * v[i - 2];
+        g[i - lo] = sp - sm;
+        if (g[i - lo] > gbest) { gbest = g[i - lo]; best = i; }
     }
-    return 0;
+    if (best < 0) return 0;
+    double off = 0;
+    if (best > lo && best < hi) {
+        double gm = g[best - 1 - lo], g0 = g[best - lo], gp = g[best + 1 - lo], den = gm - 2 * g0 + gp;
+        if (den < 0) off = 0.5 * (gm - gp) / den;
+        if (off > 0.5) off = 0.5;
+        if (off < -0.5) off = -0.5;
+    }
+    *pos = best + off;
+    *lsky = ds;
+    *ldisk = dd;
+    return 1;
+}
+
+/* Nivel del cielo: un percentil bajo de los píxeles del borde del cuadro (si el cielo toca el borde,
+ * es lo más oscuro que hay en él). */
+static double border_sky(const float *l, int w, int h)
+{
+    size_t n = 2 * (size_t)w + 2 * (size_t)h, m = 0;
+    float *b = malloc(n * sizeof *b);
+    if (!b) return 0;
+    for (int x = 0; x < w; x++) { b[m++] = l[x]; b[m++] = l[(size_t)(h - 1) * w + x]; }
+    for (int y = 0; y < h; y++) { b[m++] = l[(size_t)y * w]; b[m++] = l[(size_t)y * w + w - 1]; }
+    size_t k = 0;
+    for (size_t i = 0; i < m; i++) if (b[i] == b[i]) b[k++] = b[i];
+    double v = 0;
+    if (k) { qsort(b, k, sizeof *b, cmpf); v = b[k / 20]; }
+    free(b);
+    return v;
 }
 
 int hg_limb_points(const PmImage *img, HgLimbPoint **pts, double *sky, double *disk)
@@ -102,7 +137,6 @@ int hg_limb_points(const PmImage *img, HgLimbPoint **pts, double *sky, double *d
     if (!l) return 0;
     double p1, p99;
     levels(l, w, h, &p1, &p99);
-    double t = p1 + 0.3 * (p99 - p1);
     PtList L = { 0 };
     if (!(p99 - p1 > 0.25 * fabs(p99))) {      /* sin contraste: no hay cielo en el cuadro */
         if (own) free(l);
@@ -110,6 +144,11 @@ int hg_limb_points(const PmImage *img, HgLimbPoint **pts, double *sky, double *d
         if (disk) *disk = p99;
         return 0;
     }
+    /* Umbral grueso cielo/disco cerca del cielo: con el oscurecimiento al limbo de la luz blanca el
+     * borde del disco puede quedar a ~0.3 del centro, y un umbral alto lo deja afuera. */
+    double sky0 = border_sky(l, w, h);
+    if (sky0 > p1 + 0.5 * (p99 - p1)) sky0 = p1;
+    double t = sky0 + 0.15 * (p99 - sky0), min_step = 0.12 * (p99 - sky0);
     int len = w > h ? w : h;
     float *buf = malloc((size_t)len * sizeof *buf);
     double ssum = 0, dsum = 0;
@@ -132,7 +171,7 @@ int hg_limb_points(const PmImage *img, HgLimbPoint **pts, double *sky, double *d
                 buf[i] = l[(size_t)y * w + x];
             }
             double pos, ls, ld;
-            if (!scan_line(buf, n, t, &pos, &ls, &ld)) continue;
+            if (!scan_line(buf, n, t, min_step, &pos, &ls, &ld)) continue;
             ssum += ls; dsum += ld; nlev++;
             switch (pass) {
             case 0: push(&L, pos, k, 1, 0); break;
@@ -303,7 +342,7 @@ int hg_limb_fit_points(HgLimbPoint *p, int n, double r_fixed, HgLimbFit *f)
     f->span_deg = arc_span(p, n, cx, cy);
     /* Un arco de limbo verdadero tiene un largo razonable. */
     double chord = 2 * r * sin(fmin(f->span_deg, 180.0) * M_PI / 360.0);
-    if (m < (fixed ? 5 : 8) || chord < 60 || !(r > 0) || !isfinite(r)) {
+    if (m < (fixed ? 5 : 8) || chord < fmax(60, 0.03 * r) || !(r > 0) || !isfinite(r)) {
         f->ok = 0;
         snprintf(f->msg, sizeof f->msg, _("no se ve el limbo (arco demasiado corto)"));
         return 0;

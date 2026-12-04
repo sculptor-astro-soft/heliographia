@@ -216,9 +216,13 @@ heliographia --import-card tarjeta.wolfcard
   imagen entera reducida; lienzo en la mediana de las posiciones), polvo del sensor medido y dividido (si no, el
   polvo atrae el alineado a «corrimiento cero»), brillo igualado por cuadro. Con ese video: 571 cuadros apilados,
   sin polvo, ~9 min con el realce.
-- Pendiente: el limbo de ese video (luz blanca, SharpCap UYVY, cielo en ~25 sobre 255 por la luz difusa) no se
-  encuentra ni en el apilado ni en un cuadro solo: `scan_line` pide cielo < 15 % del disco en los 4–20 px junto
-  al cruce, y ahí el limbo con oscurecimiento y la luz difusa dan ~40 %.
+- Limbo con luz difusa (corregido en dic-2026): el video en luz blanca (SharpCap UYVY, cielo en ~25 sobre 255)
+  no daba limbo porque `scan_line` pedía cielo < 15 % del disco junto al cruce, y con el oscurecimiento al limbo y
+  la luz difusa ahí hay ~40 %. Ahora el nivel del cielo sale de los píxeles del borde del cuadro, el umbral grueso
+  queda cerca del cielo (15 % del escalón) y la posición es el **punto de inflexión** del perfil (máximo de la
+  derivada suavizada), que no depende de los niveles. Una umbra que toca el borde del cuadro no pasa por limbo
+  porque su arco es corto: se pide una cuerda de al menos 3 % del radio. Prueba sintética con aureola, u = 0,8 y
+  seeing de ~3 px: centro con error < 1 px para cielo en 25, 50 y 80 sobre 255.
 - Falta: videos comprimidos del celular (MP4) con `ffmpeg` externo.
 
 **0.6 — ciencia**
