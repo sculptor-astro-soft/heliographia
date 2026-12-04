@@ -382,6 +382,8 @@ void hg_keys_dialog(App *a)
 {
     static const char *K[][2] = {
         { "N", N_("observación nueva") }, { "I", N_("importar imágenes de la sesión") },
+        { "V", N_("apilar un video (SER, AVI o secuencia) y agregarlo como un cuadro") },
+        { "W", N_("ver los apilados realzados o sin realzar") },
         { N_("Tab / Mayús+Tab"), N_("cuadro siguiente / anterior") }, { "1 / 2", N_("vista Cuadro / Disco") },
         { N_("L / Mayús+L"), N_("buscar el limbo en el cuadro / en todos") },
         { "M", N_("modo marcar: clic umbra, Mayús+clic poro, clic derecho borra") },
@@ -411,4 +413,150 @@ void hg_about_dialog(App *a)
                  "\n"
                  "Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29).") };
     about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
+}
+
+/* ---------- ocupado: avance y cancelación ---------- */
+
+struct HgBusy {
+    GtkWidget *win, *label, *bar;
+    int cancel;
+    gint64 last;
+};
+
+static void busy_cancel(GtkWidget *w, HgBusy *b)
+{
+    (void)w;
+    b->cancel = 1;
+    gtk_label_set_text(GTK_LABEL(b->label), _("Cancelando…"));
+}
+
+static gboolean busy_delete(GtkWidget *w, GdkEvent *e, HgBusy *b)
+{
+    (void)w; (void)e;
+    b->cancel = 1;
+    return TRUE;   /* no se cierra hasta que termine */
+}
+
+HgBusy *hg_busy_new(App *a, const char *title)
+{
+    HgBusy *b = g_new0(HgBusy, 1);
+    b->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title(GTK_WINDOW(b->win), title);
+    gtk_window_set_transient_for(GTK_WINDOW(b->win), GTK_WINDOW(a->win));
+    gtk_window_set_modal(GTK_WINDOW(b->win), TRUE);
+    gtk_window_set_position(GTK_WINDOW(b->win), GTK_WIN_POS_CENTER_ON_PARENT);
+    gtk_window_set_default_size(GTK_WINDOW(b->win), 420, -1);
+    g_signal_connect(b->win, "delete-event", G_CALLBACK(busy_delete), b);
+    GtkWidget *vb = gtk_vbox_new(FALSE, 6);
+    gtk_container_set_border_width(GTK_CONTAINER(vb), 10);
+    b->label = gtk_label_new(title);
+    gtk_misc_set_alignment(GTK_MISC(b->label), 0, 0.5);
+    b->bar = gtk_progress_bar_new();
+    GtkWidget *bb = gtk_hbutton_box_new();
+    gtk_button_box_set_layout(GTK_BUTTON_BOX(bb), GTK_BUTTONBOX_END);
+    GtkWidget *cancel = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
+    g_signal_connect(cancel, "clicked", G_CALLBACK(busy_cancel), b);
+    gtk_container_add(GTK_CONTAINER(bb), cancel);
+    gtk_box_pack_start(GTK_BOX(vb), b->label, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vb), b->bar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vb), bb, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(b->win), vb);
+    gtk_widget_show_all(b->win);
+    while (gtk_events_pending()) gtk_main_iteration_do(FALSE);
+    return b;
+}
+
+int hg_busy_progress(int k, int n, const char *what, void *data)
+{
+    HgBusy *b = data;
+    gint64 now = g_get_monotonic_time();
+    if (now - b->last > 80000 || k >= n) {
+        b->last = now;
+        if (!b->cancel) gtk_label_set_text(GTK_LABEL(b->label), what);
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(b->bar), n > 0 ? fmin(1.0, (double)k / n) : 0);
+        char t[48];
+        snprintf(t, sizeof t, "%d / %d", k, n);
+        gtk_progress_bar_set_text(GTK_PROGRESS_BAR(b->bar), t);
+        while (gtk_events_pending()) gtk_main_iteration_do(FALSE);
+    }
+    return b->cancel;
+}
+
+int hg_busy_cancelled(const HgBusy *b)
+{
+    return b->cancel;
+}
+
+void hg_busy_free(HgBusy *b)
+{
+    if (!b) return;
+    gtk_widget_destroy(b->win);
+    g_free(b);
+}
+
+/* ---------- parámetros del apilado ---------- */
+
+typedef struct {
+    GtkWidget *ap, *ap_px;
+    double scale;
+} StackDlg;
+
+static void stack_ap_changed(GtkWidget *w, StackDlg *d)
+{
+    (void)w;
+    HgStackOpts o;
+    hg_stack_opts_default(&o);
+    o.ap_arcsec = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d->ap));
+    char t[96];
+    if (d->scale > 0) snprintf(t, sizeof t, _("= %d px con este instrumento"), hg_stack_ap_px(&o, d->scale));
+    else snprintf(t, sizeof t, _("escala desconocida: 200 px"));
+    gtk_label_set_text(GTK_LABEL(d->ap_px), t);
+}
+
+int hg_stack_dialog(App *a, const char *video, double scale, HgStackOpts *o)
+{
+    GtkWidget *dlg = gtk_dialog_new_with_buttons(_("Apilar un video"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL,
+                                                 GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, _("Apilar"), GTK_RESPONSE_OK,
+                                                 NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(dlg), GTK_RESPONSE_OK);
+    GtkWidget *t = gtk_table_new(5, 3, FALSE);
+    gtk_container_set_border_width(GTK_CONTAINER(t), 8);
+    gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dlg))), t, TRUE, TRUE, 0);
+    const char *b = strrchr(video, '/');
+    char *head = g_markup_printf_escaped("<b>%s</b>", b ? b + 1 : video);
+    GtkWidget *hl = gtk_label_new(NULL);
+    gtk_label_set_markup(GTK_LABEL(hl), head);
+    g_free(head);
+    gtk_misc_set_alignment(GTK_MISC(hl), 0, 0.5);
+    gtk_table_attach(GTK_TABLE(t), hl, 0, 3, 0, 1, GTK_FILL, GTK_FILL, 4, 4);
+    GtkWidget *keep = row(t, 1, _("Cuadros que se usan en cada zona (porcentaje, los mejores)"), spin(5, 100, 5, 0));
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(keep), o->keep_pct);
+    StackDlg d = { NULL, NULL, scale };
+    d.ap = row(t, 2, _("Punto de alineado (segundos de arco)"), spin(10, 300, 5, 0));
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(d.ap), o->ap_arcsec);
+    d.ap_px = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(d.ap_px), 0, 0.5);
+    gtk_table_attach(GTK_TABLE(t), d.ap_px, 2, 3, 2, 3, GTK_FILL, GTK_FILL, 4, 2);
+    g_signal_connect(d.ap, "value-changed", G_CALLBACK(stack_ap_changed), &d);
+    stack_ap_changed(NULL, &d);
+    GtkWidget *enh = gtk_check_button_new_with_label(_("Guardar también una versión realzada para ver (W)"));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(enh), o->enhance);
+    gtk_table_attach(GTK_TABLE(t), enh, 0, 3, 3, 4, GTK_FILL, GTK_FILL, 4, 4);
+    GtkWidget *note = gtk_label_new(NULL);
+    gtk_label_set_markup(GTK_LABEL(note),
+        _("<small>Apilado de superficie con puntos de alineado (motor de Planetographia): cada zona del disco se "
+          "alinea por separado\ny toma sus mejores cuadros. 50″ es el tamaño de la zona donde el seeing es parejo. "
+          "El limbo y el conteo\nse miden siempre sobre el apilado sin realzar: el realce deja anillos que pueden "
+          "pasar por poros.</small>"));
+    gtk_misc_set_alignment(GTK_MISC(note), 0, 0.5);
+    gtk_table_attach(GTK_TABLE(t), note, 0, 3, 4, 5, GTK_FILL, GTK_FILL, 4, 6);
+    gtk_widget_show_all(dlg);
+    int ok = gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK;
+    if (ok) {
+        o->keep_pct = gtk_spin_button_get_value(GTK_SPIN_BUTTON(keep));
+        o->ap_arcsec = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d.ap));
+        o->enhance = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(enh));
+    }
+    gtk_widget_destroy(dlg);
+    return ok;
 }

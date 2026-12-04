@@ -28,4 +28,9 @@ GdkPixbuf *hg_frame_thumb(const PmImage *img, int size);
 GdkPixbuf *hg_frame_thumb_cached(const char *obsdir, const char *path, int size);
 void       hg_frame_thumb_store(const char *obsdir, const char *path, GdkPixbuf *pb);
 
+/* Para pg_video_set_loader (secuencias de PNG, TIFF o JPG que apila el motor de Planetographia):
+ * como allá, la fila 0 ARRIBA y gris en un plano o color en tres. Se registra con hg_frame_init(). */
+int  hg_seq_loader(const char *path, PmImage **out, char *msg, size_t msglen);
+void hg_frame_init(void);
+
 #endif

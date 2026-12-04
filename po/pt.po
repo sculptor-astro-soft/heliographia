@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Heliographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/issues\n"
-"POT-Creation-Date: 2026-12-01 23:25-0300\n"
+"POT-Creation-Date: 2026-12-04 17:01-0300\n"
 "PO-Revision-Date: 2026-12-01\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -23,8 +23,11 @@ msgstr "não foi possível abrir: %s"
 msgid "BMP vacío o demasiado grande"
 msgstr "BMP vazio ou grande demais"
 
-#: core/bmp.c:48 core/bmp.c:95 core/obs.c:531 src/frameimg.c:71
-#: src/frameimg.c:77
+#: core/bmp.c:48 core/bmp.c:95 core/obs.c:562 core/solarstack.c:108
+#: core/stack.c:522 core/stack.c:543 core/stack.c:666 core/stack.c:748
+#: core/surface.c:176 core/surface.c:283 core/surface.c:346 core/surface.c:470
+#: core/video.c:224 core/video.c:395 core/video.c:732 src/frameimg.c:72
+#: src/frameimg.c:78 src/frameimg.c:174
 #, c-format
 msgid "sin memoria"
 msgstr "sem memória"
@@ -220,50 +223,106 @@ msgstr "Projeção"
 msgid "Visual"
 msgstr "Visual"
 
-#: core/obs.c:391
+#: core/obs.c:400 core/solarstack.c:73
 #, c-format
 msgid "no se pudo escribir %s: %s"
 msgstr "não foi possível gravar %s: %s"
 
-#: core/obs.c:393
+#: core/obs.c:402
 #, c-format
 msgid "no se pudo escribir %s"
 msgstr "não foi possível gravar %s"
 
-#: core/obs.c:408
+#: core/obs.c:417
 #, c-format
 msgid "no hay card.json en %s"
 msgstr "não há card.json em %s"
 
-#: core/obs.c:509
+#: core/obs.c:537 src/session.c:85
 #, c-format
 msgid "la observación está sellada"
 msgstr "a observação está selada"
 
-#: core/obs.c:512
+#: core/obs.c:540
 #, c-format
 msgid "%dx%d px no es el tamaño de %s (%dx%d)"
 msgstr "%dx%d px não é o tamanho de %s (%dx%d)"
 
-#: core/obs.c:516
+#: core/obs.c:547
 #, c-format
 msgid "%dx%d px no coincide con los cuadros de la observación (%dx%d)"
 msgstr "%dx%d px não coincide com os quadros da observação (%dx%d)"
 
-#: core/obs.c:521
+#: core/obs.c:552
 #, c-format
 msgid "FOCALLEN = %.0f mm no es la focal de %s (%.0f mm)"
 msgstr "FOCALLEN = %.0f mm não é a focal de %s (%.0f mm)"
 
-#: core/obs.c:525
+#: core/obs.c:556
 #, c-format
 msgid "XPIXSZ = %.2f µm no es el píxel de %s (%.2f µm)"
 msgstr "XPIXSZ = %.2f µm não é o pixel de %s (%.2f µm)"
 
-#: core/obs.c:529
+#: core/obs.c:560
 #, c-format
 msgid "ya está en la observación"
 msgstr "já está na observação"
+
+#: core/solarstack.c:88
+#, c-format
+msgid "el video tiene menos de dos cuadros"
+msgstr "o vídeo tem menos de dois quadros"
+
+#: core/stack.c:66
+msgid "laplaciano"
+msgstr "laplaciano"
+
+#: core/stack.c:66
+msgid "gradiente"
+msgstr "gradiente"
+
+#: core/stack.c:66
+msgid "Brenner"
+msgstr "Brenner"
+
+#: core/stack.c:72
+msgid "centroide"
+msgstr "centroide"
+
+#: core/stack.c:72
+msgid "centroide + correlación de fase"
+msgstr "centroide + correlação de fase"
+
+#: core/stack.c:78
+msgid "el mejor cuadro"
+msgstr "o melhor quadro"
+
+#: core/stack.c:78
+msgid "promedio de los mejores"
+msgstr "média dos melhores"
+
+#: core/stack.c:78
+msgid "un cuadro elegido"
+msgstr "um quadro escolhido"
+
+#: core/stack.c:546 core/stack.c:566
+msgid "Midiendo la calidad"
+msgstr "Medindo a qualidade"
+
+#: core/stack.c:546 core/stack.c:702 core/surface.c:190 core/surface.c:320
+#: core/surface.c:370
+#, c-format
+msgid "cancelado"
+msgstr "cancelado"
+
+#: core/stack.c:656
+#, c-format
+msgid "no hay cuadros elegidos para apilar"
+msgstr "não há quadros escolhidos para empilhar"
+
+#: core/stack.c:702 core/stack.c:745
+msgid "Alineando y apilando"
+msgstr "Alinhando e empilhando"
 
 #: core/stretch.c:13
 msgid "Lineal"
@@ -309,110 +368,257 @@ msgstr "Planetário"
 msgid "Luna"
 msgstr "Lua"
 
-#: src/app.c:115
+#: core/surface.c:190
+msgid "Midiendo los cuadros…"
+msgstr "Medindo os quadros…"
+
+#: core/surface.c:278 core/surface.c:465 core/surface.c:492
+#, c-format
+msgid "no hay cuadros para apilar"
+msgstr "não há quadros para empilhar"
+
+#: core/surface.c:320
+msgid "Armando la referencia…"
+msgstr "Montando a referência…"
+
+#: core/surface.c:370
+msgid "Alineando por puntos y apilando…"
+msgstr "Alinhando por pontos e empilhando…"
+
+#: core/video.c:151
+msgid "no es un SER (falta «LUCAM-RECORDER»)"
+msgstr "não é um SER (falta «LUCAM-RECORDER»)"
+
+#: core/video.c:158
+msgid "cabecera del SER inservible"
+msgstr "cabeçalho do SER inutilizável"
+
+#: core/video.c:225
+msgid "el SER no tiene cuadros"
+msgstr "o SER não tem quadros"
+
+#: core/video.c:257 core/video.c:403
+msgid "no se pudo leer el cuadro"
+msgstr "não foi possível ler o quadro"
+
+#: core/video.c:366
+msgid ""
+"el AVI está comprimido: se leen solo AVI sin comprimir (para los comprimidos"
+" hace falta ffmpeg)"
+msgstr ""
+"o AVI está comprimido: só se leem AVI sem compressão (os comprimidos "
+"precisam do ffmpeg)"
+
+#: core/video.c:372
+msgid ""
+"AVI no soportado (se leen 8 bits gris, 16 bits gris y 24 o 32 bits color sin"
+" comprimir)"
+msgstr ""
+"AVI não suportado (lêem-se cinza de 8 bits, cinza de 16 bits e cor de 24 ou "
+"32 bits sem compressão)"
+
+#: core/video.c:396
+msgid "no se encontraron cuadros en el AVI"
+msgstr "não foram encontrados quadros no AVI"
+
+#: core/video.c:437
+msgid "no hay imágenes"
+msgstr "não há imagens"
+
+#: core/video.c:473
+#, c-format
+msgid "%s tiene otro tamaño que la primera imagen"
+msgstr "%s tem outro tamanho que a primeira imagem"
+
+#: core/video.c:637
+#, c-format
+msgid "no se pudo abrir %s"
+msgstr "não foi possível abrir %s"
+
+#: core/video.c:710
+msgid "secuencia"
+msgstr "sequência"
+
+#: core/video.c:711
+#, c-format
+msgid "%s %d×%d %s %d bits, %d cuadros"
+msgstr "%s %d×%d %s %d bits, %d quadros"
+
+#: core/video.c:717
+msgid "cuadro fuera del video"
+msgstr "quadro fora do vídeo"
+
+#: core/video.c:754
+#, c-format
+msgid "no se pudo crear %s"
+msgstr "não foi possível criar %s"
+
+#: src/about.c:67
+#, c-format
+msgid "Acerca de %s"
+msgstr "Sobre %s"
+
+#: src/about.c:83
+#, c-format
+msgid "versión %s"
+msgstr "versão %s"
+
+#: src/about.c:98
+msgid "Desarrollo"
+msgstr "Desenvolvimento"
+
+#: src/about.c:101
+msgid "Código fuente"
+msgstr "Código-fonte"
+
+#: src/about.c:105
+msgid "Apoyá el desarrollo"
+msgstr "Apoie o desenvolvimento"
+
+#: src/about.c:107
+msgid ""
+"Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
+"resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr ""
+"É software livre (GPL v3 ou posterior): gratuito, e continuará sendo. Se for"
+" útil para você, pode apoiar o desenvolvimento com uma contribuição "
+"voluntária."
+
+#: src/about.c:109
+msgid "Contribuir con PayPal"
+msgstr "Contribuir com PayPal"
+
+#: src/about.c:115
+#, c-format
+msgid "Los programas de %s"
+msgstr "Os programas de %s"
+
+#: src/app.c:127
 #, c-format
 msgid "Sellada: solo se agregan notas (A)"
 msgstr "Selada: só se adicionam notas (A)"
 
-#: src/app.c:117
+#: src/app.c:129
 #, c-format
 msgid "MARCAR — clic: umbra · Mayús+clic: poro · clic derecho: borrar%s"
-msgstr "MARCAR — clique: umbra · Shift+clique: poro · clique direito: apagar%s"
+msgstr ""
+"MARCAR — clique: umbra · Shift+clique: poro · clique direito: apagar%s"
 
-#: src/app.c:118
+#: src/app.c:130
 msgid " · próximo clic: grupo nuevo"
 msgstr " · próximo clique: grupo novo"
 
-#: src/app.c:119
+#: src/app.c:131
 #, c-format
 msgid "Disco — arrastrá un cuadro sin limbo para ubicarlo"
 msgstr "Disco — arraste um quadro sem limbo para posicioná-lo"
 
-#: src/app.c:137
+#: src/app.c:149
 #, c-format
 msgid "No se pudo guardar: %s"
 msgstr "Não foi possível salvar: %s"
 
-#: src/app.c:162
+#: src/app.c:174
 msgid " · sin cuadros"
 msgstr " · sem quadros"
 
-#: src/app.c:210
+#: src/app.c:222
 msgid "(ilegibles)"
 msgstr "(ilegíveis)"
 
-#: src/app.c:219
+#: src/app.c:231
 #, c-format
 msgid "Rotación %d"
 msgstr "Rotação %d"
 
-#: src/app.c:295
+#: src/app.c:307
 #, c-format
 msgid "No se pudo abrir la observación: %s"
 msgstr "Não foi possível abrir a observação: %s"
 
-#: src/app.c:316
+#: src/app.c:328
 msgid "<span foreground='#b00000'>sin ubicar</span>"
 msgstr "<span foreground='#b00000'>sem posição</span>"
 
-#: src/app.c:316 src/cli.c:76
+#: src/app.c:328 src/cli.c:81
 msgid "limbo"
 msgstr "limbo"
 
-#: src/app.c:316 src/cli.c:76
+#: src/app.c:328 src/cli.c:81
 msgid "por manchas"
 msgstr "pelas manchas"
 
-#: src/app.c:316 src/cli.c:76
+#: src/app.c:328 src/cli.c:81
 msgid "a mano"
 msgstr "à mão"
 
-#: src/app.c:319
+#: src/app.c:331
 #, c-format
 msgid " · arco %.0f° · rms %.2f"
 msgstr " · arco %.0f° · rms %.2f"
 
-#: src/app.c:323
+#: src/app.c:335
 #, c-format
 msgid " · %d marcas"
 msgstr " · %d marcas"
 
-#: src/app.c:360
+#: src/app.c:338
+#, c-format
+msgid ""
+"\n"
+"apilado: %d de %d cuadros · puntos de %d px%s"
+msgstr ""
+"\n"
+"empilhado: %d de %d quadros · pontos de %d px%s"
+
+#: src/app.c:339
+msgid " · realzado"
+msgstr " · realçado"
+
+#: src/app.c:378
 #, c-format
 msgid "Leyendo %s…"
 msgstr "Lendo %s…"
 
-#: src/app.c:363
+#: src/app.c:381
 #, c-format
 msgid "No se pudo leer %s: %s"
 msgstr "Não foi possível ler %s: %s"
 
-#: src/app.c:365
+#: src/app.c:383
 #, c-format
 msgid "Cuadro %d de %d: %s (%dx%d)"
 msgstr "Quadro %d de %d: %s (%dx%d)"
 
-#: src/app.c:394
+#: src/app.c:389
+msgid "No se pudo leer la versión realzada: se ve el apilado"
+msgstr "Não foi possível ler a versão realçada: mostrando o empilhamento"
+
+#: src/app.c:420
 msgid "<b>Sin observación</b> — N crea una nueva"
 msgstr "<b>Sem observação</b> — N cria uma nova"
 
-#: src/app.c:406
+#: src/app.c:432
 #, c-format
-msgid "<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · %.1f″</small>"
-msgstr "<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · %.1f″</small>"
+msgid ""
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d ·"
+" %.1f″</small>"
+msgstr ""
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d ·"
+" %.1f″</small>"
 
-#: src/app.c:418
+#: src/app.c:444
 #, c-format
 msgid " (%d poro)"
 msgid_plural " (%d poros)"
 msgstr[0] " (%d poro)"
 msgstr[1] " (%d poros)"
 
-#: src/app.c:431 src/cli.c:85 src/cli.c:189
+#: src/app.c:457 src/cli.c:91 src/cli.c:235
 msgid " (provisional)"
 msgstr " (provisória)"
 
-#: src/app.c:433
+#: src/app.c:459
 #, c-format
 msgid ""
 "<b>g %d · f %d</b>\n"
@@ -423,7 +629,7 @@ msgstr ""
 "<small>%s: banda cromosférica,\n"
 "não dá número de Wolf</small>"
 
-#: src/app.c:442
+#: src/app.c:468
 #, c-format
 msgid ""
 "\n"
@@ -438,16 +644,16 @@ msgstr[1] ""
 "\n"
 "%d notas adicionadas"
 
-#: src/app.c:443
+#: src/app.c:469
 #, c-format
 msgid "🔒 Sellada el %s UT%s"
 msgstr "🔒 Selada em %s UT%s"
 
-#: src/app.c:444
+#: src/app.c:470
 msgid "Abierta — C la sella"
 msgstr "Aberta — C a sela"
 
-#: src/app.c:453
+#: src/app.c:479
 #, c-format
 msgid ""
 "Centro (%.1f, %.1f)\n"
@@ -458,11 +664,11 @@ msgstr ""
 "Raio %.1f px%s\n"
 "rms %.2f px · %d pontos · arco %.0f°"
 
-#: src/app.c:454 src/cli.c:165
+#: src/app.c:480 src/cli.c:211
 msgid " (fijo)"
 msgstr " (fixo)"
 
-#: src/app.c:457
+#: src/app.c:483
 #, c-format
 msgid ""
 "Ubicado a mano\n"
@@ -471,7 +677,7 @@ msgstr ""
 "Posicionado à mão\n"
 "centro (%.1f, %.1f), raio %.1f px"
 
-#: src/app.c:458
+#: src/app.c:484
 msgid ""
 "Sin ubicar.\n"
 "L busca el limbo; si no se ve,\n"
@@ -481,7 +687,7 @@ msgstr ""
 "L busca o limbo; se não estiver visível,\n"
 "posicione-o à mão na vista Disco (2)."
 
-#: src/app.c:460
+#: src/app.c:486
 #, c-format
 msgid ""
 "%s\n"
@@ -490,7 +696,7 @@ msgstr ""
 "%s\n"
 "<small>Raio esperado %.1f px (%.4f″/px)</small>"
 
-#: src/app.c:462
+#: src/app.c:488
 #, c-format
 msgid ""
 "%s\n"
@@ -499,32 +705,32 @@ msgstr ""
 "%s\n"
 "<small>Escala desconhecida: raio livre</small>"
 
-#: src/app.c:468
+#: src/app.c:494
 #, c-format
 msgid "Usar %.4f″/px en el instrumento"
 msgstr "Usar %.4f″/px no instrumento"
 
-#: src/app.c:503
+#: src/app.c:529
 #, c-format
 msgid "Limbo: cuadro %d de %d…"
 msgstr "Limbo: quadro %d de %d…"
 
-#: src/app.c:515
+#: src/app.c:541
 #, c-format
 msgid "Limbo encontrado: radio %.1f px, rms %.2f px, arco %.0f°%s%s"
 msgstr "Limbo encontrado: raio %.1f px, rms %.2f px, arco %.0f°%s%s"
 
-#: src/app.c:517
+#: src/app.c:543
 #, c-format
 msgid "Cuadro %d: %s"
 msgstr "Quadro %d: %s"
 
-#: src/app.c:520
+#: src/app.c:546
 #, c-format
 msgid "Limbo encontrado en %d de %d cuadros"
 msgstr "Limbo encontrado em %d de %d quadros"
 
-#: src/app.c:529
+#: src/app.c:555
 #, c-format
 msgid ""
 "¿Guardar la escala %.4f″/px en «%s»?\n"
@@ -535,33 +741,33 @@ msgstr ""
 "\n"
 "Ela é usada para o raio fixo das próximas buscas do limbo com este instrumento."
 
-#: src/app.c:542
+#: src/app.c:568 src/app.c:615
 msgid "La observación está sellada: no se agregan cuadros."
 msgstr "A observação está selada: não se adicionam quadros."
 
-#: src/app.c:543
+#: src/app.c:569
 msgid "Importar imágenes de la sesión"
 msgstr "Importar as imagens da sessão"
 
-#: src/app.c:548
+#: src/app.c:574
 msgid "Imágenes (FITS, PNG, JPG, TIFF, BMP)"
 msgstr "Imagens (FITS, PNG, JPG, TIFF, BMP)"
 
-#: src/app.c:554
+#: src/app.c:580 src/app.c:626
 msgid "Todos los archivos"
 msgstr "Todos os arquivos"
 
-#: src/app.c:567
+#: src/app.c:593
 #, c-format
 msgid "Importando %d de %d: %s…"
 msgstr "Importando %d de %d: %s…"
 
-#: src/app.c:575
+#: src/app.c:601
 #, c-format
 msgid "Importados %d de %d cuadros, %d con el limbo ubicado"
 msgstr "Importados %d de %d quadros, %d com o limbo posicionado"
 
-#: src/app.c:576
+#: src/app.c:602
 #, c-format
 msgid ""
 "Algunas imágenes no se agregaron:\n"
@@ -574,7 +780,68 @@ msgstr ""
 "%s\n"
 "Uma observação usa um só instrumento: outro instrumento é outra observação."
 
-#: src/app.c:589
+#: src/app.c:616 src/dialogs.c:518
+msgid "Apilar un video"
+msgstr "Empilhar um vídeo"
+
+#: src/app.c:620
+msgid "Videos y secuencias (SER, AVI; o una imagen de la secuencia)"
+msgstr "Vídeos e sequências (SER, AVI; ou uma imagem da sequência)"
+
+#: src/app.c:642
+msgid "Apilando el video…"
+msgstr "Empilhando o vídeo…"
+
+#: src/app.c:651
+msgid "Apilado cancelado"
+msgstr "Empilhamento cancelado"
+
+#: src/app.c:652
+#, c-format
+msgid ""
+"No se pudo apilar %s:\n"
+"\n"
+"%s"
+msgstr ""
+"Não foi possível empilhar %s:\n"
+"\n"
+"%s"
+
+#: src/app.c:656
+#, c-format
+msgid ""
+"Apilado en %.0f s: %d de %d cuadros, puntos de %d px, %.1f bits útiles%s"
+msgstr ""
+"Empilhado em %.0f s: %d de %d quadros, pontos de %d px, %.1f bits úteis%s"
+
+#: src/app.c:658
+msgid " · limbo ubicado"
+msgstr " · limbo localizado"
+
+#: src/app.c:658
+msgid " · sin limbo: ubicalo a mano en la vista Disco"
+msgstr " · sem limbo: posicione-o à mão na vista Disco"
+
+#: src/app.c:673
+msgid "Apilados realzados: este cuadro no tiene versión realzada"
+msgstr "Empilhamentos realçados: este quadro não tem versão realçada"
+
+#: src/app.c:674
+msgid "Apilados sin realzar"
+msgstr "Empilhamentos sem realce"
+
+#: src/app.c:679
+msgid ""
+"Se ve el apilado realzado (el limbo y el conteo usan el apilado sin realzar)"
+msgstr ""
+"Mostrando o empilhamento realçado (o limbo e a contagem usam o empilhamento "
+"sem realce)"
+
+#: src/app.c:680
+msgid "Se ve el apilado sin realzar"
+msgstr "Mostrando o empilhamento sem realce"
+
+#: src/app.c:687
 #, c-format
 msgid ""
 "¿Quitar el cuadro %d (%s) de la observación?\n"
@@ -585,7 +852,7 @@ msgstr ""
 "\n"
 "O arquivo não é apagado. As marcas feitas nele ficam no disco."
 
-#: src/app.c:606
+#: src/app.c:704
 #, c-format
 msgid ""
 "¿Sellar la observación?\n"
@@ -600,298 +867,313 @@ msgstr ""
 "\n"
 "Depois do selo a observação fica fechada: não se mudam quadros, manchas nem grupos. Podem-se adicionar notas."
 
-#: src/app.c:627
+#: src/app.c:725
 msgid "Elegí un grupo en la lista para unirlo con otro"
 msgstr "Escolha um grupo na lista para uni-lo a outro"
 
-#: src/app.c:636
+#: src/app.c:734
 #, c-format
 msgid "Unir el %d con el grupo %d"
 msgstr "Unir o %d com o grupo %d"
 
-#: src/app.c:718
+#: src/app.c:816
 msgid "No se pudo leer el cuadro"
 msgstr "Não foi possível ler o quadro"
 
-#: src/app.c:718
+#: src/app.c:816
 msgid "Sin cuadros: I importa las imágenes de la sesión"
 msgstr "Sem quadros: I importa as imagens da sessão"
 
-#: src/app.c:719
+#: src/app.c:817
 msgid "N crea una observación nueva"
 msgstr "N cria uma observação nova"
 
-#: src/app.c:793
-msgid "Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista Disco (2)"
-msgstr "Quadro sem posição: L busca o limbo; se não estiver visível, posicione-o à mão na vista Disco (2)"
+#: src/app.c:891
+msgid ""
+"Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista"
+" Disco (2)"
+msgstr ""
+"Quadro sem posição: L busca o limbo; se não estiver visível, posicione-o à "
+"mão na vista Disco (2)"
 
-#: src/app.c:818
-msgid "Orientación de la imagen (x a la derecha, y arriba). Las coordenadas heliográficas llegan en la 0.3."
-msgstr "Orientação da imagem (x para a direita, y para cima). As coordenadas heliográficas chegam na 0.3."
+#: src/app.c:916
+msgid ""
+"Orientación de la imagen (x a la derecha, y arriba). Las coordenadas "
+"heliográficas llegan en la 0.3."
+msgstr ""
+"Orientação da imagem (x para a direita, y para cima). As coordenadas "
+"heliográficas chegam na 0.3."
 
-#: src/app.c:873
+#: src/app.c:971
 #, c-format
 msgid "El cuadro %d está ubicado por el limbo"
 msgstr "O quadro %d está posicionado pelo limbo"
 
-#: src/app.c:875
+#: src/app.c:973
 msgid "Sin escala ni limbo en otro cuadro: no se sabe el radio del disco"
 msgstr "Sem escala nem limbo em outro quadro: o raio do disco é desconhecido"
 
-#: src/app.c:895
+#: src/app.c:993
 msgid "Primero ubicá el cuadro: L busca el limbo"
 msgstr "Primeiro posicione o quadro: L busca o limbo"
 
-#: src/app.c:900
+#: src/app.c:998
 #, c-format
 msgid "Esa mancha ya está marcada desde el cuadro %d"
 msgstr "Essa mancha já está marcada a partir do quadro %d"
 
-#: src/app.c:949
+#: src/app.c:1047
 #, c-format
 msgid "fuera del disco (ρ %.3f)"
 msgstr "fora do disco (ρ %.3f)"
 
-#: src/app.c:967
+#: src/app.c:1065
 #, c-format
 msgid "x %d  y %d   valor %.0f"
 msgstr "x %d  y %d   valor %.0f"
 
-#: src/app.c:970
+#: src/app.c:1068
 #, c-format
 msgid "    fuera del disco"
 msgstr "    fora do disco"
 
-#: src/app.c:1098
+#: src/app.c:1200
 msgid "El tema se aplica la próxima vez que se abra Heliographia"
 msgstr "O tema se aplica na próxima vez que o Heliographia for aberto"
 
-#: src/app.c:1238 src/app.c:1282
+#: src/app.c:1340 src/app.c:1384
 msgid "_Nueva observación…"
 msgstr "_Nova observação…"
 
-#: src/app.c:1239 src/app.c:1283
+#: src/app.c:1341 src/app.c:1385
 msgid "_Importar imágenes…"
 msgstr "_Importar imagens…"
 
-#: src/app.c:1241 src/app.c:1301
+#: src/app.c:1343 src/app.c:1404
 msgid "_Cuadro"
 msgstr "_Quadro"
 
-#: src/app.c:1242 src/app.c:1302
+#: src/app.c:1344 src/app.c:1405
 msgid "_Disco"
 msgstr "_Disco"
 
-#: src/app.c:1244
+#: src/app.c:1346
 msgid "Acercar"
 msgstr "Aproximar"
 
-#: src/app.c:1245
+#: src/app.c:1347
 msgid "Alejar"
 msgstr "Afastar"
 
-#: src/app.c:1246
+#: src/app.c:1348
 msgid "Encuadrar"
 msgstr "Enquadrar"
 
-#: src/app.c:1248 src/app.c:1288
+#: src/app.c:1350 src/app.c:1391
 msgid "Buscar el _limbo"
 msgstr "Buscar o _limbo"
 
-#: src/app.c:1249 src/app.c:1289
+#: src/app.c:1351 src/app.c:1392
 msgid "Limbo en _todos los cuadros"
 msgstr "Limbo em _todos os quadros"
 
-#: src/app.c:1249 src/app.c:1289
+#: src/app.c:1351 src/app.c:1392
 msgid "Mayús+L"
 msgstr "Shift+L"
 
-#: src/app.c:1252
+#: src/app.c:1354
 msgid "Marcar"
 msgstr "Marcar"
 
-#: src/app.c:1253
+#: src/app.c:1355
 msgid "Marcar manchas"
 msgstr "Marcar manchas"
 
-#: src/app.c:1257 src/app.c:1291
+#: src/app.c:1359 src/app.c:1394
 msgid "_Grupo nuevo"
 msgstr "_Grupo novo"
 
-#: src/app.c:1258 src/app.c:1292
+#: src/app.c:1360 src/app.c:1395
 msgid "_Unir grupos…"
 msgstr "_Unir grupos…"
 
-#: src/app.c:1259 src/app.c:1294
+#: src/app.c:1361 src/app.c:1397
 msgid "_Borrar la mancha seleccionada"
 msgstr "_Apagar a mancha selecionada"
 
-#: src/app.c:1261 src/app.c:1297
+#: src/app.c:1363 src/app.c:1400
 msgid "Agregar _nota…"
 msgstr "Adicionar _nota…"
 
-#: src/app.c:1262 src/app.c:1296
+#: src/app.c:1364 src/app.c:1399
 msgid "_Sellar la observación…"
 msgstr "_Selar a observação…"
 
-#: src/app.c:1281
+#: src/app.c:1383
 msgid "_Archivo"
 msgstr "_Arquivo"
 
-#: src/app.c:1284
+#: src/app.c:1386
+msgid "Apilar un _video…"
+msgstr "Empilhar um _vídeo…"
+
+#: src/app.c:1387
 msgid "_Quitar el cuadro actual"
 msgstr "_Remover o quadro atual"
 
-#: src/app.c:1286
+#: src/app.c:1389
 msgid "_Salir"
 msgstr "_Sair"
 
-#: src/app.c:1287
+#: src/app.c:1390
 msgid "_Observación"
 msgstr "_Observação"
 
-#: src/app.c:1293
+#: src/app.c:1396
 msgid "_Renumerar grupos"
 msgstr "_Renumerar grupos"
 
-#: src/app.c:1299
+#: src/app.c:1402
 msgid "_Instrumentos…"
 msgstr "_Instrumentos…"
 
-#: src/app.c:1300
+#: src/app.c:1403
 msgid "_Ver"
 msgstr "_Ver"
 
-#: src/app.c:1304
+#: src/app.c:1406
+msgid "Apilados _realzados"
+msgstr "Empilhamentos _realçados"
+
+#: src/app.c:1408
 msgid "Tema clásico _Unix"
 msgstr "Tema _Unix clássico"
 
-#: src/app.c:1308
+#: src/app.c:1412
 msgid "_Idioma…"
 msgstr "_Idioma…"
 
-#: src/app.c:1309
+#: src/app.c:1413
 msgid "Ay_uda"
 msgstr "Aj_uda"
 
-#: src/app.c:1310
+#: src/app.c:1414
 msgid "_Teclas"
 msgstr "_Teclas"
 
-#: src/app.c:1311
+#: src/app.c:1415
 msgid "_Acerca de Heliographia"
 msgstr "_Sobre o Heliographia"
 
-#: src/app.c:1323
+#: src/app.c:1427
 msgid "Agrupar por fecha"
 msgstr "Agrupar por data"
 
-#: src/app.c:1323
+#: src/app.c:1427
 msgid "Agrupar por instrumento"
 msgstr "Agrupar por instrumento"
 
-#: src/app.c:1323
+#: src/app.c:1427
 msgid "Agrupar por banda"
 msgstr "Agrupar por banda"
 
-#: src/app.c:1323
+#: src/app.c:1427
 msgid "Agrupar por rotación de Carrington"
 msgstr "Agrupar por rotação de Carrington"
 
-#: src/app.c:1332
+#: src/app.c:1436
 msgid "Fichas"
 msgstr "Fichas"
 
-#: src/app.c:1340
+#: src/app.c:1444
 msgid "Importar (I)"
 msgstr "Importar (I)"
 
-#: src/app.c:1341
+#: src/app.c:1445
 msgid "Quitar"
 msgstr "Remover"
 
-#: src/app.c:1343
+#: src/app.c:1447
 msgid "Cuadros"
 msgstr "Quadros"
 
-#: src/app.c:1379
+#: src/app.c:1483
 msgid "Radio fijo (efeméride y escala)"
 msgstr "Raio fixo (efeméride e escala)"
 
-#: src/app.c:1384
+#: src/app.c:1488
 msgid "Buscar (L)"
 msgstr "Buscar (L)"
 
-#: src/app.c:1385
+#: src/app.c:1489
 msgid "Todos (⇧L)"
 msgstr "Todos (⇧L)"
 
-#: src/app.c:1387
+#: src/app.c:1491
 msgid "Usar la escala"
 msgstr "Usar a escala"
 
-#: src/app.c:1390
+#: src/app.c:1494
 msgid "Limbo"
 msgstr "Limbo"
 
-#: src/app.c:1393
+#: src/app.c:1497
 msgid "Normal (1 – 99.9 %)"
 msgstr "Normal (1 – 99,9 %)"
 
-#: src/app.c:1393
+#: src/app.c:1497
 msgid "Suave (0.1 – 99.99 %)"
 msgstr "Suave (0,1 – 99,99 %)"
 
-#: src/app.c:1393
+#: src/app.c:1497
 msgid "Mínimo – máximo"
 msgstr "Mínimo – máximo"
 
-#: src/app.c:1393
+#: src/app.c:1497
 msgid "Brillante (0.5 – 99.95 %)"
 msgstr "Brilhante (0,5 – 99,95 %)"
 
-#: src/app.c:1398
+#: src/app.c:1502
 msgid "Imagen"
 msgstr "Imagem"
 
-#: src/app.c:1406
+#: src/app.c:1510
 msgid "Nuevo (G)"
 msgstr "Novo (G)"
 
-#: src/app.c:1407
+#: src/app.c:1511
 msgid "Unir (U)"
 msgstr "Unir (U)"
 
-#: src/app.c:1408
+#: src/app.c:1512
 msgid "Borrar (X)"
 msgstr "Apagar (X)"
 
-#: src/app.c:1410
+#: src/app.c:1514
 msgid "Grupos"
 msgstr "Grupos"
 
-#: src/app.c:1420
+#: src/app.c:1524
 msgid "Sellar (C)"
 msgstr "Selar (C)"
 
-#: src/app.c:1421
+#: src/app.c:1525
 msgid "Nota (A)"
 msgstr "Nota (A)"
 
-#: src/app.c:1423
+#: src/app.c:1527
 msgid "Número de Wolf"
 msgstr "Número de Wolf"
 
-
-#: src/app.c:1469
+#: src/app.c:1572
 msgid "Leyendo los instrumentos…"
 msgstr "Lendo os instrumentos…"
 
-#: src/app.c:1473
+#: src/app.c:1576
 msgid "Armando la ventana…"
 msgstr "Montando a janela…"
 
-#: src/app.c:1484
+#: src/app.c:1587
 #, c-format
 msgid "Heliographia %s — F1 muestra las teclas"
 msgstr "Heliographia %s — F1 mostra as teclas"
@@ -914,6 +1196,11 @@ msgid ""
 "                              crea una observación (fecha UT, por defecto ahora)\n"
 "  --obs OBS --import ARCHIVOS…  agrega cuadros a una observación\n"
 "  --free-radius               al importar, busca el limbo con radio libre\n"
+"  --video VIDEOS…             con --new u --obs: apila cada video (SER, AVI o una imagen de una\n"
+"                              secuencia) y lo agrega como un cuadro\n"
+"        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona (50)\n"
+"        [--ap SEG]            lado del punto de alineado en segundos de arco (50)\n"
+"        [--no-enhance]        sin la versión realzada para ver\n"
 "  --seal OBS                  sella (cierra) una observación\n"
 "  --version, --help\n"
 "\n"
@@ -934,12 +1221,17 @@ msgstr ""
 "                              cria uma observação (data UT, agora por padrão)\n"
 "  --obs OBS --import ARQUIVOS…  adiciona quadros a uma observação\n"
 "  --free-radius               ao importar, busca o limbo com raio livre\n"
+"  --video VÍDEOS…             com --new ou --obs: empilha cada vídeo (SER, AVI ou uma imagem de uma\n"
+"                              sequência) e o adiciona como um quadro\n"
+"        [--keep PCT]          os melhores PCT %% dos quadros em cada zona (50)\n"
+"        [--ap SEG]            lado do ponto de alinhamento em segundos de arco (50)\n"
+"        [--no-enhance]        sem a versão realçada para ver\n"
 "  --seal OBS                  sela (fecha) uma observação\n"
 "  --version, --help\n"
 "\n"
 "DATA: 2026-12-01T13:45:00 ou \"2026-12-01 13:45\" (UT).\n"
 
-#: src/cli.c:71
+#: src/cli.c:76
 #, c-format
 msgid ""
 "%s\n"
@@ -952,56 +1244,81 @@ msgstr ""
 "  instrumento  %s (%s)\n"
 "  observador   %s\n"
 
-#: src/cli.c:73
+#: src/cli.c:78
 #, c-format
 msgid "  cuadros      %d\n"
 msgstr "  quadros      %d\n"
 
-#: src/cli.c:76
+#: src/cli.c:81
 msgid "sin ubicar"
 msgstr "sem posição"
 
-#: src/cli.c:79
+#: src/cli.c:84
 #, c-format
 msgid " centro (%.1f, %.1f) r %.1f"
 msgstr " centro (%.1f, %.1f) r %.1f"
 
-#: src/cli.c:80
+#: src/cli.c:85
 #, c-format
 msgid " rms %.2f arco %.0f°"
 msgstr " rms %.2f arco %.0f°"
 
-#: src/cli.c:88
+#: src/cli.c:86
+#, c-format
+msgid " apilado %d/%d"
+msgstr " empilhado %d/%d"
+
+#: src/cli.c:94
 #, c-format
 msgid "  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"
 msgstr "  g %d  f %d  (banda cromosférica: não dá número de Wolf)\n"
 
-#: src/cli.c:89
+#: src/cli.c:95
 #, c-format
 msgid "  sellada      %s UT\n"
 msgstr "  selada       %s UT\n"
 
-#: src/cli.c:90
+#: src/cli.c:96
 #, c-format
 msgid "  nota         %s\n"
 msgstr "  nota         %s\n"
 
-#: src/cli.c:100
+#: src/cli.c:119
+#, c-format
+msgid "  apilando %s\n"
+msgstr "  empilhando %s\n"
+
+#: src/cli.c:122 src/cli.c:138
 #, c-format
 msgid "  rechazado %s: %s\n"
 msgstr "  rejeitado %s: %s\n"
 
-#: src/cli.c:101
+#: src/cli.c:123
+#, c-format
+msgid "  %d de %d cuadros, puntos de %d px, %dx%d px, %.1f bits útiles\n"
+msgstr "  %d de %d quadros, pontos de %d px, %dx%d px, %.1f bits úteis\n"
+
+#: src/cli.c:125
+#, c-format
+msgid "  limbo r %.1f rms %.2f arco %.0f°\n"
+msgstr "  limbo r %.1f rms %.2f arco %.0f°\n"
+
+#: src/cli.c:126
+#, c-format
+msgid "  sin limbo (%s), queda para ubicar a mano\n"
+msgstr "  sem limbo (%s), fica para posicionar à mão\n"
+
+#: src/cli.c:139
 #, c-format
 msgid "  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n"
 msgstr "  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n"
 
-#: src/cli.c:103
+#: src/cli.c:141
 #, c-format
 msgid "  %s: sin limbo (%s), queda para ubicar a mano\n"
 msgstr "  %s: sem limbo (%s), fica para posicionar à mão\n"
 
-#: src/cli.c:139
+#: src/cli.c:185
 #, c-format
 msgid ""
 "heliographia: opción desconocida %s\n"
@@ -1010,12 +1327,12 @@ msgstr ""
 "heliographia: opção desconhecida %s\n"
 "\n"
 
-#: src/cli.c:143
+#: src/cli.c:189
 #, c-format
 msgid "heliographia: fecha inválida: %s\n"
 msgstr "heliographia: data inválida: %s\n"
 
-#: src/cli.c:150
+#: src/cli.c:196
 #, c-format
 msgid ""
 "Fecha UT        %s\n"
@@ -1032,12 +1349,12 @@ msgstr ""
 "Semidiâmetro    %.2f″  (distância %.6f UA)\n"
 "Rotação         %d  (%.3f)\n"
 
-#: src/cli.c:163
+#: src/cli.c:209
 #, c-format
 msgid "  sin limbo: %s\n"
 msgstr "  sem limbo: %s\n"
 
-#: src/cli.c:164
+#: src/cli.c:210
 #, c-format
 msgid ""
 "  centro (%.2f, %.2f)  radio %.2f px%s\n"
@@ -1046,17 +1363,20 @@ msgstr ""
 "  centro (%.2f, %.2f)  raio %.2f px%s\n"
 "  rms %.3f px, %d de %d pontos, arco %.1f°\n"
 
-#: src/cli.c:173
+#: src/cli.c:219
 #, c-format
 msgid "  escala %.4f″/px (semidiámetro %.2f″ el %s UT)\n"
 msgstr "  escala %.4f″/px (semidiâmetro %.2f″ em %s UT)\n"
 
-#: src/cli.c:185
+#: src/cli.c:231
 #, c-format
-msgid "No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n"
-msgstr "Não há instrumentos. Eles são cadastrados na janela (Observação → Instrumentos).\n"
+msgid ""
+"No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n"
+msgstr ""
+"Não há instrumentos. Eles são cadastrados na janela (Observação → "
+"Instrumentos).\n"
 
-#: src/cli.c:188
+#: src/cli.c:234
 #, c-format
 msgid ""
 "%-28s %s\n"
@@ -1065,100 +1385,100 @@ msgstr ""
 "%-28s %s\n"
 "    %s, %s, escala %.4f″/px, k %.3f%s\n"
 
-#: src/cli.c:213
+#: src/cli.c:259
 #, c-format
 msgid "heliographia: --new necesita --instrument con uno de: "
 msgstr "heliographia: --new precisa de --instrument com um de: "
 
-#: src/cli.c:215
+#: src/cli.c:261
 msgid "(no hay instrumentos)"
 msgstr "(não há instrumentos)"
 
-#: src/cli.c:248
+#: src/cli.c:296
 #, c-format
 msgid "%s ya estaba sellada.\n"
 msgstr "%s já estava selada.\n"
 
-#: src/dialogs.c:45
+#: src/dialogs.c:46
 #, c-format
 msgid "No se pudo guardar %s"
 msgstr "Não foi possível salvar %s"
 
-#: src/dialogs.c:106
+#: src/dialogs.c:107
 #, c-format
 msgid "%.4f″/px → el disco mide hoy %.0f px de diámetro"
 msgstr "%.4f″/px → hoje o disco mede %.0f px de diâmetro"
 
-#: src/dialogs.c:107
+#: src/dialogs.c:108
 #, c-format
 msgid "escala desconocida: el limbo se ajusta con radio libre"
 msgstr "escala desconhecida: o limbo é ajustado com raio livre"
 
-#: src/dialogs.c:173
+#: src/dialogs.c:174
 msgid "Instrumentos"
 msgstr "Instrumentos"
 
-#: src/dialogs.c:174
+#: src/dialogs.c:175
 msgid "Nuevo"
 msgstr "Novo"
 
-#: src/dialogs.c:175
+#: src/dialogs.c:176
 msgid "Borrar"
 msgstr "Apagar"
 
-#: src/dialogs.c:200
+#: src/dialogs.c:201
 msgid "Nombre"
 msgstr "Nome"
 
-#: src/dialogs.c:202
+#: src/dialogs.c:203
 msgid "Abertura (mm)"
 msgstr "Abertura (mm)"
 
-#: src/dialogs.c:203
+#: src/dialogs.c:204
 msgid "Focal (mm)"
 msgstr "Focal (mm)"
 
-#: src/dialogs.c:204
+#: src/dialogs.c:205
 msgid "Píxel (µm)"
 msgstr "Pixel (µm)"
 
-#: src/dialogs.c:205
+#: src/dialogs.c:206
 msgid "Escala medida (″/px, 0 = calcular)"
 msgstr "Escala medida (″/px, 0 = calcular)"
 
-#: src/dialogs.c:209
+#: src/dialogs.c:210
 msgid "Sensor ancho (px, 0 = no controlar)"
 msgstr "Largura do sensor (px, 0 = não verificar)"
 
-#: src/dialogs.c:210
+#: src/dialogs.c:211
 msgid "Sensor alto (px)"
 msgstr "Altura do sensor (px)"
 
-#: src/dialogs.c:211
+#: src/dialogs.c:212
 msgid "Filtro"
 msgstr "Filtro"
 
-#: src/dialogs.c:212
+#: src/dialogs.c:213
 msgid "Banda"
 msgstr "Banda"
 
-#: src/dialogs.c:215
+#: src/dialogs.c:216
 msgid "Método"
 msgstr "Método"
 
-#: src/dialogs.c:218
+#: src/dialogs.c:219
 msgid "Imagen espejada (diagonal)"
 msgstr "Imagem espelhada (diagonal)"
 
-#: src/dialogs.c:219
+#: src/dialogs.c:220
 msgid "Constante k"
 msgstr "Constante k"
 
-#: src/dialogs.c:220
+#: src/dialogs.c:221
 msgid "k provisional (hasta ajustarla con varias observaciones)"
 msgstr "k provisória (até ajustá-la com várias observações)"
 
-#: src/dialogs.c:222
+#: src/dialogs.c:223
 msgid ""
 "<small>El filtro y la banda son parte del instrumento: cada combinación óptica tiene su propia k.\n"
 "Luz blanca y continuo dan número de Wolf; H-alfa y Ca II K no.</small>"
@@ -1166,7 +1486,7 @@ msgstr ""
 "<small>O filtro e a banda fazem parte do instrumento: cada combinação óptica tem sua própria k.\n"
 "Luz branca e contínuo dão número de Wolf; H-alfa e Ca II K não.</small>"
 
-#: src/dialogs.c:243
+#: src/dialogs.c:244
 #, c-format
 msgid ""
 "¿Borrar «%s»?\n"
@@ -1177,187 +1497,249 @@ msgstr ""
 "\n"
 "As observações feitas com ele conservam sua cópia do instrumento."
 
-#: src/dialogs.c:256
+#: src/dialogs.c:257
 msgid "Poné un nombre al instrumento."
 msgstr "Dê um nome ao instrumento."
 
-#: src/dialogs.c:278
-msgid "Primero cargá un instrumento: telescopio, cámara o celular, filtro y banda."
-msgstr "Primeiro cadastre um instrumento: telescópio, câmera ou celular, filtro e banda."
+#: src/dialogs.c:279
+msgid ""
+"Primero cargá un instrumento: telescopio, cámara o celular, filtro y banda."
+msgstr ""
+"Primeiro cadastre um instrumento: telescópio, câmera ou celular, filtro e "
+"banda."
 
-#: src/dialogs.c:282
+#: src/dialogs.c:283
 msgid "Observación nueva"
 msgstr "Observação nova"
 
-#: src/dialogs.c:283
+#: src/dialogs.c:284
 msgid "Crear"
 msgstr "Criar"
 
-#: src/dialogs.c:291
+#: src/dialogs.c:292
 msgid "Fecha y hora (UT)"
 msgstr "Data e hora (UT)"
 
-#: src/dialogs.c:294
+#: src/dialogs.c:295
 msgid "Instrumento"
 msgstr "Instrumento"
 
-#: src/dialogs.c:301
+#: src/dialogs.c:302
 msgid "Observador"
 msgstr "Observador"
 
-#: src/dialogs.c:303
+#: src/dialogs.c:304
 msgid "Seeing (1–5, 0 = sin dato)"
 msgstr "Seeing (1–5, 0 = sem dado)"
 
-#: src/dialogs.c:304
+#: src/dialogs.c:305
 msgid "Transparencia (1–5)"
 msgstr "Transparência (1–5)"
 
-#: src/dialogs.c:305
+#: src/dialogs.c:306
 msgid "Nota"
 msgstr "Nota"
 
-#: src/dialogs.c:307
-msgid "<small>Una observación usa un solo instrumento. Con otro instrumento el mismo día, creá otra observación.</small>"
-msgstr "<small>Uma observação usa um só instrumento. Com outro instrumento no mesmo dia, crie outra observação.</small>"
+#: src/dialogs.c:308
+msgid ""
+"<small>Una observación usa un solo instrumento. Con otro instrumento el "
+"mismo día, creá otra observación.</small>"
+msgstr ""
+"<small>Uma observação usa um só instrumento. Com outro instrumento no mesmo "
+"dia, crie outra observação.</small>"
 
-#: src/dialogs.c:315
+#: src/dialogs.c:316
 msgid "Fecha inválida. Usá 2026-12-01 13:45 (hora universal)."
 msgstr "Data inválida. Use 2026-12-01 13:45 (tempo universal)."
 
-#: src/dialogs.c:328
+#: src/dialogs.c:329
 #, c-format
 msgid "No se pudo crear la observación: %s"
 msgstr "Não foi possível criar a observação: %s"
 
-#: src/dialogs.c:351
+#: src/dialogs.c:352
 msgid "Nota agregada después del sello"
 msgstr "Nota adicionada depois do selo"
 
-#: src/dialogs.c:351
+#: src/dialogs.c:352
 msgid "Nota de la observación"
 msgstr "Nota da observação"
 
-#: src/dialogs.c:383
+#: src/dialogs.c:384
 msgid "observación nueva"
 msgstr "observação nova"
 
-#: src/dialogs.c:383
+#: src/dialogs.c:384
 msgid "importar imágenes de la sesión"
 msgstr "importar as imagens da sessão"
 
-#: src/dialogs.c:384
+#: src/dialogs.c:385
+msgid "apilar un video (SER, AVI o secuencia) y agregarlo como un cuadro"
+msgstr ""
+"empilhar um vídeo (SER, AVI ou sequência) e adicioná-lo como um quadro"
+
+#: src/dialogs.c:386
+msgid "ver los apilados realzados o sin realzar"
+msgstr "ver os empilhamentos realçados ou sem realce"
+
+#: src/dialogs.c:387
 msgid "Tab / Mayús+Tab"
 msgstr "Tab / Shift+Tab"
 
-#: src/dialogs.c:384
+#: src/dialogs.c:387
 msgid "cuadro siguiente / anterior"
 msgstr "quadro seguinte / anterior"
 
-#: src/dialogs.c:384
+#: src/dialogs.c:387
 msgid "vista Cuadro / Disco"
 msgstr "vista Quadro / Disco"
 
-#: src/dialogs.c:385
+#: src/dialogs.c:388
 msgid "L / Mayús+L"
 msgstr "L / Shift+L"
 
-#: src/dialogs.c:385
+#: src/dialogs.c:388
 msgid "buscar el limbo en el cuadro / en todos"
 msgstr "buscar o limbo no quadro / em todos"
 
-#: src/dialogs.c:386
+#: src/dialogs.c:389
 msgid "modo marcar: clic umbra, Mayús+clic poro, clic derecho borra"
 msgstr "modo marcar: clique umbra, Shift+clique poro, clique direito apaga"
 
-#: src/dialogs.c:387
+#: src/dialogs.c:390
 msgid "el próximo clic empieza un grupo nuevo"
 msgstr "o próximo clique começa um grupo novo"
 
-#: src/dialogs.c:387
+#: src/dialogs.c:390
 msgid "unir el grupo elegido con otro"
 msgstr "unir o grupo escolhido com outro"
 
-#: src/dialogs.c:388
+#: src/dialogs.c:391
 msgid "renumerar los grupos de izquierda a derecha"
 msgstr "renumerar os grupos da esquerda para a direita"
 
-#: src/dialogs.c:388
+#: src/dialogs.c:391
 msgid "X / Supr"
 msgstr "X / Del"
 
-#: src/dialogs.c:388
+#: src/dialogs.c:391
 msgid "borrar la mancha seleccionada"
 msgstr "apagar a mancha selecionada"
 
-#: src/dialogs.c:389
+#: src/dialogs.c:392
 msgid "sellar (cerrar) la observación"
 msgstr "selar (fechar) a observação"
 
-#: src/dialogs.c:389
+#: src/dialogs.c:392
 msgid "agregar una nota"
 msgstr "adicionar uma nota"
 
-#: src/dialogs.c:390
+#: src/dialogs.c:393
 msgid "acercar / alejar / encuadrar; la rueda también acerca"
 msgstr "aproximar / afastar / enquadrar; a roda também aproxima"
 
-#: src/dialogs.c:391
+#: src/dialogs.c:394
 msgid "Esc"
 msgstr "Esc"
 
-#: src/dialogs.c:391
+#: src/dialogs.c:394
 msgid "salir del modo marcar"
 msgstr "sair do modo marcar"
 
-#: src/dialogs.c:391
+#: src/dialogs.c:394
 msgid "pantalla completa"
 msgstr "tela cheia"
 
-#: src/dialogs.c:391
+#: src/dialogs.c:394
 msgid "salir"
 msgstr "sair"
 
-#: src/dialogs.c:397
+#: src/dialogs.c:400
 msgid "Teclas"
 msgstr "Teclas"
 
-#: src/dialogs.c:407
-#, c-format
+#: src/dialogs.c:411
 msgid ""
-"Heliographia %s\n"
-"\n"
 "Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf Counter.\n"
 "\n"
-"Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
 "Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29)."
 msgstr ""
-"Heliographia %s\n"
-"\n"
 "Manchas solares e número de Wolf: sessões de várias imagens posicionadas sobre o disco, contagem de manchas e grupos, fichas seladas compatíveis com o Wolf Counter.\n"
 "\n"
-"Sculptor Astro Soft · software livre, GPL v3 ou posterior.\n"
 "Núcleo FITS do Photometria; efeméride solar segundo J. Meeus, Astronomical Algorithms (caps. 25 e 29)."
 
-#: src/frameimg.c:55
+#: src/dialogs.c:430
+msgid "Cancelando…"
+msgstr "Cancelando…"
+
+#: src/dialogs.c:511
+#, c-format
+msgid "= %d px con este instrumento"
+msgstr "= %d px com este instrumento"
+
+#: src/dialogs.c:512
+#, c-format
+msgid "escala desconocida: 200 px"
+msgstr "escala desconhecida: 200 px"
+
+#: src/dialogs.c:519
+msgid "Apilar"
+msgstr "Empilhar"
+
+#: src/dialogs.c:532
+msgid "Cuadros que se usan en cada zona (porcentaje, los mejores)"
+msgstr "Quadros usados em cada zona (porcentagem, os melhores)"
+
+#: src/dialogs.c:535
+msgid "Punto de alineado (segundos de arco)"
+msgstr "Ponto de alinhamento (segundos de arco)"
+
+#: src/dialogs.c:542
+msgid "Guardar también una versión realzada para ver (W)"
+msgstr "Salvar também uma versão realçada para ver (W)"
+
+#: src/dialogs.c:547
+msgid ""
+"<small>Apilado de superficie con puntos de alineado (motor de Planetographia): cada zona del disco se alinea por separado\n"
+"y toma sus mejores cuadros. 50″ es el tamaño de la zona donde el seeing es parejo. El limbo y el conteo\n"
+"se miden siempre sobre el apilado sin realzar: el realce deja anillos que pueden pasar por poros.</small>"
+msgstr ""
+"<small>Empilhamento de superfície com pontos de alinhamento (motor do Planetographia): cada zona do disco é alinhada separadamente\n"
+"e usa seus melhores quadros. 50″ é o tamanho da zona onde o seeing é uniforme. O limbo e a contagem\n"
+"são sempre medidos no empilhamento sem realce: o realce deixa anéis que podem passar por poros.</small>"
+
+#: src/frameimg.c:56
 msgid "no se pudo leer el FITS"
 msgstr "não foi possível ler o FITS"
 
-#: src/frameimg.c:64
+#: src/frameimg.c:65
 msgid "formato no reconocido"
 msgstr "formato não reconhecido"
+
+#: src/frameimg.c:160
+#, c-format
+msgid "no se pudo leer %s: %s"
+msgstr "não foi possível ler %s: %s"
 
 #: src/i18n.c:95
 msgid "Automático (el del sistema)"
 msgstr "Automático (o do sistema)"
 
 #: src/i18n.c:98
-msgid "El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al volver a abrirlas."
-msgstr "O idioma de todos os aplicativos da Sculptor Astro Soft. Vale a partir da próxima vez que forem abertos."
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"O idioma de todos os aplicativos da Sculptor Astro Soft. Vale a partir da "
+"próxima vez que forem abertos."
 
 #: src/i18n.c:105
-msgid "El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro Soft."
-msgstr "O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro Soft forem abertos."
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
+msgstr ""
+"O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro "
+"Soft forem abertos."
 
 #: src/i18n.c:123
 msgid "Idioma"
@@ -1375,55 +1757,16 @@ msgstr "_OK"
 msgid "Idioma:"
 msgstr "Idioma:"
 
-#: src/splash.c:138
+#: src/splash.c:166
 #, c-format
 msgid "versión %s · software libre, GPL v3"
 msgstr "versão %s · software livre, GPL v3"
 
-#: src/splash.c:178
+#: src/splash.c:217
 #, c-format
 msgid "Iniciando…"
 msgstr "Iniciando…"
 
-#: src/splash.c:195
+#: src/splash.c:234
 msgid "Listo."
 msgstr "Pronto."
-
-#: src/about.c
-#, c-format
-msgid "Acerca de %s"
-msgstr "Sobre %s"
-
-#: src/about.c
-#, c-format
-msgid "versión %s"
-msgstr "versão %s"
-
-#: src/about.c
-msgid "Desarrollo"
-msgstr "Desenvolvimento"
-
-#: src/about.c
-msgid "Código fuente"
-msgstr "Código-fonte"
-
-#: src/about.c
-msgid "Apoyá el desarrollo"
-msgstr "Apoie o desenvolvimento"
-
-#: src/about.c
-msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
-msgstr "É software livre (GPL v3 ou posterior): gratuito, e continuará sendo. Se for útil para você, pode apoiar o desenvolvimento com uma contribuição voluntária."
-
-#: src/about.c
-msgid "Contribuir con PayPal"
-msgstr "Contribuir com PayPal"
-
-#: src/about.c
-#, c-format
-msgid "Los programas de %s"
-msgstr "Os programas de %s"
-
-#: src/about.c
-msgid "Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf Counter.\n\nNúcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29)."
-msgstr "Manchas solares e número de Wolf: sessões de várias imagens posicionadas sobre o disco, contagem de manchas e grupos, fichas seladas compatíveis com o Wolf Counter.\n\nNúcleo FITS do Photometria; efeméride solar segundo J. Meeus, Astronomical Algorithms (caps. 25 e 29)."

@@ -6,6 +6,7 @@
 #include <gtk/gtk.h>
 #include "../core/obs.h"
 #include "../core/stretch.h"
+#include "../core/solarstack.h"
 
 enum { VIEW_FRAME = 0, VIEW_DISK = 1 };
 enum { GROUP_BY_DATE = 0, GROUP_BY_INSTRUMENT, GROUP_BY_BAND, GROUP_BY_CARRINGTON };
@@ -24,7 +25,10 @@ typedef struct {
     HgInstruments instr;
     HgObs *obs;
     int    cur;             /* cuadro actual, −1 ninguno */
-    PmImage *img;           /* cuadro actual en memoria (uno solo por vez) */
+    PmImage *img;           /* cuadro actual en memoria (uno solo por vez): el limbo y las medidas, siempre sobre este */
+    PmImage *disp;          /* lo que se ve, si no es img: la versión realzada de un apilado (W) */
+    int    show_enh;        /* ver los apilados realzados */
+    double stack_keep, stack_ap;   /* últimos parámetros del apilado (mejor %, punto de alineado en ″) */
     PmLut  lut;
     int    preset;
     int    view;
@@ -51,6 +55,15 @@ void hg_note_dialog(App *a);
 void hg_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 int  hg_confirm(App *a, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 void hg_instruments_store(App *a);
+
+/* Ocupado: una ventanita con la barra de avance y «Cancelar» (para los apilados). */
+typedef struct HgBusy HgBusy;
+HgBusy *hg_busy_new(App *a, const char *title);
+int     hg_busy_progress(int k, int n, const char *what, void *busy);   /* PgProgress: distinto de 0 si se canceló */
+int     hg_busy_cancelled(const HgBusy *b);
+void    hg_busy_free(HgBusy *b);
+/* Parámetros del apilado de un video; 1 si se aceptó. scale: ″/px del instrumento (0 si no se sabe). */
+int     hg_stack_dialog(App *a, const char *video, double scale, HgStackOpts *o);
 
 /* app.c */
 void app_open_obs(App *a, const char *dir);
