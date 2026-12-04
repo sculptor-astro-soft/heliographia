@@ -79,6 +79,12 @@ typedef struct {
     double rms, span_deg;
     int    npoints;
     int    use;             /* entra en el conteo */
+    /* Cuadro apilado de un video (stack_used > 0): el archivo es el apilado sin realzar (FITS). */
+    char   stack_video[1024];   /* video de origen */
+    char   stack_enh[1024];     /* versión realzada, solo para ver ("" si no hay) */
+    int    stack_used, stack_total, stack_ap;
+    double stack_keep;
+    int    video_w, video_h;    /* tamaño de los cuadros del video: es lo que se controla contra el sensor */
 } HgFrame;
 
 typedef enum { HG_SPOT_UMBRA = 0, HG_SPOT_PORE, HG_SPOT_PENUMBRA } HgSpotType;
@@ -146,6 +152,11 @@ void        hg_mkdirs(const char *path);
  * no hay. */
 int    hg_obs_add_frame(HgObs *o, const char *path, int w, int h, double jd,
                         double focal_mm, double pixel_um, char *err, size_t errlen);
+/* Un apilado: el control de tamaño se hace con el del video (el apilado sale recortado a lo que
+ * recibió peso), y el de focal y píxel con los del video si los trae. Los datos del apilado se copian
+ * de *src (stack_*, video_w, video_h). */
+int    hg_obs_add_stacked(HgObs *o, const char *path, int w, int h, double jd, const HgFrame *src,
+                          double focal_mm, double pixel_um, char *err, size_t errlen);
 void   hg_obs_remove_frame(HgObs *o, int index);
 
 /* Radio del disco en píxeles para el instrumento y la fecha; 0 si la escala

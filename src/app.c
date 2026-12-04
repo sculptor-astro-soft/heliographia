@@ -41,6 +41,18 @@ static void refresh_side(App *a);
 static void update_card(App *a);
 static void set_frame(App *a, int idx);
 
+/* El cuadro en memoria y lo que se ve de él. */
+static void free_frame(App *a)
+{
+    if (a->disp) { pm_image_free(a->disp); a->disp = NULL; }
+    if (a->img) { pm_image_free(a->img); a->img = NULL; }
+}
+
+static const PmImage *shown(const App *a)
+{
+    return a->disp ? a->disp : a->img;
+}
+
 /* ---------- configuración ---------- */
 
 static char *config_path(void)
@@ -298,7 +310,7 @@ void app_open_obs(App *a, const char *dir)
     a->active_group = 0;
     a->selected_spot = 0;
     a->last_scale = 0;
-    if (a->img) { pm_image_free(a->img); a->img = NULL; }
+    free_frame(a);
     a->cur = -1;
     refresh_frames(a);
     refresh_side(a);
@@ -319,8 +331,13 @@ static void refresh_frames(App *a)
         if (fr->placement == HG_PLACE_LIMB) snprintf(extra, sizeof extra, _(" · arco %.0f° · rms %.2f"), fr->span_deg, fr->rms);
         int n = 0;
         for (int j = 0; j < a->obs->nspots; j++) n += a->obs->spots[j].frame == i;
-        char marks[32] = "";
+        char marks[96] = "";
         if (n) snprintf(marks, sizeof marks, _(" · %d marcas"), n);
+        if (fr->stack_used > 0) {
+            size_t l = strlen(marks);
+            snprintf(marks + l, sizeof marks - l, _("\napilado: %d de %d cuadros · puntos de %d px%s"), fr->stack_used,
+                     fr->stack_total, fr->stack_ap, fr->stack_enh[0] && a->show_enh ? _(" · realzado") : "");
+        }
         char *t = g_strdup_printf("<b>%d</b>  %s\n<small>%s%s%s</small>", i + 1, name, _(pl[fr->placement & 3]), extra,
                                   marks);
         GdkPixbuf *pb = hg_frame_thumb_cached(a->obs->dir, fr->path, HG_FRAME_THUMB);
@@ -341,19 +358,20 @@ static void refresh_frames(App *a)
 
 static void build_lut(App *a)
 {
-    if (!a->img) return;
+    const PmImage *im = shown(a);
+    if (!im) return;
     static const PmPreset map[] = { PM_PRESET_PLANET, PM_PRESET_MOON, PM_PRESET_MINMAX, PM_PRESET_BRIGHT };
     PmDisplay d;
     pm_display_default(&d);
     double b, w;
-    if (pm_preset_range(a->img, map[a->preset & 3], &b, &w) == 0 && w > b) { d.black = b; d.white = w; }
-    pm_lut_build(&a->lut, &d, a->img);
+    if (pm_preset_range(im, map[a->preset & 3], &b, &w) == 0 && w > b) { d.black = b; d.white = w; }
+    pm_lut_build(&a->lut, &d, im);
 }
 
 static void set_frame(App *a, int idx)
 {
     if (!a->obs || idx < 0 || idx >= a->obs->nframes) return;
-    if (a->img) { pm_image_free(a->img); a->img = NULL; }
+    free_frame(a);
     a->cur = idx;
     HgFrameInfo info;
     char err[256];
@@ -363,6 +381,14 @@ static void set_frame(App *a, int idx)
         status(a, _("No se pudo leer %s: %s"), a->obs->frames[idx].path, err);
     else
         status(a, _("Cuadro %d de %d: %s (%dx%d)"), idx + 1, a->obs->nframes, base_name(a->obs->frames[idx].path), info.w, info.h);
+    const HgFrame *fr = &a->obs->frames[idx];
+    if (a->img && a->show_enh && fr->stack_enh[0]) {
+        HgFrameInfo ei;
+        if (hg_frame_load(fr->stack_enh, &a->disp, &ei, err, sizeof err) != 0 || ei.w != a->img->w || ei.h != a->img->h) {
+            if (a->disp) { pm_image_free(a->disp); a->disp = NULL; }
+            status(a, _("No se pudo leer la versión realzada: se ve el apilado"));
+        }
+    }
     build_lut(a);
     a->fit = 1;
     a->view = VIEW_FRAME;
@@ -583,6 +609,78 @@ static void act_import(App *a)
     if (first >= 0) set_frame(a, first);
 }
 
+static void act_video(App *a)
+{
+    if (!a->obs) { if (!hg_new_obs_dialog(a)) return; }
+    if (!editable(a)) { hg_message(a, GTK_MESSAGE_INFO, _("La observación está sellada: no se agregan cuadros.")); return; }
+    GtkWidget *d = gtk_file_chooser_dialog_new(_("Apilar un video"), GTK_WINDOW(a->win), GTK_FILE_CHOOSER_ACTION_OPEN,
+                                               GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
+                                               NULL);
+    GtkFileFilter *f = gtk_file_filter_new();
+    gtk_file_filter_set_name(f, _("Videos y secuencias (SER, AVI; o una imagen de la secuencia)"));
+    const char *pats[] = { "*.ser", "*.SER", "*.avi", "*.AVI", "*.bmp", "*.BMP", "*.fit", "*.fits", "*.FIT", "*.png",
+                           "*.PNG", "*.tif", "*.tiff", "*.TIF", "*.txt" };
+    for (size_t i = 0; i < sizeof pats / sizeof *pats; i++) gtk_file_filter_add_pattern(f, pats[i]);
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(d), f);
+    f = gtk_file_filter_new();
+    gtk_file_filter_set_name(f, _("Todos los archivos"));
+    gtk_file_filter_add_pattern(f, "*");
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(d), f);
+    char *video = NULL;
+    if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) video = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(d));
+    gtk_widget_destroy(d);
+    if (!video) return;
+    HgStackOpts o;
+    hg_stack_opts_default(&o);
+    if (a->stack_keep > 0) o.keep_pct = a->stack_keep;
+    if (a->stack_ap > 0) o.ap_arcsec = a->stack_ap;
+    double scale = hg_instrument_scale(&a->obs->instr);
+    if (!hg_stack_dialog(a, video, scale, &o)) { g_free(video); return; }
+    a->stack_keep = o.keep_pct;
+    a->stack_ap = o.ap_arcsec;
+    int fixed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->fixed_check));
+    HgBusy *b = hg_busy_new(a, _("Apilando el video…"));
+    HgLimbFit fit;
+    HgStackInfo si;
+    char err[256];
+    gint64 t0 = g_get_monotonic_time();
+    int idx = hg_import_video(a->obs, video, &o, fixed, &fit, &si, hg_busy_progress, b, err, sizeof err);
+    int cancelled = hg_busy_cancelled(b);
+    hg_busy_free(b);
+    if (idx < 0) {
+        if (cancelled) status(a, _("Apilado cancelado"));
+        else hg_message(a, GTK_MESSAGE_WARNING, _("No se pudo apilar %s:\n\n%s"), base_name(video), err);
+        g_free(video);
+        return;
+    }
+    status(a, _("Apilado en %.0f s: %d de %d cuadros, puntos de %d px, %.1f bits útiles%s"),
+           (g_get_monotonic_time() - t0) / 1e6, si.used, si.total, si.ap_px, si.bits,
+           fit.ok ? _(" · limbo ubicado") : _(" · sin limbo: ubicalo a mano en la vista Disco"));
+    g_free(video);
+    if (o.enhance) a->show_enh = 1;
+    app_changed(a);
+    refresh_frames(a);
+    app_refresh_cards(a);
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(a->notebook), 1);
+    set_frame(a, idx);
+}
+
+static void act_toggle_enh(App *a)
+{
+    a->show_enh = !a->show_enh;
+    if (a->cur >= 0 && a->obs && a->cur < a->obs->nframes) {
+        if (!a->obs->frames[a->cur].stack_enh[0]) {
+            status(a, a->show_enh ? _("Apilados realzados: este cuadro no tiene versión realzada")
+                                  : _("Apilados sin realzar"));
+            refresh_frames(a);
+            return;
+        }
+        set_frame(a, a->cur);
+        status(a, a->show_enh ? _("Se ve el apilado realzado (el limbo y el conteo usan el apilado sin realzar)")
+                              : _("Se ve el apilado sin realzar"));
+    }
+}
+
 static void act_remove_frame(App *a)
 {
     if (!editable(a) || a->cur < 0) return;
@@ -590,7 +688,7 @@ static void act_remove_frame(App *a)
                        "quedan en el disco."), a->cur + 1, base_name(a->obs->frames[a->cur].path)))
         return;
     hg_obs_remove_frame(a->obs, a->cur);
-    if (a->img) { pm_image_free(a->img); a->img = NULL; }
+    free_frame(a);
     int next = a->cur < a->obs->nframes ? a->cur : a->obs->nframes - 1;
     a->cur = -1;
     app_changed(a);
@@ -721,7 +819,7 @@ static void draw_frame(App *a, cairo_t *cr, int W, int H)
     }
     PmView v = frame_view(a, W, H);
     GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, W, H);
-    pm_render_rgb(a->img, &a->lut, &v, gdk_pixbuf_get_pixels(pb), W, H, gdk_pixbuf_get_rowstride(pb), 0x1e1e21);
+    pm_render_rgb(shown(a), &a->lut, &v, gdk_pixbuf_get_pixels(pb), W, H, gdk_pixbuf_get_rowstride(pb), 0x1e1e21);
     gdk_cairo_set_source_pixbuf(cr, pb, 0, 0);
     cairo_paint(cr);
     g_object_unref(pb);
@@ -1026,6 +1124,8 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *ev, App *a)
         return TRUE; }
     case GDK_n: case GDK_N: hg_new_obs_dialog(a); return TRUE;
     case GDK_i: case GDK_I: act_import(a); return TRUE;
+    case GDK_v: case GDK_V: act_video(a); return TRUE;
+    case GDK_w: case GDK_W: act_toggle_enh(a); return TRUE;
     case GDK_l: act_limb(a, 0); return TRUE;
     case GDK_L: act_limb(a, 1); return TRUE;
     case GDK_1: set_view(a, VIEW_FRAME); return TRUE;
@@ -1072,6 +1172,8 @@ static void on_preset(GtkComboBox *c, App *a)
 #define CB(name, expr) static void cb_##name(GtkWidget *w, App *a) { (void)w; (void)a; expr; }
 CB(new_obs, hg_new_obs_dialog(a))
 CB(import, act_import(a))
+CB(video, act_video(a))
+CB(toggle_enh, act_toggle_enh(a))
 CB(remove_frame, act_remove_frame(a))
 CB(limb, act_limb(a, 0))
 CB(limb_all, act_limb(a, 1))
@@ -1281,6 +1383,7 @@ static void build(App *a)
     m = submenu(bar, _("_Archivo"));
     menu_item(m, _("_Nueva observación…"), "N", G_CALLBACK(cb_new_obs), a);
     menu_item(m, _("_Importar imágenes…"), "I", G_CALLBACK(cb_import), a);
+    menu_item(m, _("Apilar un _video…"), "V", G_CALLBACK(cb_video), a);
     menu_item(m, _("_Quitar el cuadro actual"), NULL, G_CALLBACK(cb_remove_frame), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
     menu_item(m, _("_Salir"), "Ctrl+Q", G_CALLBACK(cb_quit), a);
@@ -1300,6 +1403,7 @@ static void build(App *a)
     m = submenu(bar, _("_Ver"));
     menu_item(m, _("_Cuadro"), "1", G_CALLBACK(cb_view_frame), a);
     menu_item(m, _("_Disco"), "2", G_CALLBACK(cb_view_disk), a);
+    menu_item(m, _("Apilados _realzados"), "W", G_CALLBACK(cb_toggle_enh), a);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
     GtkWidget *th = gtk_check_menu_item_new_with_mnemonic(_("Tema clásico _Unix"));
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(th), a->classic_theme);
@@ -1454,6 +1558,7 @@ int main(int argc, char **argv)
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) hg_set_data_dir(argv[i + 1]);
+    hg_frame_init();
     if (hg_cli_wants(argc, argv)) return hg_cli_run(argc, argv);
 
     App *a = g_new0(App, 1);
@@ -1482,7 +1587,7 @@ int main(int argc, char **argv)
     status(a, _("Heliographia %s — F1 muestra las teclas"), HG_VERSION);
     gtk_main();
     hg_obs_free(a->obs);
-    if (a->img) pm_image_free(a->img);
+    free_frame(a);
     hg_instruments_free(&a->instr);
     g_free(a);
     return 0;

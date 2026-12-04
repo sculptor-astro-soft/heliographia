@@ -208,8 +208,9 @@ heliographia --import-card tarjeta.wolfcard
 - k personal y su evolución; gráficos R vs oficial, correlación, ciclo.
 - Ventana Histórico; CSV.
 
-**0.5 — videos para el conteo**
-- SER y videos afocales de celular: selección de cuadros por nitidez y apilado tipo planetario por zona (núcleo de Photometria); el resultado entra como un cuadro más de la observación.
+**0.5 — videos para el conteo** (adelantada en dic-2026)
+- Hecho: SER, AVI sin comprimir y secuencias apilados con el motor de Planetographia (`core/video`, `stack`, `surface`, `fft`, `enhance`, copiados tal cual; el pegamento es `core/solarstack`). Modo superficie con puntos de alineado en segundos de arco (50″), el mejor 50 % por celda, un plano. El apilado se da vuelta a la convención de Heliographia (fila 0 abajo), se guarda en `stacks/` de la observación (apilado, ruido pares/impares y una versión realzada con la pista prudente, solo para ver) y entra como un cuadro más: el sensor se controla con el tamaño del video. El limbo y el conteo usan el apilado sin realzar.
+- Falta: videos comprimidos del celular (MP4) con `ffmpeg` externo.
 
 **0.6 — ciencia**
 - Diagrama mariposa y mapas sinópticos por rotación de Carrington con los datos propios; seguimiento de grupos entre días.
