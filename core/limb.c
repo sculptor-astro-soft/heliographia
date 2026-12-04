@@ -347,7 +347,7 @@ int hg_limb_fit_points(HgLimbPoint *p, int n, double r_fixed, HgLimbFit *f)
         snprintf(f->msg, sizeof f->msg, _("no se ve el limbo (arco demasiado corto)"));
         return 0;
     }
-    if (!fixed && f->span_deg < 60)
+    if (!fixed && f->span_deg < 90)
         snprintf(f->msg, sizeof f->msg, _("arco de %.0f°: el radio libre es poco confiable"), f->span_deg);
     return 1;
 }

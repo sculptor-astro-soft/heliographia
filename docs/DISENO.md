@@ -228,6 +228,12 @@ heliographia --import-card tarjeta.wolfcard
   encontraba el limbo en ningún cuadro; el nuevo, sí: rms ~2 px en un cuadro suelto (arco de 9–10°) y 0,57 px sobre
   el apilado de los 609 (7,9 min en 2 núcleos). El realce para ver pasa por omisión a la pista «al límite» de
   Planetographia: la prudente apenas afila la penumbra.
+- Segunda prueba real (4-dic-2026): luz blanca, mismo refractor + Celestron NexImage 5 (0,39″/px), 63 BMP de
+  2592 × 1944, sin seguimiento (el Sol cruza ~900 px), con mucho polvo en el sensor. Detector anterior: sin limbo;
+  nuevo: limbo en todos los cuadros probados (arcos de 40–64°). Apilado en 44 s: **el polvo desaparece** (en un cuadro
+  suelto los puntitos parecen poros y se contarían), limbo con rms 1,4 px, escala medida 0,388″/px. El radio libre
+  de un cuadro suelto varía ±2,6 % aun con 60° de arco (seeing): el aviso de «radio libre poco confiable» pasa de
+  60° a 90°, como el botón de calibrar la escala.
 - Falta: videos comprimidos del celular (MP4) con `ffmpeg` externo.
 
 **0.6 — ciencia**
