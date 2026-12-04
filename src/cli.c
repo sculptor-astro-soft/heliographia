@@ -29,6 +29,11 @@ static void usage(FILE *f)
         "                              crea una observación (fecha UT, por defecto ahora)\n"
         "  --obs OBS --import ARCHIVOS…  agrega cuadros a una observación\n"
         "  --free-radius               al importar, busca el limbo con radio libre\n"
+        "  --video VIDEOS…             con --new u --obs: apila cada video (SER, AVI o una imagen de una\n"
+        "                              secuencia) y lo agrega como un cuadro\n"
+        "        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona (50)\n"
+        "        [--ap SEG]            lado del punto de alineado en segundos de arco (50)\n"
+        "        [--no-enhance]        sin la versión realzada para ver\n"
         "  --seal OBS                  sella (cierra) una observación\n"
         "  --version, --help\n\n"
         "FECHA: 2026-12-01T13:45:00 o \"2026-12-01 13:45\" (UT).\n"), HG_VERSION);
@@ -78,6 +83,7 @@ static void print_obs(const HgObs *o)
         if (fr->placement != HG_PLACE_NONE)
             printf(_(" centro (%.1f, %.1f) r %.1f"), fr->cx + 1, fr->cy + 1, fr->r);
         if (fr->placement == HG_PLACE_LIMB) printf(_(" rms %.2f arco %.0f°"), fr->rms, fr->span_deg);
+        if (fr->stack_used > 0) printf(_(" apilado %d/%d"), fr->stack_used, fr->stack_total);
         const char *b = strrchr(fr->path, '/');
         printf("  %s\n", b ? b + 1 : fr->path);
     }
@@ -88,6 +94,38 @@ static void print_obs(const HgObs *o)
         printf(_("  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"), g, f);
     if (o->sealed) { hg_fmt_iso(o->sealed_jd, d, sizeof d, ' '); printf(_("  sellada      %s UT\n"), d); }
     for (int i = 0; i < o->nnotes; i++) printf(_("  nota         %s\n"), o->notes_after[i].text);
+}
+
+static int cli_progress(int k, int n, const char *what, void *d)
+{
+    (void)d;
+    static int last = -1;
+    int pct = n ? 100 * k / n : 100;
+    if (pct != last && (pct % 5 == 0 || k >= n)) {
+        fprintf(stderr, "\r  %s %3d %%", what, pct);
+        if (k >= n) fputc('\n', stderr);
+        last = pct;
+    }
+    return 0;
+}
+
+static int do_videos(HgObs *o, char **files, int n, int fixed, const HgStackOpts *opts)
+{
+    int bad = 0;
+    for (int i = 0; i < n; i++) {
+        char err[256];
+        HgLimbFit fit;
+        HgStackInfo si;
+        printf(_("  apilando %s\n"), files[i]);
+        fflush(stdout);
+        int idx = hg_import_video(o, files[i], opts, fixed, &fit, &si, cli_progress, NULL, err, sizeof err);
+        if (idx < 0) { fprintf(stderr, _("  rechazado %s: %s\n"), files[i], err); bad++; continue; }
+        printf(_("  %d de %d cuadros, puntos de %d px, %dx%d px, %.1f bits útiles\n"), si.used, si.total, si.ap_px, si.w,
+               si.h, si.bits);
+        if (fit.ok) printf(_("  limbo r %.1f rms %.2f arco %.0f°\n"), fit.r, fit.rms, fit.span_deg);
+        else printf(_("  sin limbo (%s), queda para ubicar a mano\n"), fit.msg);
+    }
+    return bad;
 }
 
 static int do_import(HgObs *o, char **files, int n, int fixed)
@@ -111,8 +149,10 @@ int hg_cli_run(int argc, char **argv)
                *seal = NULL;
     double radius = 0;
     int ephem = 0, list = 0, instruments = 0, new_obs = 0, fixed = 1;
-    char **files = NULL;
-    int nfiles = 0;
+    char **files = NULL, **videos = NULL;
+    int nfiles = 0, nvideos = 0;
+    HgStackOpts sopts;
+    hg_stack_opts_default(&sopts);
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         const char *next = i + 1 < argc ? argv[i + 1] : NULL;
@@ -133,7 +173,13 @@ int hg_cli_run(int argc, char **argv)
         else if (!strcmp(a, "--obs") && has) { obs_ref = next; i++; }
         else if (!strcmp(a, "--seal") && has) { seal = next; i++; }
         else if (!strcmp(a, "--free-radius")) fixed = 0;
-        else if (!strcmp(a, "--import")) {
+        else if (!strcmp(a, "--keep") && has) { sopts.keep_pct = atof(next); i++; }
+        else if (!strcmp(a, "--ap") && has) { sopts.ap_arcsec = atof(next); i++; }
+        else if (!strcmp(a, "--no-enhance")) sopts.enhance = 0;
+        else if (!strcmp(a, "--video")) {
+            videos = argv + i + 1;
+            while (i + 1 < argc && strncmp(argv[i + 1], "--", 2) != 0) { i++; nvideos++; }
+        } else if (!strcmp(a, "--import")) {
             files = argv + i + 1;
             while (i + 1 < argc && strncmp(argv[i + 1], "--", 2) != 0) { i++; nfiles++; }
         } else { fprintf(stderr, _("heliographia: opción desconocida %s\n\n"), a); usage(stderr); return 2; }
@@ -219,6 +265,7 @@ int hg_cli_run(int argc, char **argv)
         HgObs *o = hg_obs_new(hg_data_dir(), jd, in, observer ? observer : g_get_real_name());
         hg_mkdirs(o->dir);
         rc |= do_import(o, files, nfiles, fixed) ? 1 : 0;
+        rc |= do_videos(o, videos, nvideos, fixed, &sopts) ? 1 : 0;
         char err[256];
         if (hg_save(o, err, sizeof err) != 0) { fprintf(stderr, "heliographia: %s\n", err); rc = 1; }
         else print_obs(o);
@@ -228,6 +275,7 @@ int hg_cli_run(int argc, char **argv)
         if (!o) rc = 1;
         else {
             rc |= do_import(o, files, nfiles, fixed) ? 1 : 0;
+            rc |= do_videos(o, videos, nvideos, fixed, &sopts) ? 1 : 0;
             char err[256];
             if (hg_save(o, err, sizeof err) != 0) { fprintf(stderr, "heliographia: %s\n", err); rc = 1; }
             print_obs(o);

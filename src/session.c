@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "session.h"
 #include "frameimg.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -49,6 +50,21 @@ int hg_place_by_limb(HgObs *o, int idx, const PmImage *img, int fixed, HgLimbFit
     return 1;
 }
 
+/* Limbo (o sin ubicar) y miniatura de un cuadro recién agregado. */
+static void place_new(HgObs *o, int idx, const PmImage *img, int fixed, HgLimbFit *fit)
+{
+    if (!hg_place_by_limb(o, idx, img, fixed, fit)) {
+        /* Sin limbo: queda sin ubicar hasta ubicarlo a mano (o por manchas, 0.2). */
+        HgFrame *fr = &o->frames[idx];
+        fr->placement = HG_PLACE_NONE;
+        fr->r = hg_ref_radius(o);
+        fr->cx = img->w / 2.0;
+        fr->cy = img->h / 2.0;
+    }
+    GdkPixbuf *pb = hg_frame_thumb(img, HG_FRAME_THUMB);
+    if (pb) { hg_frame_thumb_store(o->dir, o->frames[idx].path, pb); g_object_unref(pb); }
+}
+
 int hg_import_file(HgObs *o, const char *path, int fixed, HgLimbFit *fit, char *err, size_t errlen)
 {
     PmImage *img;
@@ -56,18 +72,57 @@ int hg_import_file(HgObs *o, const char *path, int fixed, HgLimbFit *fit, char *
     memset(fit, 0, sizeof *fit);
     if (hg_frame_load(path, &img, &info, err, errlen) != 0) return -1;
     int idx = hg_obs_add_frame(o, path, info.w, info.h, info.jd, info.focal_mm, info.pixel_um, err, errlen);
-    if (idx >= 0) {
-        if (!hg_place_by_limb(o, idx, img, fixed, fit)) {
-            /* Sin limbo: queda sin ubicar hasta ubicarlo a mano (o por manchas, 0.2). */
-            HgFrame *fr = &o->frames[idx];
-            fr->placement = HG_PLACE_NONE;
-            fr->r = hg_ref_radius(o);
-            fr->cx = info.w / 2.0;
-            fr->cy = info.h / 2.0;
-        }
-        GdkPixbuf *pb = hg_frame_thumb(img, HG_FRAME_THUMB);
-        if (pb) { hg_frame_thumb_store(o->dir, path, pb); g_object_unref(pb); }
+    if (idx >= 0) place_new(o, idx, img, fixed, fit);
+    pm_image_free(img);
+    return idx;
+}
+
+int hg_import_video(HgObs *o, const char *video, const HgStackOpts *opts, int fixed, HgLimbFit *fit,
+                    HgStackInfo *info, PgProgress cb, void *cbd, char *err, size_t errlen)
+{
+    memset(fit, 0, sizeof *fit);
+    memset(info, 0, sizeof *info);
+    if (o->sealed) { snprintf(err, errlen, _("la observación está sellada")); return -1; }
+    /* stacks/<nombre del video>[-n].fits, sin pisar uno anterior */
+    char dir[1024], base[128], path[1024], noise[1024], enh[1024];
+    snprintf(dir, sizeof dir, "%.900s/stacks", o->dir);
+    hg_mkdirs(dir);
+    const char *b = strrchr(video, '/');
+    snprintf(base, sizeof base, "%s", b ? b + 1 : video);
+    char *dot = strrchr(base, '.');
+    if (dot && dot != base) *dot = 0;
+    for (int k = 1;; k++) {
+        if (k == 1) snprintf(path, sizeof path, "%.900s/%.100s.fits", dir, base);
+        else snprintf(path, sizeof path, "%.900s/%.100s-%d.fits", dir, base, k % 1000);
+        if (!g_file_test(path, G_FILE_TEST_EXISTS)) break;
     }
+    snprintf(noise, sizeof noise, "%.*s-ruido.fits", (int)(strlen(path) - 5) > 1000 ? 1000 : (int)(strlen(path) - 5), path);
+    snprintf(enh, sizeof enh, "%.*s-realce.fits", (int)(strlen(path) - 5) > 1000 ? 1000 : (int)(strlen(path) - 5), path);
+
+    HgStackOpts op = *opts;
+    if (!(op.aperture_mm > 0)) op.aperture_mm = o->instr.aperture_mm;
+    if (!(op.focal_mm > 0)) op.focal_mm = o->instr.focal_mm;
+    if (!(op.pixel_um > 0)) op.pixel_um = o->instr.pixel_um;
+    if (hg_stack_video(video, &op, hg_instrument_scale(&o->instr), o->jd, path, noise, enh, info, cb, cbd, err,
+                       errlen) != 0)
+        return -1;
+
+    PmImage *img;
+    HgFrameInfo fi;
+    if (hg_frame_load(path, &img, &fi, err, errlen) != 0) return -1;
+    HgFrame src;
+    memset(&src, 0, sizeof src);
+    snprintf(src.stack_video, sizeof src.stack_video, "%s", video);
+    if (op.enhance && g_file_test(enh, G_FILE_TEST_EXISTS)) snprintf(src.stack_enh, sizeof src.stack_enh, "%s", enh);
+    src.stack_used = info->used;
+    src.stack_total = info->total;
+    src.stack_ap = info->ap_px;
+    src.stack_keep = info->keep_pct;
+    src.video_w = info->video_w;
+    src.video_h = info->video_h;
+    int idx = hg_obs_add_stacked(o, path, fi.w, fi.h, info->jd, &src, 0, 0, err, errlen);
+    if (idx >= 0) place_new(o, idx, img, fixed, fit);
+    else { remove(path); remove(noise); remove(enh); }
     pm_image_free(img);
     return idx;
 }

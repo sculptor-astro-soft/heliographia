@@ -4,6 +4,9 @@
 #include "../core/fits.h"
 #include "../core/limb.h"
 #include "../core/obs.h"
+#include "../core/load.h"
+#include "../core/solarstack.h"
+#include "../core/video.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -185,11 +188,109 @@ static void test_obs(void)
     if (system(cmd) != 0) printf("no se pudo borrar %s\n", dir);
 }
 
+/* Un video corto (fila 0 arriba, como los videos): el limbo arriba a la izquierda, una mancha, y en cada
+ * cuadro un corrimiento y un desenfoque distintos. */
+static double sun_px(double x, double y)
+{
+    double d = hypot(x + 250, y + 120), R = 520;
+    if (d > R) return 12;
+    double mu = sqrt(1 - (d / R) * (d / R)), v = 12 + 200 * (1 - 0.6 * (1 - mu));
+    double s = hypot(x - 230, y - 170);
+    if (s < 7) v *= 0.3;
+    else if (s < 16) v *= 0.75;
+    return v;
+}
+
+static void test_stack(void)
+{
+    char dir[] = "/tmp/hgstkXXXXXX", ser[300], out[300], enh[300], noise[300], msg[256];
+    CHECK(mkdtemp(dir) != NULL, "mkdtemp");
+    snprintf(ser, sizeof ser, "%s/sol.ser", dir);
+    snprintf(out, sizeof out, "%s/st.fits", dir);
+    snprintf(enh, sizeof enh, "%s/st-realce.fits", dir);
+    snprintf(noise, sizeof noise, "%s/st-ruido.fits", dir);
+    const int W = 360, H = 280, N = 24;
+    PgSerWriter *w = pg_ser_create(ser, W, H, PG_CFA_MONO, 8, "", "", "", msg, sizeof msg);
+    CHECK(w != NULL, "SER: %s", msg);
+    if (!w) return;
+    float *f = malloc(sizeof(float) * W * H);
+    srand(9);
+    for (int k = 0; k < N; k++) {
+        double gx = (rand() % 600 - 300) / 100.0, gy = (rand() % 600 - 300) / 100.0, b = 0.4 + (rand() % 100) / 60.0;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++) {
+                double a = 0;
+                for (int t = -1; t <= 1; t++)
+                    for (int u = -1; u <= 1; u++) a += sun_px(x + gx + t * b, y + gy + u * b);
+                f[y * W + x] = (float)(a / 9 + (rand() % 7 - 3));
+            }
+        pg_ser_add(w, f, 2461011.0 + k / 86400.0);
+    }
+    free(f);
+    CHECK(pg_ser_finish(w) == 0, "SER cerrado");
+
+    HgStackOpts o;
+    hg_stack_opts_default(&o);
+    CHECK(hg_stack_ap_px(&o, 0.2492) == 200, "50″ a 0.2492″/px: %d px", hg_stack_ap_px(&o, 0.2492));
+    CHECK(hg_stack_ap_px(&o, 1.6) == 30, "50″ a 1.6″/px (celular afocal): %d px", hg_stack_ap_px(&o, 1.6));
+    CHECK(hg_stack_ap_px(&o, 0) == 200, "sin escala: 200 px");
+    o.ap_px = 64;
+    HgStackInfo in;
+    int r = hg_stack_video(ser, &o, 0, 0, out, noise, enh, &in, NULL, NULL, msg, sizeof msg);
+    CHECK(r == 0, "apilado: %s", msg);
+    if (r == 0) {
+        CHECK(in.used > 0 && in.used <= N && in.total == N, "usados %d de %d", in.used, in.total);
+        CHECK(in.w <= W && in.h <= H && in.w > W - 40 && in.h > H - 40, "tamaño %dx%d", in.w, in.h);
+        CHECK(in.video_w == W && in.video_h == H, "tamaño del video");
+        CHECK(near(in.jd, 2461011.0 + (N - 1) / 2.0 / 86400.0, 30 / 86400.0), "fecha a la mitad de los usados");
+        PmImage *img = NULL;
+        CHECK(pm_load(out, &img, msg, sizeof msg) == 0, "leer el apilado: %s", msg);
+        HgLimbFit lf;
+        if (img) {
+            CHECK(hg_limb_fit(img, 520, &lf), "limbo en el apilado: %s", lf.msg);
+            /* En el video el centro está arriba (y = −120); en la convención de Heliographia, fila 0 abajo,
+             * queda por encima del borde superior: y > alto. */
+            CHECK(lf.cy > img->h + 50 && lf.cx < -200, "orientación: centro (%.1f, %.1f), alto %d", lf.cx, lf.cy, img->h);
+            CHECK(lf.rms < 1.0, "rms del limbo en el apilado %.2f", lf.rms);
+            pm_image_free(img);
+        }
+        CHECK(access(enh, F_OK) == 0 && access(noise, F_OK) == 0, "realce y ruido guardados");
+
+        HgInstruments L = { 0 };
+        HgInstrument ins;
+        hg_instrument_default(&ins);
+        snprintf(ins.id, sizeof ins.id, "x");
+        ins.sensor_w = W; ins.sensor_h = H;
+        HgObs *ob = hg_obs_new(dir, 2461011.0, &ins, "P");
+        HgFrame src;
+        memset(&src, 0, sizeof src);
+        src.stack_used = in.used; src.stack_total = in.total; src.video_w = W; src.video_h = H; src.stack_ap = 64;
+        snprintf(src.stack_video, sizeof src.stack_video, "%s", ser);
+        char err[256];
+        CHECK(hg_obs_add_stacked(ob, out, in.w, in.h, in.jd, &src, 0, 0, err, sizeof err) == 0,
+              "apilado de un video del sensor: %s", err);
+        CHECK(hg_obs_add_frame(ob, "/x/otro.fits", W, H, 0, 0, 0, err, sizeof err) == 1, "cuadro suelto del mismo sensor: %s", err);
+        src.video_w = W / 2;
+        CHECK(hg_obs_add_stacked(ob, "/x/b.fits", 100, 100, 0, &src, 0, 0, err, sizeof err) < 0, "video de otro sensor aceptado");
+        CHECK(hg_obs_save(ob, err, sizeof err) == 0, "guardar: %s", err);
+        HgObs *re = hg_obs_load(ob->dir, err, sizeof err);
+        CHECK(re && re->frames[0].stack_used == in.used && re->frames[0].video_w == W && re->frames[0].stack_ap == 64,
+              "datos del apilado leídos");
+        hg_obs_free(re);
+        hg_obs_free(ob);
+        hg_instruments_free(&L);
+    }
+    char cmd[300];
+    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+    if (system(cmd) != 0) printf("no se pudo borrar %s\n", dir);
+}
+
 int main(void)
 {
     test_ephem();
     test_limb();
     test_obs();
+    test_stack();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     return fails != 0;
 }

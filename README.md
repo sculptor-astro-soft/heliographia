@@ -31,6 +31,12 @@ liviana: tiene en memoria un solo cuadro por vez.
 - **Limbo con radio fijo.** Un cuadro suele mostrar solo un arco corto del limbo, y con eso el radio sale mal. Como el
   radio en píxeles se conoce (semidiámetro / escala), se ajusta solo el centro, con RANSAC para descartar manchas o
   fáculas en el borde. Con radio libre (disco entero, afocal) mide la escala real del instrumento y la guarda.
+- **Apilar un video** (V): un SER, un AVI sin comprimir o una secuencia de imágenes (BMP, FITS, PNG, TIFF) se apila
+  con el motor de [Planetographia](https://github.com/sculptor-astro-soft/planetographia), en modo superficie con
+  puntos de alineado: cada zona del disco se alinea por separado y toma sus mejores cuadros. El punto de alineado se
+  da en segundos de arco (50″ por omisión: 200 px con la SV205 a f/15, ~30 px con un celular afocal). El apilado
+  entra como un cuadro más; el tamaño se controla con el del video. Se guarda también una versión realzada (W) con
+  la pista prudente de las wavelets, solo para ver y marcar: el limbo y el conteo usan siempre el apilado sin realzar.
 - **Cuadros sin limbo** se ubican a mano: en la vista Disco se arrastra su contorno, y las marcas hechas en él lo
   siguen. (La ubicación automática por manchas compartidas llega en la 0.2.)
 - **Marcar manchas a mano** (M): clic umbra, Mayús+clic poro, clic derecho borra. Las marcas se guardan en
@@ -105,6 +111,7 @@ heliographia --ephem "2026-12-01 13:45"
 heliographia --limb sol-01.fits --radius 3904.6
 heliographia --new --instrument refr80-sv205 --date "2026-12-01 13:45" --import sesion/*.fits
 heliographia --obs 2026-12-01_1345_refr80-sv205 --import otro.fits
+heliographia --obs 2026-12-01_1345_refr80-sv205 --video sol.ser --keep 50 --ap 50
 heliographia --list
 heliographia --show 2026-12-01_1345_refr80-sv205
 heliographia --seal 2026-12-01_1345_refr80-sv205
@@ -137,7 +144,8 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
   lámina PDF, intercambio de tarjetas con Wolf Counter.
 - **0.3** — orientación por video de deriva y coordenadas heliográficas (Stonyhurst y Carrington).
 - **0.4** — datos oficiales (SILSO, NOAA, HMI), k personal por instrumento y gráficos.
-- **0.5** — videos SER y afocales del celular, apilados como un cuadro más.
+- **0.5** — adelantada: videos SER, AVI y secuencias apilados como un cuadro más (motor de Planetographia). Falta
+  leer los videos comprimidos del celular (MP4, con `ffmpeg`).
 - **0.6** — diagrama mariposa, mapas sinópticos, exportación a SILSO y AAVSO.
 
 El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
@@ -148,6 +156,8 @@ El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
 - Módulos comunes de la familia (iguales en todas las apps): `splash` (la presentación), `i18n` (los idiomas),
   `app_icon` (el ícono) y `sculptor_icons` (la barra de herramientas).
 - `core/header`, `image`, `fits`, `bmp`, `load`, `stats` y `stretch` vienen de Photometria, y `core/json` de Uranographia.
+- `core/video`, `stack`, `surface`, `fft` y `enhance` (el motor de apilado) vienen de Planetographia, copiados tal
+  cual: las mejoras se hacen allá y se vuelven a copiar.
 
 ## Autor
 

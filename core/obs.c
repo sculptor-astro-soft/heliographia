@@ -351,7 +351,16 @@ static void write_frames(FILE *f, const HgObs *o)
         jnum(f, fr->cx); fputs(", \"cy\": ", f); jnum(f, fr->cy);
         fputs(", \"r\": ", f); jnum(f, fr->r); fputs(", \"rms\": ", f); jnum(f, fr->rms);
         fputs(", \"span_deg\": ", f); jnum(f, fr->span_deg);
-        fprintf(f, ", \"npoints\": %d }", fr->npoints);
+        fprintf(f, ", \"npoints\": %d", fr->npoints);
+        if (fr->stack_used > 0) {
+            fputs(",\n      \"stack\": { \"video\": ", f); js(f, fr->stack_video);
+            fputs(", \"enhanced\": ", f); js(f, fr->stack_enh);
+            fprintf(f, ", \"used\": %d, \"total\": %d, \"ap_px\": %d, \"keep_pct\": ", fr->stack_used,
+                    fr->stack_total, fr->stack_ap);
+            jnum(f, fr->stack_keep);
+            fprintf(f, ", \"video_w\": %d, \"video_h\": %d }", fr->video_w, fr->video_h);
+        }
+        fputs(" }", f);
     }
     fputs(o->nframes ? "\n  ]\n}\n" : "]\n}\n", f);
 }
@@ -465,6 +474,18 @@ HgObs *hg_obs_load(const char *dir, char *err, size_t errlen)
         fr->rms = json_num(json_get(e, "rms"), 0);
         fr->span_deg = json_num(json_get(e, "span_deg"), 0);
         fr->npoints = (int)json_num(json_get(e, "npoints"), 0);
+        const JVal *st = json_get(e, "stack");
+        if (st) {
+            copystr(fr->stack_video, sizeof fr->stack_video, json_str(json_get(st, "video"), ""));
+            copystr(fr->stack_enh, sizeof fr->stack_enh, json_str(json_get(st, "enhanced"), ""));
+            fr->stack_used = (int)json_num(json_get(st, "used"), 1);
+            if (fr->stack_used < 1) fr->stack_used = 1;
+            fr->stack_total = (int)json_num(json_get(st, "total"), 0);
+            fr->stack_ap = (int)json_num(json_get(st, "ap_px"), 0);
+            fr->stack_keep = json_num(json_get(st, "keep_pct"), 0);
+            fr->video_w = (int)json_num(json_get(st, "video_w"), 0);
+            fr->video_h = (int)json_num(json_get(st, "video_h"), 0);
+        }
     }
     json_free(fj);
 
@@ -503,19 +524,29 @@ HgObs *hg_obs_load(const char *dir, char *err, size_t errlen)
 
 /* ---------- cuadros ---------- */
 
-int hg_obs_add_frame(HgObs *o, const char *path, int w, int h, double jd,
-                     double focal_mm, double pixel_um, char *err, size_t errlen)
+/* Tamaño del sensor que tomó el cuadro: el del video si es un apilado. */
+static void frame_sensor(const HgFrame *fr, int *w, int *h)
+{
+    *w = fr->stack_used > 0 && fr->video_w > 0 ? fr->video_w : fr->w;
+    *h = fr->stack_used > 0 && fr->video_h > 0 ? fr->video_h : fr->h;
+}
+
+static int add_checked(HgObs *o, const char *path, int w, int h, int sw, int sh, double jd, double focal_mm,
+                       double pixel_um, char *err, size_t errlen)
 {
     if (o->sealed) { snprintf(err, errlen, _("la observación está sellada")); return -1; }
     const HgInstrument *in = &o->instr;
-    if (in->sensor_w > 0 && (w != in->sensor_w || h != in->sensor_h)) {
-        snprintf(err, errlen, _("%dx%d px no es el tamaño de %s (%dx%d)"), w, h, in->name, in->sensor_w, in->sensor_h);
+    if (in->sensor_w > 0 && (sw != in->sensor_w || sh != in->sensor_h)) {
+        snprintf(err, errlen, _("%dx%d px no es el tamaño de %s (%dx%d)"), sw, sh, in->name, in->sensor_w, in->sensor_h);
         return -1;
     }
-    if (o->nframes > 0 && (w != o->frames[0].w || h != o->frames[0].h)) {
-        snprintf(err, errlen, _("%dx%d px no coincide con los cuadros de la observación (%dx%d)"),
-                 w, h, o->frames[0].w, o->frames[0].h);
-        return -1;
+    if (o->nframes > 0) {
+        int fw, fh;
+        frame_sensor(&o->frames[0], &fw, &fh);
+        if (sw != fw || sh != fh) {
+            snprintf(err, errlen, _("%dx%d px no coincide con los cuadros de la observación (%dx%d)"), sw, sh, fw, fh);
+            return -1;
+        }
     }
     if (focal_mm > 0 && in->focal_mm > 0 && fabs(focal_mm / in->focal_mm - 1) > 0.05) {
         snprintf(err, errlen, _("FOCALLEN = %.0f mm no es la focal de %s (%.0f mm)"), focal_mm, in->name, in->focal_mm);
@@ -538,6 +569,29 @@ int hg_obs_add_frame(HgObs *o, const char *path, int w, int h, double jd,
     fr->h = h;
     fr->use = 1;
     return o->nframes++;
+}
+
+int hg_obs_add_frame(HgObs *o, const char *path, int w, int h, double jd,
+                     double focal_mm, double pixel_um, char *err, size_t errlen)
+{
+    return add_checked(o, path, w, h, w, h, jd, focal_mm, pixel_um, err, errlen);
+}
+
+int hg_obs_add_stacked(HgObs *o, const char *path, int w, int h, double jd, const HgFrame *src,
+                       double focal_mm, double pixel_um, char *err, size_t errlen)
+{
+    int idx = add_checked(o, path, w, h, src->video_w, src->video_h, jd, focal_mm, pixel_um, err, errlen);
+    if (idx < 0) return -1;
+    HgFrame *fr = &o->frames[idx];
+    copystr(fr->stack_video, sizeof fr->stack_video, src->stack_video);
+    copystr(fr->stack_enh, sizeof fr->stack_enh, src->stack_enh);
+    fr->stack_used = src->stack_used > 0 ? src->stack_used : 1;
+    fr->stack_total = src->stack_total;
+    fr->stack_ap = src->stack_ap;
+    fr->stack_keep = src->stack_keep;
+    fr->video_w = src->video_w;
+    fr->video_h = src->video_h;
+    return idx;
 }
 
 void hg_obs_remove_frame(HgObs *o, int index)

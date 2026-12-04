@@ -7,6 +7,7 @@
 #include <cairo.h>
 #include "../core/limb.h"
 #include "../core/obs.h"
+#include "../core/solarstack.h"
 
 #define HG_THUMB 96          /* miniatura de la ficha */
 #define HG_FRAME_THUMB 72    /* miniatura de cada cuadro */
@@ -23,6 +24,13 @@ int hg_place_by_limb(HgObs *o, int idx, const PmImage *img, int fixed, HgLimbFit
 /* Importa un archivo: lo lee, controla que sea del instrumento, busca el
  * limbo y guarda la miniatura. Índice del cuadro o −1 (motivo en err). */
 int hg_import_file(HgObs *o, const char *path, int fixed, HgLimbFit *fit, char *err, size_t errlen);
+
+/* Apila un video (SER, AVI o una imagen de una secuencia) con el motor de Planetographia, guarda el
+ * apilado, su ruido y la versión realzada en stacks/ de la observación, y lo agrega como un cuadro
+ * más (control del sensor con el tamaño del video), con el limbo buscado sobre el apilado sin
+ * realzar. Índice del cuadro o −1 (motivo en err; también si se canceló). */
+int hg_import_video(HgObs *o, const char *video, const HgStackOpts *opts, int fixed, HgLimbFit *fit,
+                    HgStackInfo *info, PgProgress cb, void *cbd, char *err, size_t errlen);
 
 /* Cuadro → disco: (x, y) en píxeles de memoria del cuadro → (u, v) en radios. */
 int hg_frame_to_disk(const HgObs *o, int idx, double x, double y, double *u, double *v);

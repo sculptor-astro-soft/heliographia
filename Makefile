@@ -12,7 +12,7 @@ LOCALEDIR ?= $(PREFIX)/share/locale
 DESTDIR ?=
 CC      ?= gcc
 CFLAGS  ?= -O2 -g
-CFLAGS  += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
+CFLAGS  += -std=gnu99 -D_FILE_OFFSET_BITS=64 -Wall -Wextra -Wno-unused-parameter
 LDLIBS  += -lm
 
 # Sin los archivos de desarrollo de GTK 2, pkg-config no devuelve nada y el compilador se detiene en
@@ -36,9 +36,11 @@ I18N    = -DGETTEXT_PACKAGE='"heliographia"' -DLOCALEDIR='"$(LOCALEDIR)"'
 
 APP  = heliographia
 # core/: sin GTK. header, image, fits, bmp, load, stats y stretch vienen de
-# Photometria; json de Uranographia; ephem, limb y obs son propios.
+# Photometria; json de Uranographia; video, stack, surface, fft y enhance (el motor de apilado) de
+# Planetographia, copiados tal cual; ephem, limb, obs y solarstack son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
-       core/json.o core/ephem.o core/limb.o core/obs.o
+       core/json.o core/ephem.o core/limb.o core/obs.o \
+       core/video.o core/fft.o core/stack.o core/surface.o core/enhance.o core/solarstack.o
 SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/sculptor_icons.o src/hg_icons.o src/app.o
 
 all: $(APP) $(MO)
@@ -70,7 +72,7 @@ test: tests/test_core
 	./tests/test_core
 
 asan:
-	$(CC) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	$(CC) -std=gnu99 -D_FILE_OFFSET_BITS=64 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm
 	./tests/test_core_asan
 

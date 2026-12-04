@@ -4,6 +4,7 @@
 #include "../core/fits.h"
 #include "../core/load.h"
 #include "../core/stats.h"
+#include "../core/video.h"
 #include "i18n.h"
 
 #include <math.h>
@@ -148,4 +149,44 @@ void hg_frame_thumb_store(const char *obsdir, const char *path, GdkPixbuf *pb)
     mkdir(dir, 0755);
     cache_path(obsdir, path, p, sizeof p);
     gdk_pixbuf_save(pb, p, "png", NULL, NULL);
+}
+
+int hg_seq_loader(const char *path, PmImage **out, char *msg, size_t msglen)
+{
+    *out = NULL;
+    GError *e = NULL;
+    GdkPixbuf *pb = gdk_pixbuf_new_from_file(path, &e);
+    if (!pb) {
+        snprintf(msg, msglen, _("no se pudo leer %s: %s"), path, e ? e->message : "");
+        if (e) g_error_free(e);
+        return PM_ERR_FMT;
+    }
+    int w = gdk_pixbuf_get_width(pb), h = gdk_pixbuf_get_height(pb), nc = gdk_pixbuf_get_n_channels(pb);
+    int rs = gdk_pixbuf_get_rowstride(pb);
+    const guchar *px = gdk_pixbuf_get_pixels(pb);
+    int gray = 1;
+    for (int y = 0; y < h && gray; y += 3)
+        for (int x = 0; x < w; x += 3) {
+            const guchar *q = px + (size_t)y * rs + x * nc;
+            if (nc >= 3 && (q[0] != q[1] || q[1] != q[2])) { gray = 0; break; }
+        }
+    PmImage *img = pm_image_new(w, h, gray ? 1 : 3);
+    if (!img) { g_object_unref(pb); snprintf(msg, msglen, _("sin memoria")); return PM_ERR_MEM; }
+    size_t np = (size_t)w * h;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            const guchar *q = px + (size_t)y * rs + x * nc;
+            size_t k = (size_t)y * w + x;
+            if (gray) img->data[k] = q[0];
+            else for (int c = 0; c < 3; c++) img->data[c * np + k] = q[c];
+        }
+    pm_image_set_path(img, path);
+    g_object_unref(pb);
+    *out = img;
+    return PM_OK;
+}
+
+void hg_frame_init(void)
+{
+    pg_video_set_loader(hg_seq_loader);
 }
