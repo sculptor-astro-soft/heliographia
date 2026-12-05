@@ -1,20 +1,19 @@
 # Heliographia
 
-**Heliographia** sirve para observar manchas solares y contar el número de Wolf en el escritorio Unix. Una
-observación no es una sola imagen sino **varias**: con un refractor de focal larga el disco solar no entra en un
-cuadro, así que la sesión son varios cuadros que cubren las zonas con manchas. El programa ubica cada cuadro sobre el
-disco, junta las marcas de todos sin contar dos veces lo que aparece en zonas superpuestas, y calcula
-R = k (10g + f).
+*Solar observing: Wolf number, heliographic mapping of sunspots and rotation*
 
-Es parte de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft), junto con
-[Uranographia](https://github.com/sculptor-astro-soft/uranographia),
-[Photometria](https://github.com/sculptor-astro-soft/photometria) y
-[Astrographia](https://github.com/sculptor-astro-soft/astrographia), y es la hermana de escritorio de Wolf Counter
-(Android): las observaciones son las mismas tarjetas, con el mismo sello. El nombre recuerda la *héliographie* de
-Niépce, y también lo que hace el programa: dibujar el Sol.
+**Heliographia** sirve para observar manchas solares y contar el número de Wolf, en el escritorio (Linux y otros
+Unix). Una observación no es una sola imagen sino **varias**: con un refractor de focal larga el disco solar no entra
+en un cuadro, así que la sesión son varios cuadros que cubren las zonas con manchas. El programa ubica cada cuadro
+sobre el disco, junta las marcas de todos sin contar dos veces lo que aparece en zonas superpuestas, y calcula R = k
+(10g + f). El nombre recuerda la *héliographie* de Niépce, y también lo que hace el programa: dibujar el Sol.
 
-Está escrita en C con GTK2 y Cairo, sin otras dependencias. Compila en Slackware 15.0 (GTK 2.24) y en cualquier Linux
-o BSD que tenga GTK 2.24. Es liviana: tiene en memoria un solo cuadro por vez.
+Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
+Soft, que reúne los programas de escritorio. Es la hermana de escritorio de Wolf Counter (Android): las observaciones
+son las mismas tarjetas, con el mismo sello. Está escrita en C con GTK2 y Cairo, sin otras dependencias, y es
+liviana: tiene en memoria un solo cuadro por vez.
+
+**Página oficial:** [sculptor-astro.net/escritorio/heliographia.html](https://sculptor-astro.net/escritorio/heliographia.html)
 
 ![Heliographia 0.1: el disco con los cuadros de la sesión](docs/captura.png)
 
@@ -48,7 +47,64 @@ o BSD que tenga GTK 2.24. Es liviana: tiene en memoria un solo cuadro por vez.
 - **Fichas** con la miniatura del disco dibujado, agrupables por fecha, instrumento, banda o rotación de Carrington.
 - **Una tecla por control.** F1 las lista.
 
-## Línea de comandos
+## Instalar
+
+### Con la suite
+
+Heliographia se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh heliographia          # solo Heliographia; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99.
+No usa la red.
+
+`tests/mksession DIR` genera una sesión sintética de tres cuadros FITS como los del refractor 80 mm f/15
+con la SV205, para probar sin Sol.
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
+git clone https://github.com/sculptor-astro-soft/heliographia.git
+cd heliographia
+make
+make test
+sudo make install          # o ./heliographia sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git`
+
+**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+Makefile usa `$(shell …)`).
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+## Uso
+
+### Línea de comandos
 
 ```
 heliographia --ephem "2026-12-01 13:45"
@@ -63,7 +119,7 @@ heliographia --seal 2026-12-01_1345_refr80-sv205
 
 `--data DIR` usa otra carpeta de datos; por defecto es `~/.local/share/heliographia`.
 
-## Datos
+## Datos y archivos
 
 ```
 ~/.local/share/heliographia/
@@ -79,45 +135,7 @@ heliographia --seal 2026-12-01_1345_refr80-sv205
 
 Lo que Wolf Counter no conoce va bajo `x_heliographia` en la tarjeta, y Android lo ignora.
 
-## Compilar
-
-```
-make            # programa
-make test       # pruebas del núcleo, sin GTK
-make asan       # pruebas con AddressSanitizer y UBSan
-make install    # PREFIX=/usr/local
-```
-
-`tests/mksession DIR` genera una sesión sintética de tres cuadros FITS como los del refractor 80 mm f/15 con la
-SV205, para probar sin Sol.
-
-### Debian y Ubuntu
-
-GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
-los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig) y `gettext`, que
-compila las traducciones:
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
-git clone https://github.com/sculptor-astro-soft/heliographia.git
-cd heliographia
-make
-make test
-sudo make install          # o ./heliographia sin instalar
-```
-
-No usa la red: no hace falta `curl`.
-
-Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
-
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
 ## Hoja de ruta
 
@@ -132,8 +150,21 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
 
 El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
 
+## Créditos
+
+- Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, en `data/fonts`).
+- Módulos comunes de la familia (iguales en todas las apps): `splash` (la presentación), `i18n` (los idiomas),
+  `app_icon` (el ícono) y `sculptor_icons` (la barra de herramientas).
+- `core/header`, `image`, `fits`, `bmp`, `load`, `stats` y `stretch` vienen de Photometria, y `core/json` de Uranographia.
+- `core/video`, `stack`, `surface`, `fft` y `enhance` (el motor de apilado) vienen de Planetographia, copiados tal
+  cual: las mejoras se hacen allá y se vuelven a copiar.
+
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
+
 ## Licencia
 
-GPL v3 o posterior. `core/header`, `image`, `fits`, `bmp`, `load`, `stats` y `stretch` vienen de Photometria,
-`core/json` de Uranographia, y `core/video`, `stack`, `surface`, `fft` y `enhance` (el motor de apilado) de
-Planetographia, copiados tal cual: las mejoras se hacen allá y se vuelven a copiar (mismos autores, misma licencia).
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
