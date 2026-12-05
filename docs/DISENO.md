@@ -209,16 +209,31 @@ heliographia --import-card tarjeta.wolfcard
 - Ventana Histórico; CSV.
 
 **0.5 — videos para el conteo** (adelantada en dic-2026)
-- Hecho: SER, AVI sin comprimir y secuencias apilados con el motor de Planetographia (`core/video`, `stack`, `surface`, `fft`, `enhance`, copiados tal cual; el pegamento es `core/solarstack`). Modo superficie con puntos de alineado en segundos de arco (50″), el mejor 50 % por celda, un plano. El apilado se da vuelta a la convención de Heliographia (fila 0 abajo), se guarda en `stacks/` de la observación (apilado, ruido pares/impares y una versión realzada con la pista prudente, solo para ver) y entra como un cuadro más: el sensor se controla con el tamaño del video. El limbo y el conteo usan el apilado sin realzar.
+- Hecho: SER, AVI sin comprimir y secuencias apilados con el motor de Planetographia (`core/video`, `stack`, `surface`, `fft`, `enhance`, copiados tal cual; el pegamento es `core/solarstack`). Modo superficie con puntos de alineado en segundos de arco (50″), el mejor 50 % por celda, un plano. El apilado se da vuelta a la convención de Heliographia (fila 0 abajo), se guarda en `stacks/` de la observación (apilado, ruido pares/impares y una versión realzada con la pista «al límite» de Planetographia, o la prudente, solo para ver) y entra como un cuadro más: el sensor se controla con el tamaño del video. El limbo y el conteo usan el apilado sin realzar.
 - Motor actualizado (4-dic-2026, Planetographia PR #5): AVI YUV sin comprimir (UYVY, YUY2, I420, YV12), cuadros
   grabados pasado el final del RIFF (el video en luz blanca del usuario declaraba 145 de 571 y AutoStakkert y
   RegiStax no lo abren), Sol que cruza el campo sin seguimiento y se recentra a mano (corrimiento global de la
   imagen entera reducida; lienzo en la mediana de las posiciones), polvo del sensor medido y dividido (si no, el
   polvo atrae el alineado a «corrimiento cero»), brillo igualado por cuadro. Con ese video: 571 cuadros apilados,
   sin polvo, ~9 min con el realce.
-- Pendiente: el limbo de ese video (luz blanca, SharpCap UYVY, cielo en ~25 sobre 255 por la luz difusa) no se
-  encuentra ni en el apilado ni en un cuadro solo: `scan_line` pide cielo < 15 % del disco en los 4–20 px junto
-  al cruce, y ahí el limbo con oscurecimiento y la luz difusa dan ~40 %.
+- Limbo con luz difusa (corregido en dic-2026): el video en luz blanca (SharpCap UYVY, cielo en ~25 sobre 255)
+  no daba limbo porque `scan_line` pedía cielo < 15 % del disco junto al cruce, y con el oscurecimiento al limbo y
+  la luz difusa ahí hay ~40 %. Ahora el nivel del cielo sale de los píxeles del borde del cuadro, el umbral grueso
+  queda cerca del cielo (15 % del escalón) y la posición es el **punto de inflexión** del perfil (máximo de la
+  derivada suavizada), que no depende de los niveles. Una umbra que toca el borde del cuadro no pasa por limbo
+  porque su arco es corto: se pide una cuerda de al menos 3 % del radio. Prueba sintética con aureola, u = 0,8 y
+  seeing de ~3 px: centro con error < 1 px para cielo en 25, 50 y 80 sobre 255.
+- Prueba con un video real del usuario (4-dic-2026): Sol en Baader Continuum, refractor 80 mm f/15 + SV205 a foco
+  primario, 609 BMP de 3264 × 2160 en color, sin seguimiento, con el limbo en una esquina. El detector anterior no
+  encontraba el limbo en ningún cuadro; el nuevo, sí: rms ~2 px en un cuadro suelto (arco de 9–10°) y 0,57 px sobre
+  el apilado de los 609 (7,9 min en 2 núcleos). El realce para ver pasa por omisión a la pista «al límite» de
+  Planetographia: la prudente apenas afila la penumbra.
+- Segunda prueba real (4-dic-2026): luz blanca, mismo refractor + Celestron NexImage 5 (0,39″/px), 63 BMP de
+  2592 × 1944, sin seguimiento (el Sol cruza ~900 px), con mucho polvo en el sensor. Detector anterior: sin limbo;
+  nuevo: limbo en todos los cuadros probados (arcos de 40–64°). Apilado en 44 s: **el polvo desaparece** (en un cuadro
+  suelto los puntitos parecen poros y se contarían), limbo con rms 1,4 px, escala medida 0,388″/px. El radio libre
+  de un cuadro suelto varía ±2,6 % aun con 60° de arco (seeing): el aviso de «radio libre poco confiable» pasa de
+  60° a 90°, como el botón de calibrar la escala.
 - Falta: videos comprimidos del celular (MP4) con `ffmpeg` externo.
 
 **0.6 — ciencia**

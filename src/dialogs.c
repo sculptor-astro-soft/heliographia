@@ -539,9 +539,11 @@ int hg_stack_dialog(App *a, const char *video, double scale, HgStackOpts *o)
     gtk_table_attach(GTK_TABLE(t), d.ap_px, 2, 3, 2, 3, GTK_FILL, GTK_FILL, 4, 2);
     g_signal_connect(d.ap, "value-changed", G_CALLBACK(stack_ap_changed), &d);
     stack_ap_changed(NULL, &d);
-    GtkWidget *enh = gtk_check_button_new_with_label(_("Guardar también una versión realzada para ver (W)"));
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(enh), o->enhance);
-    gtk_table_attach(GTK_TABLE(t), enh, 0, 3, 3, 4, GTK_FILL, GTK_FILL, 4, 4);
+    GtkWidget *enh = row(t, 3, _("Versión realzada para ver (W)"), gtk_combo_box_new_text());
+    gtk_combo_box_append_text(GTK_COMBO_BOX(enh), _("Ninguna"));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(enh), _("Prudente"));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(enh), _("Al límite (como Planetographia)"));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(enh), o->enhance < 0 ? 0 : o->enhance > 2 ? 2 : o->enhance);
     GtkWidget *note = gtk_label_new(NULL);
     gtk_label_set_markup(GTK_LABEL(note),
         _("<small>Apilado de superficie con puntos de alineado (motor de Planetographia): cada zona del disco se "
@@ -555,7 +557,7 @@ int hg_stack_dialog(App *a, const char *video, double scale, HgStackOpts *o)
     if (ok) {
         o->keep_pct = gtk_spin_button_get_value(GTK_SPIN_BUTTON(keep));
         o->ap_arcsec = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d.ap));
-        o->enhance = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(enh));
+        o->enhance = gtk_combo_box_get_active(GTK_COMBO_BOX(enh));
     }
     gtk_widget_destroy(dlg);
     return ok;

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Heliographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/"
 "issues\n"
-"POT-Creation-Date: 2026-12-04 18:13-0300\n"
+"POT-Creation-Date: 2026-12-04 19:35-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,27 +170,27 @@ msgstr ""
 msgid "(sin nombre)"
 msgstr ""
 
-#: core/limb.c:251
+#: core/limb.c:290
 #, c-format
 msgid "muy pocos puntos de limbo (%d)"
 msgstr ""
 
-#: core/limb.c:251
+#: core/limb.c:290
 #, c-format
 msgid "no se ve el limbo"
 msgstr ""
 
-#: core/limb.c:287
+#: core/limb.c:326
 #, c-format
 msgid "los puntos no forman un arco de limbo"
 msgstr ""
 
-#: core/limb.c:308
+#: core/limb.c:347
 #, c-format
 msgid "no se ve el limbo (arco demasiado corto)"
 msgstr ""
 
-#: core/limb.c:312
+#: core/limb.c:351
 #, c-format
 msgid "arco de %.0f°: el radio libre es poco confiable"
 msgstr ""
@@ -541,15 +541,15 @@ msgstr ""
 msgid "<span foreground='#b00000'>sin ubicar</span>"
 msgstr ""
 
-#: src/app.c:328 src/cli.c:81
+#: src/app.c:328 src/cli.c:82
 msgid "limbo"
 msgstr ""
 
-#: src/app.c:328 src/cli.c:81
+#: src/app.c:328 src/cli.c:82
 msgid "por manchas"
 msgstr ""
 
-#: src/app.c:328 src/cli.c:81
+#: src/app.c:328 src/cli.c:82
 msgid "a mano"
 msgstr ""
 
@@ -611,7 +611,7 @@ msgid_plural " (%d poros)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/app.c:457 src/cli.c:91 src/cli.c:235
+#: src/app.c:457 src/cli.c:92 src/cli.c:237
 msgid " (provisional)"
 msgstr ""
 
@@ -651,7 +651,7 @@ msgid ""
 "rms %.2f px · %d puntos · arco %.0f°"
 msgstr ""
 
-#: src/app.c:480 src/cli.c:211
+#: src/app.c:480 src/cli.c:213
 msgid " (fijo)"
 msgstr ""
 
@@ -1164,13 +1164,15 @@ msgid ""
 "        [--ap SEG]            lado del punto de alineado en segundos de arco "
 "(50)\n"
 "        [--no-enhance]        sin la versión realzada para ver\n"
+"        [--enhance-safe]      versión realzada con la pista prudente (por "
+"omisión, al límite)\n"
 "  --seal OBS                  sella (cierra) una observación\n"
 "  --version, --help\n"
 "\n"
 "FECHA: 2026-12-01T13:45:00 o \"2026-12-01 13:45\" (UT).\n"
 msgstr ""
 
-#: src/cli.c:76
+#: src/cli.c:77
 #, c-format
 msgid ""
 "%s\n"
@@ -1179,93 +1181,93 @@ msgid ""
 "  observador   %s\n"
 msgstr ""
 
-#: src/cli.c:78
+#: src/cli.c:79
 #, c-format
 msgid "  cuadros      %d\n"
 msgstr ""
 
-#: src/cli.c:81
+#: src/cli.c:82
 msgid "sin ubicar"
-msgstr ""
-
-#: src/cli.c:84
-#, c-format
-msgid " centro (%.1f, %.1f) r %.1f"
 msgstr ""
 
 #: src/cli.c:85
 #, c-format
-msgid " rms %.2f arco %.0f°"
+msgid " centro (%.1f, %.1f) r %.1f"
 msgstr ""
 
 #: src/cli.c:86
 #, c-format
-msgid " apilado %d/%d"
+msgid " rms %.2f arco %.0f°"
 msgstr ""
 
-#: src/cli.c:94
+#: src/cli.c:87
 #, c-format
-msgid "  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"
+msgid " apilado %d/%d"
 msgstr ""
 
 #: src/cli.c:95
 #, c-format
-msgid "  sellada      %s UT\n"
+msgid "  g %d  f %d  (banda cromosférica: no da número de Wolf)\n"
 msgstr ""
 
 #: src/cli.c:96
 #, c-format
+msgid "  sellada      %s UT\n"
+msgstr ""
+
+#: src/cli.c:97
+#, c-format
 msgid "  nota         %s\n"
 msgstr ""
 
-#: src/cli.c:119
+#: src/cli.c:120
 #, c-format
 msgid "  apilando %s\n"
 msgstr ""
 
-#: src/cli.c:122 src/cli.c:138
+#: src/cli.c:123 src/cli.c:139
 #, c-format
 msgid "  rechazado %s: %s\n"
 msgstr ""
 
-#: src/cli.c:123
+#: src/cli.c:124
 #, c-format
 msgid "  %d de %d cuadros, puntos de %d px, %dx%d px, %.1f bits útiles\n"
 msgstr ""
 
-#: src/cli.c:125
+#: src/cli.c:126
 #, c-format
 msgid "  limbo r %.1f rms %.2f arco %.0f°\n"
 msgstr ""
 
-#: src/cli.c:126
+#: src/cli.c:127
 #, c-format
 msgid "  sin limbo (%s), queda para ubicar a mano\n"
 msgstr ""
 
-#: src/cli.c:139
+#: src/cli.c:140
 #, c-format
 msgid "  %s: limbo r %.1f rms %.2f arco %.0f°%s%s\n"
 msgstr ""
 
-#: src/cli.c:141
+#: src/cli.c:142
 #, c-format
 msgid "  %s: sin limbo (%s), queda para ubicar a mano\n"
 msgstr ""
 
-#: src/cli.c:185
+#: src/cli.c:187
 #, c-format
 msgid ""
 "heliographia: opción desconocida %s\n"
 "\n"
 msgstr ""
 
-#: src/cli.c:189
+#: src/cli.c:191
 #, c-format
 msgid "heliographia: fecha inválida: %s\n"
 msgstr ""
 
-#: src/cli.c:196
+#: src/cli.c:198
 #, c-format
 msgid ""
 "Fecha UT        %s\n"
@@ -1276,46 +1278,46 @@ msgid ""
 "Rotación        %d  (%.3f)\n"
 msgstr ""
 
-#: src/cli.c:209
+#: src/cli.c:211
 #, c-format
 msgid "  sin limbo: %s\n"
 msgstr ""
 
-#: src/cli.c:210
+#: src/cli.c:212
 #, c-format
 msgid ""
 "  centro (%.2f, %.2f)  radio %.2f px%s\n"
 "  rms %.3f px, %d de %d puntos, arco %.1f°\n"
 msgstr ""
 
-#: src/cli.c:219
+#: src/cli.c:221
 #, c-format
 msgid "  escala %.4f″/px (semidiámetro %.2f″ el %s UT)\n"
 msgstr ""
 
-#: src/cli.c:231
+#: src/cli.c:233
 #, c-format
 msgid ""
 "No hay instrumentos. Se cargan en la ventana (Observación → Instrumentos).\n"
 msgstr ""
 
-#: src/cli.c:234
+#: src/cli.c:236
 #, c-format
 msgid ""
 "%-28s %s\n"
 "    %s, %s, escala %.4f″/px, k %.3f%s\n"
 msgstr ""
 
-#: src/cli.c:259
+#: src/cli.c:261
 #, c-format
 msgid "heliographia: --new necesita --instrument con uno de: "
 msgstr ""
 
-#: src/cli.c:261
+#: src/cli.c:263
 msgid "(no hay instrumentos)"
 msgstr ""
 
-#: src/cli.c:296
+#: src/cli.c:298
 #, c-format
 msgid "%s ya estaba sellada.\n"
 msgstr ""
@@ -1607,10 +1609,22 @@ msgid "Punto de alineado (segundos de arco)"
 msgstr ""
 
 #: src/dialogs.c:542
-msgid "Guardar también una versión realzada para ver (W)"
+msgid "Versión realzada para ver (W)"
 msgstr ""
 
-#: src/dialogs.c:547
+#: src/dialogs.c:543
+msgid "Ninguna"
+msgstr ""
+
+#: src/dialogs.c:544
+msgid "Prudente"
+msgstr ""
+
+#: src/dialogs.c:545
+msgid "Al límite (como Planetographia)"
+msgstr ""
+
+#: src/dialogs.c:549
 msgid ""
 "<small>Apilado de superficie con puntos de alineado (motor de "
 "Planetographia): cada zona del disco se alinea por separado\n"
