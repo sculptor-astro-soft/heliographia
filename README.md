@@ -36,7 +36,8 @@ liviana: tiene en memoria un solo cuadro por vez.
   puntos de alineado: cada zona del disco se alinea por separado y toma sus mejores cuadros. El punto de alineado se
   da en segundos de arco (50″ por omisión: 200 px con la SV205 a f/15, ~30 px con un celular afocal). El apilado
   entra como un cuadro más; el tamaño se controla con el del video. Se guarda también una versión realzada (W) con
-  la pista prudente de las wavelets, solo para ver y marcar: el limbo y el conteo usan siempre el apilado sin realzar.
+  la pista de las wavelets «al límite» de Planetographia (o la prudente), solo para ver y marcar: el limbo y el
+  conteo usan siempre el apilado sin realzar.
 - **Cuadros sin limbo** se ubican a mano: en la vista Disco se arrastra su contorno, y las marcas hechas en él lo
   siguen. (La ubicación automática por manchas compartidas llega en la 0.2.)
 - **Marcar manchas a mano** (M): clic umbra, Mayús+clic poro, clic derecho borra. Las marcas se guardan en
