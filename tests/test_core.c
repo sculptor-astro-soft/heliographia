@@ -110,6 +110,55 @@ static void test_limb(void)
     pm_image_free(img);
 }
 
+/* Luz blanca con luz difusa, como el video del usuario (SharpCap, ~25/255 de cielo): cielo con una
+ * aureola que cae al alejarse del limbo, oscurecimiento al limbo fuerte (u = 0.8), seeing de ~3 px y
+ * una mancha grande cerca del borde. Valores en 0–255. */
+static PmImage *synth_white(int w, int h, double cx, double cy, double R, double sky, unsigned seed, int umbra_edge)
+{
+    PmImage *img = pm_image_new(w, h, 1);
+    srand(seed);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            double acc = 0;
+            for (int sy = -1; sy <= 1; sy++)
+                for (int sx = -1; sx <= 1; sx++) {
+                    double px = x + 1.5 * sx, py = y + 1.5 * sy;   /* desenfoque de seeing */
+                    double d = hypot(px - cx, py - cy), v;
+                    if (d < R) {
+                        double mu = sqrt(1 - (d / R) * (d / R));
+                        v = sky + 205 * (1 - 0.8 * (1 - mu));
+                        if (hypot(px - (cx + 0.6 * R), py - cy) < 30) v *= 0.3;
+                        if (umbra_edge && hypot(px - 0, py - h / 2.0) < 70) v = sky + 0.25 * (v - sky);
+                    } else v = sky + 30 * exp(-(d - R) / 40.0);      /* aureola */
+                    acc += v;
+                }
+            img->data[(size_t)y * w + x] = (float)(acc / 9 + (rand() % 7 - 3));
+        }
+    return img;
+}
+
+static void test_limb_white(void)
+{
+    double cx = -2600.4, cy = 455.2, R = 3900;
+    PmImage *img = synth_white(1400, 1000, cx, cy, R, 25, 11, 0);
+    HgLimbFit f;
+    CHECK(hg_limb_fit(img, R, &f), "luz blanca con luz difusa, radio fijo: %s", f.msg);
+    CHECK(near(f.cx, cx, 1.5) && near(f.cy, cy, 1.5), "centro (%.2f, %.2f) vs (%.2f, %.2f)", f.cx, f.cy, cx, cy);
+    CHECK(f.rms < 1.0, "rms %.2f", f.rms);
+    pm_image_free(img);
+
+    /* Más luz difusa todavía: cielo en 50/255. */
+    img = synth_white(1400, 1000, cx, cy, R, 50, 12, 0);
+    CHECK(hg_limb_fit(img, R, &f), "cielo en 50: %s", f.msg);
+    CHECK(near(f.cx, cx, 2) && near(f.cy, cy, 2), "cielo en 50: centro (%.2f, %.2f)", f.cx, f.cy);
+    pm_image_free(img);
+
+    /* Todo adentro del disco con una umbra que toca el borde: no es limbo. */
+    img = synth_white(1400, 1000, 700, 500, 5000, 25, 13, 1);
+    CHECK(!hg_limb_fit(img, 5000, &f), "una umbra en el borde pasó por limbo (%.1f, %.1f)", f.cx, f.cy);
+    pm_image_free(img);
+}
+
 static void test_obs(void)
 {
     char dir[] = "/tmp/hgtestXXXXXX";
@@ -289,6 +338,7 @@ int main(void)
 {
     test_ephem();
     test_limb();
+    test_limb_white();
     test_obs();
     test_stack();
     printf("%d comprobaciones, %d fallas\n", checks, fails);

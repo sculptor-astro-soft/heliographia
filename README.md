@@ -36,9 +36,10 @@ liviana: tiene en memoria un solo cuadro por vez.
   puntos de alineado: cada zona del disco se alinea por separado y toma sus mejores cuadros. El punto de alineado se
   da en segundos de arco (50″ por omisión: 200 px con la SV205 a f/15, ~30 px con un celular afocal). El apilado
   entra como un cuadro más; el tamaño se controla con el del video. Se guarda también una versión realzada (W) con
-  la pista prudente de las wavelets, solo para ver y marcar: el limbo y el conteo usan siempre el apilado sin realzar.
+  la pista de las wavelets «al límite» de Planetographia (o la prudente), solo para ver y marcar: el limbo y el
+  conteo usan siempre el apilado sin realzar.
 - **Cuadros sin limbo** se ubican a mano: en la vista Disco se arrastra su contorno, y las marcas hechas en él lo
-  siguen. (La ubicación automática por manchas compartidas llega en la 0.2.)
+  siguen.
 - **Marcar manchas a mano** (M): clic umbra, Mayús+clic poro, clic derecho borra. Las marcas se guardan en
   coordenadas de disco, así una mancha marcada en un cuadro aparece en todos los que la ven y no se cuenta dos veces.
 - **Grupos:** el próximo clic empieza un grupo nuevo (G), unir (U), renumerar de izquierda a derecha (R).
@@ -119,6 +120,31 @@ heliographia --seal 2026-12-01_1345_refr80-sv205
 
 `--data DIR` usa otra carpeta de datos; por defecto es `~/.local/share/heliographia`.
 
+### Teclas
+
+F1 las lista en la ventana. Las de una letra no actúan mientras se escribe.
+
+| Tecla | Qué hace |
+|---|---|
+| N | observación nueva |
+| I | importar imágenes de la sesión |
+| V | apilar un video (SER, AVI o secuencia) y agregarlo como un cuadro |
+| W | ver los apilados realzados o sin realzar |
+| Tab / Mayús+Tab | cuadro siguiente / anterior |
+| 1 / 2 | vista Cuadro / Disco |
+| L / Mayús+L | buscar el limbo en el cuadro / en todos |
+| M | modo marcar: clic umbra, Mayús+clic poro, clic derecho borra |
+| G | el próximo clic empieza un grupo nuevo |
+| U | unir el grupo elegido con otro |
+| R | renumerar los grupos de izquierda a derecha |
+| X / Supr | borrar la mancha seleccionada |
+| C | sellar (cerrar) la observación |
+| A | agregar una nota |
+| + / − / 0 | acercar / alejar / encuadrar; la rueda también acerca |
+| Esc | salir del modo marcar |
+| F11 | pantalla completa |
+| Ctrl+Q | salir |
+
 ## Datos y archivos
 
 ```
@@ -131,6 +157,7 @@ heliographia --seal 2026-12-01_1345_refr80-sv205
     thumb.png        miniatura de la ficha
     disk.png         disco dibujado (1024 px)
     cache/           miniaturas de los cuadros
+    stacks/          los videos apilados: el apilado (FITS de 32 bits), su ruido y la versión realzada para ver
 ```
 
 Lo que Wolf Counter no conoce va bajo `x_heliographia` en la tarjeta, y Android lo ignora.
@@ -153,6 +180,8 @@ El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
 
 ## Créditos
 
+- Efeméride solar (P, B0, L0, semidiámetro, rotación de Carrington): J. Meeus, *Astronomical Algorithms*, 2.ª ed.,
+  caps. 25 y 29.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, en `data/fonts`).
 - Módulos comunes de la familia (iguales en todas las apps): `splash` (la presentación), `i18n` (los idiomas),
   `app_icon` (el ícono) y `sculptor_icons` (la barra de herramientas).

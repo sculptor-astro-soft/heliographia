@@ -19,7 +19,7 @@ void hg_stack_opts_default(HgStackOpts *o)
     memset(o, 0, sizeof *o);
     o->keep_pct = 50;
     o->ap_arcsec = 50;
-    o->enhance = 1;
+    o->enhance = 2;
 }
 
 int hg_stack_ap_px(const HgStackOpts *o, double scale)
@@ -122,14 +122,14 @@ int hg_stack_video(const char *video, const HgStackOpts *o, double scale, double
     info->h = st->h;
     if (noise) info->bits = pg_stack_bits(st, noise, info->used, NULL);
 
-    /* Realce para ver: la pista prudente con el ruido medido (antes de dar vuelta: da igual, es simétrico). */
+    /* Realce para ver: la pista (prudente o al límite) con el ruido medido; antes de dar vuelta da igual. */
     if (o->enhance && out_enh) {
         PgEnhance e;
         PgWaveletHint h;
         pg_enhance_default(&e);
         PgOptics op = { o->aperture_mm, o->focal_mm, o->pixel_um, 0.54 };
         int have_optics = op.aperture_mm > 0 && op.focal_mm > 0 && op.pixel_um > 0;
-        if (pg_wavelet_hint(st, noise, have_optics ? &op : NULL, &e.wl, PG_HINT_SAFE, &h) == 0) {
+        if (pg_wavelet_hint(st, noise, have_optics ? &op : NULL, &e.wl, o->enhance >= 2 ? PG_HINT_BOLD : PG_HINT_SAFE, &h) == 0) {
             for (int k = 0; k < PG_WL_LAYERS; k++) { e.gain[k] = h.gain[k]; e.denoise[k] = h.denoise[k]; }
             e.usm_radius = h.usm_radius;
             e.usm_amount = h.usm_amount;
@@ -147,7 +147,7 @@ int hg_stack_video(const char *video, const HgStackOpts *o, double scale, double
     if (out_noise && noise && write_fits(out_noise, noise, info, video, "Heliographia: medio apilado de ruido", err,
                                          errlen) != 0)
         goto out;
-    if (out_enh && enh && write_fits(out_enh, enh, info, video, "Heliographia: realce prudente, solo para ver", err,
+    if (out_enh && enh && write_fits(out_enh, enh, info, video, o->enhance >= 2 ? "Heliographia: realce al limite, solo para ver" : "Heliographia: realce prudente, solo para ver", err,
                                      errlen) != 0)
         goto out;
     rc = 0;

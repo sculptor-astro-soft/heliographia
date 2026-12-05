@@ -34,6 +34,7 @@ static void usage(FILE *f)
         "        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona (50)\n"
         "        [--ap SEG]            lado del punto de alineado en segundos de arco (50)\n"
         "        [--no-enhance]        sin la versión realzada para ver\n"
+        "        [--enhance-safe]      versión realzada con la pista prudente (por omisión, al límite)\n"
         "  --seal OBS                  sella (cierra) una observación\n"
         "  --version, --help\n\n"
         "FECHA: 2026-12-01T13:45:00 o \"2026-12-01 13:45\" (UT).\n"), HG_VERSION);
@@ -176,6 +177,7 @@ int hg_cli_run(int argc, char **argv)
         else if (!strcmp(a, "--keep") && has) { sopts.keep_pct = atof(next); i++; }
         else if (!strcmp(a, "--ap") && has) { sopts.ap_arcsec = atof(next); i++; }
         else if (!strcmp(a, "--no-enhance")) sopts.enhance = 0;
+        else if (!strcmp(a, "--enhance-safe")) sopts.enhance = 1;
         else if (!strcmp(a, "--video")) {
             videos = argv + i + 1;
             while (i + 1 < argc && strncmp(argv[i + 1], "--", 2) != 0) { i++; nvideos++; }
