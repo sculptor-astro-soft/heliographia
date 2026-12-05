@@ -42,6 +42,7 @@ void pg_params_for_target(const char *target, PgParams *p)
         p->ap_size = 200;
         p->ap_min_bright = 0.5;
         p->mono = 1;
+        p->dust = 1;
         p->by_count = 0;
         p->keep_pct = 50;
         p->ref_n = 20;
@@ -56,6 +57,7 @@ void pg_params_for_target(const char *target, PgParams *p)
     } else {
         p->mode = PG_MODE_DISC;
         p->mono = 0;
+        p->dust = 0;
         p->by_count = 0;
         p->keep_pct = 25;
     }

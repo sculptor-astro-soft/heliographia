@@ -42,6 +42,7 @@ struct PgVideo {
     int     avi_stride;
     unsigned char pal[256][3];
     int     avi_pal_gray;
+    int     avi_yuv;         /* 0 RGB o gris; 1 UYVY, 2 YUY2 (4:2:2 empaquetado); 3 I420, 4 YV12 (4:2:0 en planos) */
     /* SER y AVI: el cuadro crudo */
     unsigned char *buf;
     size_t  frame_bytes;
@@ -324,6 +325,11 @@ static int avi_scan(FILE *f, long long start, long long end, PgVideo *v, OffList
                 v->avi_bpp = bpp;
                 int ok = comp == 0 || !memcmp(b + 16, "Y800", 4) || !memcmp(b + 16, "Y8  ", 4) || !memcmp(b + 16, "GREY", 4)
                       || !memcmp(b + 16, "Y16 ", 4) || !memcmp(b + 16, "DIB ", 4) || !memcmp(b + 16, "RAW ", 4);
+                /* YUV sin comprimir, lo que graban muchas cámaras por DirectShow (SharpCap, AmCap). */
+                if (!memcmp(b + 16, "UYVY", 4) || !memcmp(b + 16, "HDYC", 4) || !memcmp(b + 16, "Y422", 4)) { v->avi_yuv = 1; ok = 1; }
+                if (!memcmp(b + 16, "YUY2", 4) || !memcmp(b + 16, "YUYV", 4) || !memcmp(b + 16, "YUNV", 4)) { v->avi_yuv = 2; ok = 1; }
+                if (!memcmp(b + 16, "I420", 4) || !memcmp(b + 16, "IYUV", 4)) { v->avi_yuv = 3; ok = 1; }
+                if (!memcmp(b + 16, "YV12", 4)) { v->avi_yuv = 4; ok = 1; }
                 if (!ok) v->avi_bpp = -1;   /* comprimido */
                 if (comp != 0) v->avi_bottom_up = 0;    /* los FourCC de gris van de arriba abajo */
                 v->avi_pal_gray = 1;
@@ -363,28 +369,51 @@ static PgVideo *open_avi(FILE *f, const char *path, char *msg, size_t msglen)
     l.need = (size_t)-1;   /* en la primera pasada no se anotan cuadros */
     avi_scan(f, 0, size, v, &l, 0);
     if (v->avi_bpp == -1) {
-        seterr(msg, msglen, _("el AVI está comprimido: se leen solo AVI sin comprimir (para los comprimidos hace falta ffmpeg)"), NULL);
+        seterr(msg, msglen, _("el AVI está comprimido: se leen solo AVI sin comprimir, RGB, gris o YUV (para los comprimidos hace falta ffmpeg)"), NULL);
         free(v);
         return NULL;
     }
     if (v->w <= 0 || v->h <= 0 || v->w > PM_MAX_DIM || v->h > PM_MAX_DIM ||
-        (v->avi_bpp != 8 && v->avi_bpp != 16 && v->avi_bpp != 24 && v->avi_bpp != 32)) {
-        seterr(msg, msglen, _("AVI no soportado (se leen 8 bits gris, 16 bits gris y 24 o 32 bits color sin comprimir)"), NULL);
+        (!v->avi_yuv && v->avi_bpp != 8 && v->avi_bpp != 16 && v->avi_bpp != 24 && v->avi_bpp != 32)) {
+        seterr(msg, msglen, _("AVI no soportado (se leen 8 bits gris, 16 bits gris, 24 o 32 bits color y YUV sin comprimir)"), NULL);
         free(v);
         return NULL;
     }
     v->avi_stride = ((v->w * v->avi_bpp + 31) / 32) * 4;
-    if (v->avi_bpp == 16) v->avi_stride = v->w * 2;   /* Y16: sin relleno */
+    if (v->avi_bpp == 16 || v->avi_yuv == 1 || v->avi_yuv == 2) v->avi_stride = v->w * 2;   /* Y16, 4:2:2: sin relleno */
     v->frame_bytes = (size_t)v->avi_stride * v->h;
+    if (v->avi_yuv >= 3) { v->avi_stride = v->w; v->frame_bytes = (size_t)v->w * v->h * 3 / 2; }
     l.n = 0;
     l.need = v->frame_bytes;
     avi_scan(f, 0, size, v, &l, 0);
+    /* Cuadros después del final declarado del RIFF: algunos programas de captura siguen agregando
+     * cuadros «00dc» pasado el límite sin abrir un RIFF AVIX (y AutoStakkert o RegiStax no los ven).
+     * Si el archivo sigue con cuadros del mismo tamaño, se recuperan. */
+    if (l.n > 0) {
+        long long pos = l.off[l.n - 1] + (long long)v->frame_bytes + (v->frame_bytes & 1);
+        int extra = 0;
+        while (pos + 8 + (long long)v->frame_bytes <= size) {
+            unsigned char hd[8];
+            if (fseeko(f, pos, SEEK_SET) || fread(hd, 1, 8, f) != 8) break;
+            uint32_t n = le32(hd + 4);
+            if (hd[0] == '0' && hd[1] == '0' && hd[2] == 'd' && (hd[3] == 'b' || hd[3] == 'c') && n == v->frame_bytes) {
+                if (offlist_add(&l, pos + 8)) break;
+                pos += 8 + (long long)n + (n & 1);
+                extra++;
+            } else if (!memcmp(hd, "JUNK", 4) || !memcmp(hd, "ix00", 4) || !memcmp(hd, "LIST", 4) || !memcmp(hd, "RIFF", 4)) {
+                if (!memcmp(hd, "RIFF", 4) || !memcmp(hd, "LIST", 4)) pos += 12;   /* entrar */
+                else pos += 8 + (long long)n + (n & 1);
+            } else break;
+        }
+        (void)extra;
+    }
     v->offset = l.off;
     v->nframes = l.n;
-    v->bits = v->avi_bpp == 16 ? 16 : 8;
-    v->bytes = v->avi_bpp == 16 ? 2 : 1;
-    v->maxval = v->avi_bpp == 16 ? 65535 : 255;
-    v->native = (v->avi_bpp == 8 && v->avi_pal_gray) || v->avi_bpp == 16 ? PG_CFA_MONO : PG_CFA_RGB;
+    int y16 = v->avi_bpp == 16 && !v->avi_yuv;
+    v->bits = y16 ? 16 : 8;
+    v->bytes = y16 ? 2 : 1;
+    v->maxval = y16 ? 65535 : 255;
+    v->native = (v->avi_bpp == 8 && v->avi_pal_gray && !v->avi_yuv) || y16 ? PG_CFA_MONO : PG_CFA_RGB;
     v->cfa = v->native;
     v->debayer = 1;
     v->start_jd = NAN;
@@ -405,6 +434,30 @@ static int read_avi(PgVideo *v, int i, float *out, char *msg, size_t msglen)
     }
     int w = v->w, h = v->h;
     size_t np = (size_t)w * h;
+    if (v->avi_yuv) {
+        /* YUV de video (BT.601, rango 16–235) a RGB 0–255. */
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int Y, U, V;
+                if (v->avi_yuv <= 2) {
+                    const unsigned char *q = v->buf + (size_t)y * v->avi_stride + (size_t)(x & ~1) * 2;
+                    if (v->avi_yuv == 1) { U = q[0]; V = q[2]; Y = q[1 + 2 * (x & 1)]; }
+                    else { Y = q[2 * (x & 1)]; U = q[1]; V = q[3]; }
+                } else {
+                    const unsigned char *yp = v->buf, *p1 = v->buf + np, *p2 = p1 + np / 4;
+                    size_t c = (size_t)(y / 2) * (w / 2) + x / 2;
+                    Y = yp[(size_t)y * w + x];
+                    U = v->avi_yuv == 3 ? p1[c] : p2[c];
+                    V = v->avi_yuv == 3 ? p2[c] : p1[c];
+                }
+                double yy = 1.164 * (Y - 16), u = U - 128, vv = V - 128;
+                size_t k = (size_t)y * w + x;
+                out[k] = (float)(yy + 1.596 * vv);
+                out[np + k] = (float)(yy - 0.392 * u - 0.813 * vv);
+                out[2 * np + k] = (float)(yy + 2.017 * u);
+            }
+        return 0;
+    }
     for (int y = 0; y < h; y++) {
         const unsigned char *row = v->buf + (size_t)(v->avi_bottom_up ? h - 1 - y : y) * v->avi_stride;
         for (int x = 0; x < w; x++) {

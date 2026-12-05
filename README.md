@@ -144,7 +144,8 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
   lámina PDF, intercambio de tarjetas con Wolf Counter.
 - **0.3** — orientación por video de deriva y coordenadas heliográficas (Stonyhurst y Carrington).
 - **0.4** — datos oficiales (SILSO, NOAA, HMI), k personal por instrumento y gráficos.
-- **0.5** — adelantada: videos SER, AVI y secuencias apilados como un cuadro más (motor de Planetographia). Falta
+- **0.5** — adelantada: videos SER, AVI (también YUV) y secuencias apilados como un cuadro más (motor de
+  Planetographia, que sigue al Sol aunque cruce el campo y quita el polvo del sensor). Falta
   leer los videos comprimidos del celular (MP4, con `ffmpeg`).
 - **0.6** — diagrama mariposa, mapas sinópticos, exportación a SILSO y AAVSO.
 

@@ -14,7 +14,9 @@
  *      donde esa celda está entre las mejores. Los cosenos² de celdas vecinas suman 1: no se ven costuras.
  *
  * Las celdas sin detalle (fuera del disco, cielo) usan el corrimiento global y los mejores cuadros globales.
- * Coordenadas: las del primer cuadro del rango.
+ * Coordenadas: las del lugar donde más estuvo el campo (la mediana de los corrimientos): el Sol sin
+ * seguimiento cruza el cuadro y se recentra a mano. El polvo del sensor (que no se mueve con el Sol y atrae
+ * el alineado a «corrimiento cero») se mide en el promedio de los cuadros y se divide antes de todo.
  */
 #ifndef PG_SURFACE_H
 #define PG_SURFACE_H
@@ -30,6 +32,8 @@ typedef struct {
     unsigned char *flat;   /* nt: celda sin detalle (oscura, fuera del disco) */
     unsigned char *cflat;  /* nc: punto de alineado sin detalle: usa el corrimiento global */
     float median;          /* brillo mediano del primer cuadro (luminancia) */
+    float ox, oy;          /* el lienzo: corrimiento mediano de los cuadros (el lugar donde más estuvo el campo) */
+    float *dust;           /* w × h: polvo del sensor (1 sin polvo); cada cuadro se divide por esto. NULL: no */
 } PgSurface;
 
 void pg_surface_free(PgSurface *s);
@@ -42,7 +46,7 @@ int pg_surface_analyze(PgVideo *v, const PgParams *p, PgFrameInfo *fi, PgSurface
 /* Segunda pasada: el apilado del campo entero (con los canales del video, o la luminancia si p->mono)
  * en *out, y el ruido (medio apilado de pares contra impares, en luminancia) en *noise (puede ser NULL).
  * Marca PG_F_USED en los cuadros que entraron en alguna celda. 0 o −1. */
-int pg_surface_stack(PgVideo *v, const PgParams *p, PgFrameInfo *fi, const PgSurface *s, PmImage **out,
+int pg_surface_stack(PgVideo *v, const PgParams *p, PgFrameInfo *fi, PgSurface *s, PmImage **out,
                      PmImage **noise, PgProgress cb, void *cbd, char *msg, size_t msglen);
 
 /* El corrimiento del punto de alineado c de un cuadro, ya medido en la segunda pasada, no se guarda; esto

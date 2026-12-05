@@ -3,8 +3,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Heliographia\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/issues\n"
-"POT-Creation-Date: 2026-12-04 17:01-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/heliographia/"
+"issues\n"
+"POT-Creation-Date: 2026-12-04 18:13-0300\n"
 "PO-Revision-Date: 2026-12-01\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -24,9 +25,9 @@ msgid "BMP vacío o demasiado grande"
 msgstr "BMP empty or too large"
 
 #: core/bmp.c:48 core/bmp.c:95 core/obs.c:562 core/solarstack.c:108
-#: core/stack.c:522 core/stack.c:543 core/stack.c:666 core/stack.c:748
-#: core/surface.c:176 core/surface.c:283 core/surface.c:346 core/surface.c:470
-#: core/video.c:224 core/video.c:395 core/video.c:732 src/frameimg.c:72
+#: core/stack.c:524 core/stack.c:545 core/stack.c:668 core/stack.c:750
+#: core/surface.c:319 core/surface.c:459 core/surface.c:541 core/surface.c:710
+#: core/video.c:225 core/video.c:424 core/video.c:785 src/frameimg.c:72
 #: src/frameimg.c:78 src/frameimg.c:174
 #, c-format
 msgid "sin memoria"
@@ -273,54 +274,54 @@ msgstr "already in the observation"
 msgid "el video tiene menos de dos cuadros"
 msgstr "the video has fewer than two frames"
 
-#: core/stack.c:66
+#: core/stack.c:68
 msgid "laplaciano"
 msgstr "Laplacian"
 
-#: core/stack.c:66
+#: core/stack.c:68
 msgid "gradiente"
 msgstr "gradient"
 
-#: core/stack.c:66
+#: core/stack.c:68
 msgid "Brenner"
 msgstr "Brenner"
 
-#: core/stack.c:72
+#: core/stack.c:74
 msgid "centroide"
 msgstr "centroid"
 
-#: core/stack.c:72
+#: core/stack.c:74
 msgid "centroide + correlación de fase"
 msgstr "centroid + phase correlation"
 
-#: core/stack.c:78
+#: core/stack.c:80
 msgid "el mejor cuadro"
 msgstr "the best frame"
 
-#: core/stack.c:78
+#: core/stack.c:80
 msgid "promedio de los mejores"
 msgstr "mean of the best"
 
-#: core/stack.c:78
+#: core/stack.c:80
 msgid "un cuadro elegido"
 msgstr "a chosen frame"
 
-#: core/stack.c:546 core/stack.c:566
+#: core/stack.c:548 core/stack.c:568
 msgid "Midiendo la calidad"
 msgstr "Measuring the quality"
 
-#: core/stack.c:546 core/stack.c:702 core/surface.c:190 core/surface.c:320
-#: core/surface.c:370
+#: core/stack.c:548 core/stack.c:704 core/surface.c:339 core/surface.c:513
+#: core/surface.c:606
 #, c-format
 msgid "cancelado"
 msgstr "cancelled"
 
-#: core/stack.c:656
+#: core/stack.c:658
 #, c-format
 msgid "no hay cuadros elegidos para apilar"
 msgstr "no frames chosen to stack"
 
-#: core/stack.c:702 core/stack.c:745
+#: core/stack.c:704 core/stack.c:747
 msgid "Alineando y apilando"
 msgstr "Aligning and stacking"
 
@@ -368,87 +369,91 @@ msgstr "Planetary"
 msgid "Luna"
 msgstr "Moon"
 
-#: core/surface.c:190
+#: core/surface.c:267
+msgid "Midiendo el polvo del sensor…"
+msgstr "Measuring the sensor dust…"
+
+#: core/surface.c:339
 msgid "Midiendo los cuadros…"
 msgstr "Measuring the frames…"
 
-#: core/surface.c:278 core/surface.c:465 core/surface.c:492
+#: core/surface.c:454 core/surface.c:705 core/surface.c:732
 #, c-format
 msgid "no hay cuadros para apilar"
 msgstr "there are no frames to stack"
 
-#: core/surface.c:320
+#: core/surface.c:513
 msgid "Armando la referencia…"
 msgstr "Building the reference…"
 
-#: core/surface.c:370
+#: core/surface.c:606
 msgid "Alineando por puntos y apilando…"
 msgstr "Aligning by points and stacking…"
 
-#: core/video.c:151
+#: core/video.c:152
 msgid "no es un SER (falta «LUCAM-RECORDER»)"
 msgstr "not a SER file (no “LUCAM-RECORDER”)"
 
-#: core/video.c:158
+#: core/video.c:159
 msgid "cabecera del SER inservible"
 msgstr "unusable SER header"
 
-#: core/video.c:225
+#: core/video.c:226
 msgid "el SER no tiene cuadros"
 msgstr "the SER has no frames"
 
-#: core/video.c:257 core/video.c:403
+#: core/video.c:258 core/video.c:432
 msgid "no se pudo leer el cuadro"
 msgstr "the frame could not be read"
 
-#: core/video.c:366
-msgid ""
-"el AVI está comprimido: se leen solo AVI sin comprimir (para los comprimidos"
-" hace falta ffmpeg)"
-msgstr ""
-"the AVI is compressed: only uncompressed AVI is read (compressed ones need "
-"ffmpeg)"
-
 #: core/video.c:372
 msgid ""
-"AVI no soportado (se leen 8 bits gris, 16 bits gris y 24 o 32 bits color sin"
-" comprimir)"
+"el AVI está comprimido: se leen solo AVI sin comprimir, RGB, gris o YUV "
+"(para los comprimidos hace falta ffmpeg)"
 msgstr ""
-"unsupported AVI (8-bit grey, 16-bit grey and uncompressed 24- or 32-bit "
-"colour are read)"
+"the AVI is compressed: only uncompressed RGB, grey or YUV AVI can be read "
+"(compressed ones need ffmpeg)"
 
-#: core/video.c:396
+#: core/video.c:378
+msgid ""
+"AVI no soportado (se leen 8 bits gris, 16 bits gris, 24 o 32 bits color y "
+"YUV sin comprimir)"
+msgstr ""
+"unsupported AVI (8-bit grey, 16-bit grey, 24 or 32-bit colour and "
+"uncompressed YUV are read)"
+
+#: core/video.c:425
 msgid "no se encontraron cuadros en el AVI"
 msgstr "no frames found in the AVI"
 
-#: core/video.c:437
+#: core/video.c:490
 msgid "no hay imágenes"
 msgstr "there are no images"
 
-#: core/video.c:473
+#: core/video.c:526
 #, c-format
 msgid "%s tiene otro tamaño que la primera imagen"
 msgstr "%s is not the same size as the first image"
 
-#: core/video.c:637
+#: core/video.c:690
 #, c-format
 msgid "no se pudo abrir %s"
 msgstr "could not open %s"
 
-#: core/video.c:710
+#: core/video.c:763
 msgid "secuencia"
 msgstr "sequence"
 
-#: core/video.c:711
+#: core/video.c:764
 #, c-format
 msgid "%s %d×%d %s %d bits, %d cuadros"
 msgstr "%s %d×%d %s %d-bit, %d frames"
 
-#: core/video.c:717
+#: core/video.c:770
 msgid "cuadro fuera del video"
 msgstr "frame outside the video"
 
-#: core/video.c:754
+#: core/video.c:807
 #, c-format
 msgid "no se pudo crear %s"
 msgstr "could not create %s"
@@ -480,9 +485,9 @@ msgid ""
 "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
 "resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
-"It is free software (GPL v3 or later): free of charge, and it will stay that"
-" way. If you find it useful, you can support its development with a "
-"voluntary contribution."
+"It is free software (GPL v3 or later): free of charge, and it will stay that "
+"way. If you find it useful, you can support its development with a voluntary "
+"contribution."
 
 #: src/about.c:109
 msgid "Contribuir con PayPal"
@@ -600,11 +605,11 @@ msgstr "<b>No observation</b> — N makes a new one"
 #: src/app.c:432
 #, c-format
 msgid ""
-"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d ·"
-" %.1f″</small>"
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · "
+"%.1f″</small>"
 msgstr ""
-"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d ·"
-" %.1f″</small>"
+"<b>%s UT</b> · %s · %s    <small>P %+.1f° · B0 %+.1f° · L0 %.0f° · rot. %d · "
+"%.1f″</small>"
 
 #: src/app.c:444
 #, c-format
@@ -734,11 +739,13 @@ msgstr "Limb found in %d of %d frames"
 msgid ""
 "¿Guardar la escala %.4f″/px en «%s»?\n"
 "\n"
-"Se usa para el radio fijo de las próximas búsquedas del limbo con este instrumento."
+"Se usa para el radio fijo de las próximas búsquedas del limbo con este "
+"instrumento."
 msgstr ""
 "Save the scale %.4f″/px in «%s»?\n"
 "\n"
-"It is used for the fixed radius of the next limb searches with this instrument."
+"It is used for the fixed radius of the next limb searches with this "
+"instrument."
 
 #: src/app.c:568 src/app.c:615
 msgid "La observación está sellada: no se agregan cuadros."
@@ -772,12 +779,14 @@ msgid ""
 "Algunas imágenes no se agregaron:\n"
 "\n"
 "%s\n"
-"Una observación usa un solo instrumento: otro instrumento es otra observación."
+"Una observación usa un solo instrumento: otro instrumento es otra "
+"observación."
 msgstr ""
 "Some images were not added:\n"
 "\n"
 "%s\n"
-"An observation uses a single instrument: another instrument is another observation."
+"An observation uses a single instrument: another instrument is another "
+"observation."
 
 #: src/app.c:616 src/dialogs.c:518
 msgid "Apilar un video"
@@ -857,13 +866,15 @@ msgid ""
 "\n"
 "g %d · f %d · R %.1f\n"
 "\n"
-"Después del sello la observación queda cerrada: no se cambian cuadros, manchas ni grupos. Se pueden agregar notas."
+"Después del sello la observación queda cerrada: no se cambian cuadros, "
+"manchas ni grupos. Se pueden agregar notas."
 msgstr ""
 "Seal the observation?\n"
 "\n"
 "g %d · f %d · R %.1f\n"
 "\n"
-"After the seal the observation is closed: frames, spots and groups are not changed. Notes can be added."
+"After the seal the observation is closed: frames, spots and groups are not "
+"changed. Notes can be added."
 
 #: src/app.c:725
 msgid "Elegí un grupo en la lista para unirlo con otro"
@@ -888,8 +899,8 @@ msgstr "N makes a new observation"
 
 #: src/app.c:891
 msgid ""
-"Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista"
-" Disco (2)"
+"Cuadro sin ubicar: L busca el limbo; si no se ve, ubicalo a mano en la vista "
+"Disco (2)"
 msgstr ""
 "Frame not placed: L looks for the limb; if it is not visible, place it by "
 "hand in the Disk view (2)"
@@ -1183,21 +1194,28 @@ msgid ""
 "\n"
 "Uso: heliographia [opciones]          (sin acciones abre la ventana)\n"
 "\n"
-"  --data DIR                  carpeta de datos (por defecto ~/.local/share/heliographia)\n"
-"  --ephem [FECHA]             P, B0, L0, semidiámetro y rotación de Carrington (UT)\n"
+"  --data DIR                  carpeta de datos (por defecto ~/.local/share/"
+"heliographia)\n"
+"  --ephem [FECHA]             P, B0, L0, semidiámetro y rotación de "
+"Carrington (UT)\n"
 "  --limb ARCHIVO              busca el limbo en una imagen\n"
 "        [--radius PX]         con el radio fijo (si no, radio libre)\n"
 "  --instruments               lista los instrumentos\n"
 "  --list                      lista las observaciones\n"
 "  --show OBS                  muestra una observación (id o carpeta)\n"
-"  --new --instrument ID [--date FECHA] [--observer NOMBRE] [--import ARCHIVOS…]\n"
-"                              crea una observación (fecha UT, por defecto ahora)\n"
+"  --new --instrument ID [--date FECHA] [--observer NOMBRE] [--import "
+"ARCHIVOS…]\n"
+"                              crea una observación (fecha UT, por defecto "
+"ahora)\n"
 "  --obs OBS --import ARCHIVOS…  agrega cuadros a una observación\n"
 "  --free-radius               al importar, busca el limbo con radio libre\n"
-"  --video VIDEOS…             con --new u --obs: apila cada video (SER, AVI o una imagen de una\n"
+"  --video VIDEOS…             con --new u --obs: apila cada video (SER, AVI "
+"o una imagen de una\n"
 "                              secuencia) y lo agrega como un cuadro\n"
-"        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona (50)\n"
-"        [--ap SEG]            lado del punto de alineado en segundos de arco (50)\n"
+"        [--keep PCT]          el mejor PCT %% de los cuadros en cada zona "
+"(50)\n"
+"        [--ap SEG]            lado del punto de alineado en segundos de arco "
+"(50)\n"
 "        [--no-enhance]        sin la versión realzada para ver\n"
 "  --seal OBS                  sella (cierra) una observación\n"
 "  --version, --help\n"
@@ -1206,23 +1224,31 @@ msgid ""
 msgstr ""
 "Heliographia %s — sunspots and the Wolf number.\n"
 "\n"
-"Usage: heliographia [options]          (with no actions it opens the window)\n"
+"Usage: heliographia [options]          (with no actions it opens the "
+"window)\n"
 "\n"
-"  --data DIR                  data folder (default ~/.local/share/heliographia)\n"
-"  --ephem [DATE]              P, B0, L0, semidiameter and Carrington rotation (UT)\n"
+"  --data DIR                  data folder (default ~/.local/share/"
+"heliographia)\n"
+"  --ephem [DATE]              P, B0, L0, semidiameter and Carrington "
+"rotation (UT)\n"
 "  --limb FILE                 looks for the limb in an image\n"
 "        [--radius PX]         with the fixed radius (otherwise free radius)\n"
 "  --instruments               lists the instruments\n"
 "  --list                      lists the observations\n"
 "  --show OBS                  shows an observation (id or folder)\n"
 "  --new --instrument ID [--date DATE] [--observer NAME] [--import FILES…]\n"
-"                              makes an observation (UT date, now by default)\n"
+"                              makes an observation (UT date, now by "
+"default)\n"
 "  --obs OBS --import FILES…   adds frames to an observation\n"
-"  --free-radius               on import, looks for the limb with a free radius\n"
-"  --video VIDEOS…             with --new or --obs: stacks each video (SER, AVI or one image of a\n"
+"  --free-radius               on import, looks for the limb with a free "
+"radius\n"
+"  --video VIDEOS…             with --new or --obs: stacks each video (SER, "
+"AVI or one image of a\n"
 "                              sequence) and adds it as a frame\n"
-"        [--keep PCT]          the best PCT %% of the frames in each zone (50)\n"
-"        [--ap SEC]            side of the alignment point in arcseconds (50)\n"
+"        [--keep PCT]          the best PCT %% of the frames in each zone "
+"(50)\n"
+"        [--ap SEC]            side of the alignment point in arcseconds "
+"(50)\n"
 "        [--no-enhance]        without the sharpened version for viewing\n"
 "  --seal OBS                  seals (closes) an observation\n"
 "  --version, --help\n"
@@ -1478,11 +1504,14 @@ msgstr "Provisional k (until fitted with several observations)"
 
 #: src/dialogs.c:223
 msgid ""
-"<small>El filtro y la banda son parte del instrumento: cada combinación óptica tiene su propia k.\n"
+"<small>El filtro y la banda son parte del instrumento: cada combinación "
+"óptica tiene su propia k.\n"
 "Luz blanca y continuo dan número de Wolf; H-alfa y Ca II K no.</small>"
 msgstr ""
-"<small>The filter and the band are part of the instrument: each optical combination has its own k.\n"
-"White light and continuum give the Wolf number; H-alpha and Ca II K do not.</small>"
+"<small>The filter and the band are part of the instrument: each optical "
+"combination has its own k.\n"
+"White light and continuum give the Wolf number; H-alpha and Ca II K do not.</"
+"small>"
 
 #: src/dialogs.c:244
 #, c-format
@@ -1656,13 +1685,18 @@ msgstr "Keys"
 
 #: src/dialogs.c:411
 msgid ""
-"Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf Counter.\n"
+"Manchas solares y número de Wolf: sesiones de varias imágenes ubicadas sobre "
+"el disco, conteo de manchas y grupos, tarjetas selladas compatibles con Wolf "
+"Counter.\n"
 "\n"
-"Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical Algorithms (caps. 25 y 29)."
+"Núcleo FITS de Photometria; efeméride solar según J. Meeus, Astronomical "
+"Algorithms (caps. 25 y 29)."
 msgstr ""
-"Sunspots and the Wolf number: sessions of several images placed on the disc, counts of spots and groups, sealed cards compatible with Wolf Counter.\n"
+"Sunspots and the Wolf number: sessions of several images placed on the disc, "
+"counts of spots and groups, sealed cards compatible with Wolf Counter.\n"
 "\n"
-"FITS core from Photometria; solar ephemeris after J. Meeus, Astronomical Algorithms (chapters 25 and 29)."
+"FITS core from Photometria; solar ephemeris after J. Meeus, Astronomical "
+"Algorithms (chapters 25 and 29)."
 
 #: src/dialogs.c:430
 msgid "Cancelando…"
@@ -1696,13 +1730,19 @@ msgstr "Also save a sharpened version for viewing (W)"
 
 #: src/dialogs.c:547
 msgid ""
-"<small>Apilado de superficie con puntos de alineado (motor de Planetographia): cada zona del disco se alinea por separado\n"
-"y toma sus mejores cuadros. 50″ es el tamaño de la zona donde el seeing es parejo. El limbo y el conteo\n"
-"se miden siempre sobre el apilado sin realzar: el realce deja anillos que pueden pasar por poros.</small>"
+"<small>Apilado de superficie con puntos de alineado (motor de "
+"Planetographia): cada zona del disco se alinea por separado\n"
+"y toma sus mejores cuadros. 50″ es el tamaño de la zona donde el seeing es "
+"parejo. El limbo y el conteo\n"
+"se miden siempre sobre el apilado sin realzar: el realce deja anillos que "
+"pueden pasar por poros.</small>"
 msgstr ""
-"<small>Surface stacking with alignment points (Planetographia engine): each zone of the disc is aligned separately\n"
-"and takes its best frames. 50″ is the size of the zone where the seeing is uniform. The limb and the count\n"
-"are always measured on the unsharpened stack: sharpening leaves rings that can pass for pores.</small>"
+"<small>Surface stacking with alignment points (Planetographia engine): each "
+"zone of the disc is aligned separately\n"
+"and takes its best frames. 50″ is the size of the zone where the seeing is "
+"uniform. The limb and the count\n"
+"are always measured on the unsharpened stack: sharpening leaves rings that "
+"can pass for pores.</small>"
 
 #: src/frameimg.c:56
 msgid "no se pudo leer el FITS"
@@ -1731,8 +1771,8 @@ msgstr ""
 
 #: src/i18n.c:105
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
-" Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
 msgstr ""
 "The new language will show when the Sculptor Astro Soft applications are "
 "opened again."
