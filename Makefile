@@ -105,9 +105,10 @@ install-icon:
 icon:
 	python3 tools/app_icon.py art/splash/heliographia.svg heliographia art/icon && mv art/icon/app_icon_img.h src/
 
-# Lo instalado, sin tocar los archivos del usuario (para eso, ./uninstall.sh)
+# Lo instalado, sin preguntar y sin tocar los archivos del usuario (para eso, ./uninstall.sh).
+# Con un PREFIX en la carpeta personal, deja la carpeta de datos si también tiene archivos del usuario.
 uninstall:
-	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-user-files
+	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-data --yes
 
 clean:
 	rm -rf locale
