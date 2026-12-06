@@ -103,6 +103,24 @@ msgfmt --version                      # viene con gettext
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
+### Desinstalar
+
+Desde la carpeta del código:
+
+```sh
+./uninstall.sh                 # busca dónde está instalada (si no, /usr/local) y pide sudo si hace falta
+./uninstall.sh --prefix /usr   # si se instaló con otro PREFIX
+./uninstall.sh --dry-run       # muestra lo que borraría, sin borrar nada
+```
+
+Borra el programa, sus datos, las traducciones, la entrada del menú, los íconos y la documentación, y después
+**pregunta si se borran también los archivos del usuario**: las observaciones (`~/.local/share/heliographia`, con
+las tarjetas y los cuadros apilados) y las preferencias (`~/.config/heliographia`). Por omisión se conservan, y no
+se pueden recuperar si se borran. `--purge` los borra sin preguntar y `--keep-data` los conserva sin preguntar.
+Nunca toca `~/.config/sculptor-astro-soft/`, el idioma y el perfil del observador que comparten las apps de la suite.
+
+`make uninstall` (con el mismo `PREFIX`) borra solo lo instalado, sin preguntar.
+
 ## Uso
 
 ### Línea de comandos
