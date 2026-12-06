@@ -105,21 +105,21 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
 ### Desinstalar
 
-Desde la carpeta del código:
-
 ```sh
-./uninstall.sh                 # busca dónde está instalada (si no, /usr/local) y pide sudo si hace falta
-./uninstall.sh --prefix /usr   # si se instaló con otro PREFIX
-./uninstall.sh --dry-run       # muestra lo que borraría, sin borrar nada
+sudo ./uninstall.sh                               # desde el código fuente
+sudo /usr/local/share/heliographia/uninstall.sh   # sin el código: make install deja una copia
 ```
 
-Borra el programa, sus datos, las traducciones, la entrada del menú, los íconos y la documentación, y después
-**pregunta si se borran también los archivos del usuario**: las observaciones (`~/.local/share/heliographia`, con
-las tarjetas y los cuadros apilados) y las preferencias (`~/.config/heliographia`). Por omisión se conservan, y no
-se pueden recuperar si se borran. `--purge` los borra sin preguntar y `--keep-data` los conserva sin preguntar.
-Nunca toca `~/.config/sculptor-astro-soft/`, el idioma y el perfil del observador que comparten las apps de la suite.
+Borra el programa, sus datos, las traducciones, la entrada del menú y el ícono. Después **pregunta si se borran también
+tus archivos**: las observaciones (con sus tarjetas y cuadros apilados), los instrumentos, la configuración y la caché
+(`~/.local/share/heliographia`, `~/.config/heliographia`, `~/.cache/heliographia`); con `sudo`, los del usuario que lo
+llamó. Las observaciones no se pueden recuperar si se borran. El perfil compartido de la familia
+(`~/.config/sculptor-astro-soft`: observador, equipo, sitios e idioma) solo se ofrece borrarlo si no queda otra app de
+Sculptor Astro Soft instalada.
 
-`make uninstall` (con el mismo `PREFIX`) borra solo lo instalado, sin preguntar.
+Busca lo instalado donde esté el programa (o en `/usr/local`); para otro lugar, `--prefix /usr`. Para usarlo sin
+preguntas: `--purge` borra también tus archivos y `--keep-user-files` los deja. `make uninstall` borra solo lo
+instalado.
 
 ## Uso
 

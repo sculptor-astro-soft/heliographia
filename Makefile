@@ -86,6 +86,7 @@ install: $(APP) $(MO)
 	install -Dm644 heliographia.desktop $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
 	install -Dm644 README.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/README.md
 	install -Dm644 docs/DISENO.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/DISENO.md
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 	$(MAKE) install-icon
 
 # The icon of Heliographia: the drawing of its splash medallion (art/icon, made by `make icon`)
@@ -104,16 +105,9 @@ install-icon:
 icon:
 	python3 tools/app_icon.py art/splash/heliographia.svg heliographia art/icon && mv art/icon/app_icon_img.h src/
 
-# Lo instalado, sin preguntar ni tocar los archivos del usuario (para eso, ./uninstall.sh).
+# Lo instalado, sin tocar los archivos del usuario (para eso, ./uninstall.sh)
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
-	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/heliographia.mo; done
-	rm -rf $(DESTDIR)$(DATADIR) $(DESTDIR)$(PREFIX)/share/doc/heliographia
-	for s in $(ICON_SIZES); do rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/heliographia.png; done
-	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/heliographia.svg
-	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
-	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
-	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
+	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-user-files
 
 clean:
 	rm -rf locale
