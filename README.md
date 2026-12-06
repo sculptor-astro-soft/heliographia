@@ -106,20 +106,21 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 ### Desinstalar
 
 ```sh
-sudo ./uninstall.sh                               # desde el código fuente
-sudo /usr/local/share/heliographia/uninstall.sh   # sin el código: make install deja una copia
+./uninstall.sh                                   # desde el código fuente
+/usr/local/share/heliographia/uninstall.sh   # sin el código: make install deja una copia
 ```
 
-Borra el programa, sus datos, las traducciones, la entrada del menú y el ícono. Después **pregunta si se borran también
-tus archivos**: las observaciones (con sus tarjetas y cuadros apilados), los instrumentos, la configuración y la caché
-(`~/.local/share/heliographia`, `~/.config/heliographia`, `~/.cache/heliographia`); con `sudo`, los del usuario que lo
-llamó. Las observaciones no se pueden recuperar si se borran. El perfil compartido de la familia
-(`~/.config/sculptor-astro-soft`: observador, equipo, sitios e idioma) solo se ofrece borrarlo si no queda otra app de
-Sculptor Astro Soft instalada.
+Borra **solo Heliographia**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+Después **pregunta si se borran también tus archivos de Heliographia** (`~/.local/share/heliographia`, `~/.config/heliographia`,
+`~/.cache/heliographia`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
+usuario que lo llamó.
 
-Busca lo instalado donde esté el programa (o en `/usr/local`); para otro lugar, `--prefix /usr`. Para usarlo sin
-preguntas: `--purge` borra también tus archivos y `--keep-user-files` los deja. `make uninstall` borra solo lo
-instalado.
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
+
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
 
 ## Uso
 
