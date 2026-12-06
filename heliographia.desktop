@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Sculptor Heliographia
+Name=Heliographia
 GenericName=Manchas solares y número de Wolf
 Comment=Conteo de manchas solares en sesiones de varias imágenes
 Exec=heliographia
