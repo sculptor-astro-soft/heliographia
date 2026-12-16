@@ -1561,6 +1561,7 @@ static void load_theme(App *a, const char *exe)
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("heliographia"); /* Windows: si se cae, dice dónde */
     sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)

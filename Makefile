@@ -120,7 +120,7 @@ WINHOST ?= i686-w64-mingw32
 WINROOT ?=
 WB      := build-win
 WPKG     = PKG_CONFIG_LIBDIR=$(WINROOT)/lib/pkgconfig PKG_CONFIG_PATH= PKG_CONFIG_SYSROOT_DIR= pkg-config
-WCFLAGS  = -O2 -g0 -std=gnu99 -D_FILE_OFFSET_BITS=64 -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -mms-bitfields \
+WCFLAGS  = -O2 -g -fno-omit-frame-pointer -std=gnu99 -D_FILE_OFFSET_BITS=64 -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -mms-bitfields \
            -Wall -Wextra -Wno-unused-parameter $(if $(filter i686%,$(WINHOST)),-march=i686 -msse2 -mfpmath=sse) \
            -I$(WINROOT)/include
 WCORE    = $(CORE:%.o=$(WB)/%.o)

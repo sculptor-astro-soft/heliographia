@@ -58,6 +58,7 @@ int sas_rmtree(const char *path)
 #ifndef _WIN32
 
 void sas_args_utf8(int *argc, char ***argv) { (void)argc; (void)argv; }
+void sas_crash_handler(const char *app) { (void)app; }
 void sas_attach_console(void) {}
 
 char *sas_user_data_dir(char *out, size_t n)
@@ -207,6 +208,58 @@ void sas_args_utf8(int *argc, char ***argv)
     }
     LocalFree(w);
     if (v) { *argc = n; *argv = v; }       /* queda hasta el final del programa */
+}
+
+static char crash_app[64];
+
+/* «módulo+0x…» para una dirección */
+static void where(void *addr, char *out, size_t n)
+{
+    HMODULE m = NULL;
+    wchar_t w[MAX_PATH];
+    char name[MAX_PATH * 3];
+    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCWSTR)addr, &m) && GetModuleFileNameW(m, w, MAX_PATH)) {
+        utf8(w, name, sizeof name);
+        const char *b = sas_last_sep(name);
+        snprintf(out, n, "%s+0x%lx", b ? b + 1 : name, (unsigned long)((char *)addr - (char *)m));
+    } else snprintf(out, n, "%p", addr);
+}
+
+static LONG WINAPI on_crash(EXCEPTION_POINTERS *ep)
+{
+    char msg[4096], w[600];
+    size_t k = 0;
+    where(ep->ExceptionRecord->ExceptionAddress, w, sizeof w);
+    k += (size_t)snprintf(msg + k, sizeof msg - k, "%s se cerró por un error (código 0x%08lx) en %s.\r\n",
+                          crash_app, (unsigned long)ep->ExceptionRecord->ExceptionCode, w);
+#ifdef _M_IX86
+    k += (size_t)snprintf(msg + k, sizeof msg - k, "\r\nPila:\r\n");
+    void **fp = (void **)ep->ContextRecord->Ebp;     /* el código se compila con -fno-omit-frame-pointer */
+    for (int i = 0; i < 24 && fp && !IsBadReadPtr(fp, 2 * sizeof *fp) && k < sizeof msg - 200; i++) {
+        where(fp[1], w, sizeof w);
+        k += (size_t)snprintf(msg + k, sizeof msg - k, "  %s\r\n", w);
+        if ((void **)fp[0] <= fp) break;
+        fp = (void **)fp[0];
+    }
+#endif
+    char dir[800], path[900];
+    snprintf(path, sizeof path, "%s\\%s", sas_user_data_dir(dir, sizeof dir), crash_app);
+    sas_mkdir(path);
+    snprintf(path + strlen(path), sizeof path - strlen(path), "\\error.txt");
+    FILE *f = sas_fopen(path, "wb");
+    if (f) { fputs(msg, f); fclose(f); }
+    snprintf(msg + k, sizeof msg - k, "\r\nQuedó guardado en %s.", path);
+    wchar_t *wm = wide(msg);
+    if (wm) MessageBoxW(NULL, wm, L"Sculptor Astro Soft", MB_OK | MB_ICONERROR);
+    free(wm);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+void sas_crash_handler(const char *app)
+{
+    snprintf(crash_app, sizeof crash_app, "%s", app);
+    SetUnhandledExceptionFilter(on_crash);
 }
 
 void sas_attach_console(void)

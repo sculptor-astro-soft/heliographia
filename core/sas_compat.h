@@ -49,6 +49,10 @@ void sas_args_utf8(int *argc, char ***argv);
  * comandos), escribe en ella.  En Linux no hace nada. */
 void sas_attach_console(void);
 
+/* Windows: si el programa se cae, muestra un aviso con dónde fue (módulo y desplazamiento, y la pila) y lo
+ * deja en %LOCALAPPDATA%\\<app>\\error.txt, para poder mandarlo.  En Linux no hace nada. */
+void sas_crash_handler(const char *app);
+
 /* Registra una fuente TTF solo para este proceso (Windows; en Linux lo hace fontconfig).  1 si anduvo. */
 int sas_add_font(const char *path);
 
