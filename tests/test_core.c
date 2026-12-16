@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 static int fails, checks;
 
@@ -161,7 +162,8 @@ static void test_limb_white(void)
 
 static void test_obs(void)
 {
-    char dir[] = "/tmp/hgtestXXXXXX";
+    char tmp[700], dir[760];
+    snprintf(dir, sizeof dir, "%s/hgtestXXXXXX", sas_tmp_dir(tmp, sizeof tmp));
     CHECK(mkdtemp(dir) != NULL, "mkdtemp");
     hg_set_data_dir(dir);
 
@@ -232,9 +234,7 @@ static void test_obs(void)
     hg_strv_free(list, n);
     hg_obs_free(o);
     hg_instruments_free(&L);
-    char cmd[300];
-    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
-    if (system(cmd) != 0) printf("no se pudo borrar %s\n", dir);
+    if (sas_rmtree(dir) != 0) printf("no se pudo borrar %s\n", dir);
 }
 
 /* Un video corto (fila 0 arriba, como los videos): el limbo arriba a la izquierda, una mancha, y en cada
@@ -252,7 +252,8 @@ static double sun_px(double x, double y)
 
 static void test_stack(void)
 {
-    char dir[] = "/tmp/hgstkXXXXXX", ser[300], out[300], enh[300], noise[300], msg[256];
+    char tmp[200], dir[260], ser[300], out[300], enh[300], noise[300], msg[256];
+    snprintf(dir, sizeof dir, "%s/hgstkXXXXXX", sas_tmp_dir(tmp, sizeof tmp));
     CHECK(mkdtemp(dir) != NULL, "mkdtemp");
     snprintf(ser, sizeof ser, "%s/sol.ser", dir);
     snprintf(out, sizeof out, "%s/st.fits", dir);
@@ -303,7 +304,7 @@ static void test_stack(void)
             CHECK(lf.rms < 1.0, "rms del limbo en el apilado %.2f", lf.rms);
             pm_image_free(img);
         }
-        CHECK(access(enh, F_OK) == 0 && access(noise, F_OK) == 0, "realce y ruido guardados");
+        CHECK(sas_stat(enh, &(struct stat){0}) == 0 && sas_stat(noise, &(struct stat){0}) == 0, "realce y ruido guardados");
 
         HgInstruments L = { 0 };
         HgInstrument ins;
@@ -329,9 +330,7 @@ static void test_stack(void)
         hg_obs_free(ob);
         hg_instruments_free(&L);
     }
-    char cmd[300];
-    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
-    if (system(cmd) != 0) printf("no se pudo borrar %s\n", dir);
+    if (sas_rmtree(dir) != 0) printf("no se pudo borrar %s\n", dir);
 }
 
 int main(void)

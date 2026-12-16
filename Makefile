@@ -5,6 +5,7 @@
 #   make test       pruebas del núcleo (no necesitan GTK)
 #   make asan       pruebas con AddressSanitizer y UBSan
 #   make install    PREFIX=/usr/local, DESTDIR para paquetes
+#   make windows    el programa para Windows 7 en adelante, desde Linux (ver más abajo)
 
 PREFIX  ?= /usr/local
 DATADIR ?= $(PREFIX)/share/heliographia
@@ -40,7 +41,7 @@ APP  = heliographia
 # Planetographia, copiados tal cual; ephem, limb, obs y solarstack son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
        core/json.o core/ephem.o core/limb.o core/obs.o \
-       core/video.o core/fft.o core/stack.o core/surface.o core/enhance.o core/solarstack.o
+       core/video.o core/fft.o core/stack.o core/surface.o core/enhance.o core/solarstack.o core/sas_compat.o
 SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/sculptor_icons.o src/hg_icons.o src/app.o
 
 all: $(APP) $(MO)
@@ -110,11 +111,55 @@ icon:
 uninstall:
 	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-data --yes
 
+# ---------------------------------------------------------------- Windows
+# Desde Linux, con MinGW-w64 y la pila de GTK2 para Windows 7 que arma observatorium/windows/build-deps.sh:
+#   make windows WINROOT=…/observatorium/windows/build/i686/root
+# Deja en build-win/ heliographia.exe, las pruebas (test_core.exe) y las traducciones. El zip con todo lo
+# que hace falta para abrirlo (DLL, tema, fuentes) lo arma observatorium/windows/make-app.sh.
+WINHOST ?= i686-w64-mingw32
+WINROOT ?=
+WB      := build-win
+WPKG     = PKG_CONFIG_LIBDIR=$(WINROOT)/lib/pkgconfig PKG_CONFIG_PATH= PKG_CONFIG_SYSROOT_DIR= pkg-config
+WCFLAGS  = -O2 -g0 -std=gnu99 -D_FILE_OFFSET_BITS=64 -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -mms-bitfields \
+           -Wall -Wextra -Wno-unused-parameter $(if $(filter i686%,$(WINHOST)),-march=i686 -msse2 -mfpmath=sse) \
+           -I$(WINROOT)/include
+WCORE    = $(CORE:%.o=$(WB)/%.o)
+WSRC     = $(SRC:%.o=$(WB)/%.o) $(WB)/src/heliographia-rc.o
+
+windows:
+	@[ -n "$(WINROOT)" ] && [ -f "$(WINROOT)/lib/pkgconfig/gtk+-2.0.pc" ] || { echo "Falta WINROOT: la pila de \
+	observatorium/windows (sh windows/build-deps.sh), por ejemplo WINROOT=…/windows/build/i686/root"; exit 1; }
+	@command -v $(WINHOST)-gcc >/dev/null || { echo "Falta $(WINHOST)-gcc (Debian/Ubuntu: apt install gcc-mingw-w64-i686)"; exit 1; }
+	$(MAKE) $(WB)/$(APP).exe $(WB)/test_core.exe $(LINGUAS:%=$(WB)/locale/%/LC_MESSAGES/heliographia.mo)
+
+$(WB)/$(APP).exe: $(WCORE) $(WSRC)
+	$(WINHOST)-gcc -mwindows -static-libgcc -o $@ $^ $$($(WPKG) --libs gtk+-2.0) -lintl -lgdi32 -lshell32 -lm
+
+$(WB)/test_core.exe: tests/test_core.c $(WCORE)
+	$(WINHOST)-gcc $(WCFLAGS) -static-libgcc -o $@ $^ -L$(WINROOT)/lib -lintl -lgdi32 -lshell32 -lm
+
+$(WB)/core/%.o: core/%.c core/*.h
+	@mkdir -p $(dir $@)
+	$(WINHOST)-gcc $(WCFLAGS) $(I18N) -c -o $@ $<
+
+$(WB)/src/%.o: src/%.c src/*.h core/*.h
+	@mkdir -p $(dir $@)
+	$(WINHOST)-gcc $(WCFLAGS) -Wno-deprecated-declarations -DDATADIR='"share/heliographia"' $(I18N) \
+	    $$($(WPKG) --cflags gtk+-2.0) -c -o $@ $<
+
+$(WB)/src/heliographia-rc.o: src/heliographia.rc art/icon/heliographia.ico
+	@mkdir -p $(dir $@)
+	$(WINHOST)-windres -I. -o $@ $<
+
+$(WB)/locale/%/LC_MESSAGES/heliographia.mo: po/%.po
+	@mkdir -p $(dir $@)
+	msgfmt -c -o $@ $<
+
 clean:
-	rm -rf locale
+	rm -rf locale $(WB)
 	rm -f $(APP) core/*.o src/*.o tests/test_core tests/test_core_asan
 
-.PHONY: icon install-icon all test asan install uninstall clean pot update-po
+.PHONY: icon install-icon all test asan install uninstall clean pot update-po windows
 
 tests/mksession: tests/mksession.c $(CORE:.o=.c) core/*.h
 	$(CC) $(CFLAGS) -o $@ tests/mksession.c $(CORE:.o=.c) $(LDLIBS)

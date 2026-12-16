@@ -15,6 +15,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#include "sas_compat.h"
 
 struct PgVideo {
     PgSourceKind kind;
@@ -605,7 +606,7 @@ static int name_time(const char *n)
 static int cmp_nat(const void *x, const void *y)
 {
     const char *a = *(char *const *)x, *b = *(char *const *)y;
-    const char *sa = strrchr(a, '/'), *sb = strrchr(b, '/');
+    const char *sa = sas_last_sep(a), *sb = sas_last_sep(b);
     sa = sa ? sa + 1 : a;
     sb = sb ? sb + 1 : b;
     int ta = name_time(sa), tb = name_time(sb);
@@ -616,7 +617,7 @@ static int cmp_nat(const void *x, const void *y)
 static PgVideo *open_numbered(const char *path, char *msg, size_t msglen)
 {
     char dir[1024], sk[512], sk2[512];
-    const char *slash = strrchr(path, '/');
+    const char *slash = sas_last_sep(path);
     const char *name = slash ? slash + 1 : path;
     if (slash) snprintf(dir, sizeof dir, "%.*s", (int)(slash - path), path);
     else snprintf(dir, sizeof dir, ".");
@@ -656,7 +657,7 @@ static PgVideo *open_numbered(const char *path, char *msg, size_t msglen)
 static PgVideo *open_txt(FILE *f, const char *path, char *msg, size_t msglen)
 {
     char line[2048], dir[1024];
-    const char *slash = strrchr(path, '/');
+    const char *slash = sas_last_sep(path);
     if (slash) snprintf(dir, sizeof dir, "%.*s", (int)(slash - path), path);
     else snprintf(dir, sizeof dir, ".");
     char **paths = NULL;

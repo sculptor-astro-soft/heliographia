@@ -15,6 +15,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 /* ---------- nombres ---------- */
 
@@ -243,7 +244,7 @@ void hg_mkdirs(const char *path)
     char tmp[1024];
     snprintf(tmp, sizeof tmp, "%s", path);
     for (char *p = tmp + 1; *p; p++)
-        if (*p == '/') { *p = 0; mkdir(tmp, 0755); *p = '/'; }
+        if (SAS_IS_SEP(*p)) { char c = *p; *p = 0; mkdir(tmp, 0755); *p = c; }
     mkdir(tmp, 0755);
 }
 
@@ -256,10 +257,10 @@ void hg_set_data_dir(const char *dir)
 const char *hg_data_dir(void)
 {
     if (g_datadir[0]) return g_datadir;
-    const char *env = getenv("HELIOGRAPHIA_DATA"), *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
+    const char *env = getenv("HELIOGRAPHIA_DATA");
+    char base[900];
     if (env && env[0]) snprintf(g_datadir, sizeof g_datadir, "%s", env);
-    else if (xdg && xdg[0]) snprintf(g_datadir, sizeof g_datadir, "%s/heliographia", xdg);
-    else snprintf(g_datadir, sizeof g_datadir, "%s/.local/share/heliographia", home ? home : "/tmp");
+    else snprintf(g_datadir, sizeof g_datadir, "%s/heliographia", sas_user_data_dir(base, sizeof base));
     hg_mkdirs(g_datadir);
     return g_datadir;
 }
@@ -287,7 +288,7 @@ HgObs *hg_obs_new(const char *datadir, double jd, const HgInstrument *instr, con
     for (int i = 2;; i++) {
         snprintf(o->dir, sizeof o->dir, "%s/observations/%s", datadir, o->id);
         struct stat st;
-        if (stat(o->dir, &st) != 0) break;
+        if (sas_stat(o->dir, &st) != 0) break;
         snprintf(o->id, sizeof o->id, "%.52s-%d", base, i % 100000);
     }
     return o;
@@ -804,7 +805,7 @@ char **hg_obs_list(const char *datadir, int *n)
         char card[1400];
         struct stat st;
         snprintf(card, sizeof card, "%s/%s/card.json", dir, e->d_name);
-        if (stat(card, &st) != 0) continue;
+        if (sas_stat(card, &st) != 0) continue;
         if (*n == cap) {
             cap = cap ? cap * 2 : 32;
             char **nv = realloc(v, (size_t)cap * sizeof *nv);
