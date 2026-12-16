@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "sas_compat.h"
 
 void hg_stack_opts_default(HgStackOpts *o)
 {
@@ -61,7 +62,7 @@ static int write_fits(const char *path, PmImage *img, const HgStackInfo *in, con
         d[19] = 0;   /* sin la Z: el lector de FITS toma el día y la hora */
         pm_header_set_str(h, "DATE-OBS", d, "mitad de los cuadros usados, UT");
     }
-    const char *b = strrchr(video, '/');
+    const char *b = sas_last_sep(video);
     pm_header_set_str(h, "SOURCE", b ? b + 1 : video, "video apilado");
     pm_header_set_int(h, "NSTACKED", in->used, "cuadros que entraron en alguna celda");
     pm_header_set_int(h, "NFRAMES", in->total, "cuadros del video");

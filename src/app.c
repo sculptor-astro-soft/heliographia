@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 #ifndef DATADIR
 #define DATADIR "/usr/local/share/heliographia"
@@ -112,7 +113,7 @@ static void pump(void)
 
 static const char *base_name(const char *p)
 {
-    const char *b = strrchr(p, '/');
+    const char *b = sas_last_sep(p);
     return b ? b + 1 : p;
 }
 
@@ -1547,19 +1548,26 @@ static void load_theme(App *a, const char *exe)
     if (!a->classic_theme) return;
     char *dir = g_path_get_dirname(exe);
     char *local = g_build_filename(dir, "data", "themes", "classic.gtkrc", NULL);
+    char top[1024];
     if (g_file_test(local, G_FILE_TEST_EXISTS)) gtk_rc_parse(local);
-    else gtk_rc_parse(DATADIR "/themes/classic.gtkrc");
+    else if (sas_prog_dir(top, sizeof top)) {      /* Windows: …\share\heliographia, junto a bin\ */
+        char *rc = g_build_filename(top, "share", "heliographia", "themes", "classic.gtkrc", NULL);
+        gtk_rc_parse(rc);
+        g_free(rc);
+    } else gtk_rc_parse(DATADIR "/themes/classic.gtkrc");
     g_free(local);
     g_free(dir);
 }
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("heliographia"); /* Windows: si se cae, dice dónde */
+    sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) hg_set_data_dir(argv[i + 1]);
     hg_frame_init();
-    if (hg_cli_wants(argc, argv)) return hg_cli_run(argc, argv);
+    if (hg_cli_wants(argc, argv)) { sas_attach_console(); return hg_cli_run(argc, argv); }
 
     App *a = g_new0(App, 1);
     a->cur = -1;

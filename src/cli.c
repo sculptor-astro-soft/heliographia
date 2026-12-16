@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "../core/sas_compat.h"
 
 static void usage(FILE *f)
 {
@@ -61,7 +62,7 @@ static HgObs *open_obs(const char *ref)
 {
     char dir[1200], err[256];
     struct stat st;
-    if (stat(ref, &st) == 0 && S_ISDIR(st.st_mode)) snprintf(dir, sizeof dir, "%s", ref);
+    if (sas_stat(ref, &st) == 0 && S_ISDIR(st.st_mode)) snprintf(dir, sizeof dir, "%s", ref);
     else snprintf(dir, sizeof dir, "%s/observations/%s", hg_data_dir(), ref);
     HgObs *o = hg_obs_load(dir, err, sizeof err);
     if (!o) fprintf(stderr, "heliographia: %s\n", err);
@@ -85,7 +86,7 @@ static void print_obs(const HgObs *o)
             printf(_(" centro (%.1f, %.1f) r %.1f"), fr->cx + 1, fr->cy + 1, fr->r);
         if (fr->placement == HG_PLACE_LIMB) printf(_(" rms %.2f arco %.0f°"), fr->rms, fr->span_deg);
         if (fr->stack_used > 0) printf(_(" apilado %d/%d"), fr->stack_used, fr->stack_total);
-        const char *b = strrchr(fr->path, '/');
+        const char *b = sas_last_sep(fr->path);
         printf("  %s\n", b ? b + 1 : fr->path);
     }
     if (hg_band_photosphere(o->instr.band))

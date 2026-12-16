@@ -7,6 +7,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 double hg_ref_radius(const HgObs *o)
 {
@@ -87,7 +88,7 @@ int hg_import_video(HgObs *o, const char *video, const HgStackOpts *opts, int fi
     char dir[1024], base[128], path[1024], noise[1024], enh[1024];
     snprintf(dir, sizeof dir, "%.900s/stacks", o->dir);
     hg_mkdirs(dir);
-    const char *b = strrchr(video, '/');
+    const char *b = sas_last_sep(video);
     snprintf(base, sizeof base, "%s", b ? b + 1 : video);
     char *dot = strrchr(base, '.');
     int seq = !(dot && (!g_ascii_strcasecmp(dot, ".ser") || !g_ascii_strcasecmp(dot, ".avi")));

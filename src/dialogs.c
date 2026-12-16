@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 void hg_message(App *a, GtkMessageType t, const char *fmt, ...)
 {
@@ -522,7 +523,7 @@ int hg_stack_dialog(App *a, const char *video, double scale, HgStackOpts *o)
     GtkWidget *t = gtk_table_new(5, 3, FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(t), 8);
     gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dlg))), t, TRUE, TRUE, 0);
-    const char *b = strrchr(video, '/');
+    const char *b = sas_last_sep(video);
     char *head = g_markup_printf_escaped("<b>%s</b>", b ? b + 1 : video);
     GtkWidget *hl = gtk_label_new(NULL);
     gtk_label_set_markup(GTK_LABEL(hl), head);

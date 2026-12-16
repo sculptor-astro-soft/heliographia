@@ -13,6 +13,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 #define BLOCK 2880
 #define MAX_HEADER_BLOCKS 4000      /* 144000 tarjetas: más que suficiente */
