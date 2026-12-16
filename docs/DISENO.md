@@ -1,6 +1,6 @@
 # Heliographia — diseño (propuesta inicial del 1-dic-2026, con las decisiones posteriores)
 
-App de escritorio de Sculptor Astro Soft para observar manchas solares, contar el número de Wolf y seguir la actividad solar. Cuarta de la familia de escritorio (Uranographia, Astrographia, Photometria) y hermana de **Wolf Counter** (wolfcounter-android).
+App de escritorio de Sculptor Astro Soft para observar manchas solares, contar el número de Wolf y seguir la actividad solar. Cuarta de la familia de escritorio (Uranographia, Astrometria, Photometria) y hermana de **Wolf Counter** (wolfcounter-android).
 
 ## 1. Nombre
 
@@ -34,7 +34,7 @@ Un cuadro que muestra solo un arco corto de limbo deja el radio muy mal determin
 - RANSAC para descartar manchas o fáculas pegadas al limbo.
 
 ### 3.3 Cuadros sin limbo
-Se ubican por las manchas que comparten con cuadros ya ubicados: traslación + rotación pequeña (escala igual, mismo instrumento). Reusa el alineado por estrellas de Astrographia/Photometria tratando los centroides de umbras como "estrellas". Si no comparten nada: colocación manual arrastrando el contorno del cuadro sobre el disco.
+Se ubican por las manchas que comparten con cuadros ya ubicados: traslación + rotación pequeña (escala igual, mismo instrumento). Reusa el alineado por estrellas de Astrometria/Photometria tratando los centroides de umbras como "estrellas". Si no comparten nada: colocación manual arrastrando el contorno del cuadro sobre el disco.
 
 ### 3.4 Paridad
 Con diagonal la imagen sale espejada; sin diagonal, solo rotada 180°. El instrumento lleva un flag `mirror`; sin él, Este y Oeste salen al revés.
@@ -61,7 +61,7 @@ Candidato principal para el ecuador: un **video de deriva** grabado aparte (segu
 - Lectura de video: SER nativo; MP4 y otros formatos de celular con **ffmpeg externo** (como curl/wget), que entrega los cuadros por un pipe sin cargar el video entero en memoria.
 
 ### 3.7 Efeméride local
-P, B0, L0, semidiámetro y número de rotación de Carrington se calculan en el programa (Meeus, *Astronomical Algorithms* cap. 29), sin descargar nada. El módulo de tiempos (UT, JD) se comparte con Astrographia.
+P, B0, L0, semidiámetro y número de rotación de Carrington se calculan en el programa (Meeus, *Astronomical Algorithms* cap. 29), sin descargar nada. El módulo de tiempos (UT, JD) se comparte con Astrometria.
 - **Semidiámetro**: 959.63″ / r, con r = distancia Tierra–Sol en UA según la teoría solar de Meeus. Error muy por debajo de 0.1″ (≈ 0.4 px con la SV205); varía entre ~975.5″ (perihelio, principios de enero) y ~944″ (afelio, principios de julio). No hace falta internet; JPL Horizons daría lo mismo.
 - **El Sol como calibrador de escala**: el diámetro en segundos de arco es exacto; lo incierto es la escala del instrumento (focal nominal ±1–2 %). Con cuadros de arco largo o de disco entero se mide el radio en píxeles y sale la escala real (″/px), que se guarda en el instrumento y después se usa para el ajuste con radio fijo. En afocal (escala desconocida o variable con el enfoque) la escala se mide en cada sesión.
 
