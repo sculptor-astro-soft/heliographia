@@ -2,11 +2,11 @@
 
 *Solar observing: Wolf number, heliographic mapping of sunspots and rotation*
 
-**Heliographia** sirve para observar manchas solares y contar el número de Wolf, en el escritorio (Linux y otros
-Unix). Una observación no es una sola imagen sino **varias**: con un refractor de focal larga el disco solar no entra
-en un cuadro, así que la sesión son varios cuadros que cubren las zonas con manchas. El programa ubica cada cuadro
-sobre el disco, junta las marcas de todos sin contar dos veces lo que aparece en zonas superpuestas, y calcula R = k
-(10g + f). El nombre recuerda la *héliographie* de Niépce, y también lo que hace el programa: dibujar el Sol.
+**Heliographia** sirve para observar manchas solares y contar el número de Wolf, en el escritorio (Linux, otros Unix y
+Windows). Una observación no es una sola imagen sino **varias**: con un refractor de focal larga el disco solar no
+entra en un cuadro, así que la sesión son varios cuadros que cubren las zonas con manchas. El programa ubica cada
+cuadro sobre el disco, junta las marcas de todos sin contar dos veces lo que aparece en zonas superpuestas, y calcula
+R = k (10g + f). El nombre recuerda la *héliographie* de Niépce, y también lo que hace el programa: dibujar el Sol.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Es la hermana de escritorio de Wolf Counter (Android): las observaciones
@@ -112,6 +112,26 @@ msgfmt --version                      # viene con gettext
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
+### Windows
+
+Windows 7 en adelante (7, 8, 8.1, 10 y 11), de 32 bits (anda también en los de 64). Se baja del release
+[«windows»](https://github.com/sculptor-astro-soft/heliographia/releases/tag/windows), que se rearma solo con cada
+cambio en `main`:
+
+- **[heliographia-win7-setup.exe](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-setup.exe)**,
+  el instalador: va a `Archivos de programa\Sculptor Observatorium\Heliographia`, con acceso en el menú Inicio
+  (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. Pide permiso de administrador. Sale en el
+  idioma de Windows (español, inglés, francés o portugués). Para actualizar, se instala encima.
+- **[heliographia-win7-i686.zip](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-i686.zip)**,
+  la versión portable: se descomprime en cualquier carpeta (también un pendrive) y se abre `bin\heliographia.exe`.
+  No instala nada. `pruebas.cmd` corre las pruebas del núcleo.
+
+Trae su propio GTK 2, no hace falta nada más. Tus archivos quedan en `%LOCALAPPDATA%\heliographia`.
+
+Para armarlo desde Linux, con MinGW-w64: `windows/build-deps.sh` y `windows/make-app.sh heliographia` de
+[observatorium](https://github.com/sculptor-astro-soft/observatorium) dan el zip, y
+`tools/windows-installer.nsi` (NSIS, `makensis`) el instalador; los pasos están en `.github/workflows/windows.yml`.
+
 ### Desinstalar
 
 ```sh
@@ -130,6 +150,11 @@ observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `obse
 Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
 también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
 lo instalado.
+
+**En Windows**, desde «Agregar o quitar programas» (o «Programas y características»): borra el programa y los
+accesos, y pregunta si se borran también tus archivos (`%LOCALAPPDATA%\heliographia`); por omisión se conservan.
+Tampoco toca lo compartido (`%LOCALAPPDATA%\sculptor-astro-soft`). La versión portable se desinstala borrando su
+carpeta.
 
 ## Uso
 
