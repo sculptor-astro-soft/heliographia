@@ -22,7 +22,7 @@ env:
 
 jobs:
   windows:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04   # la misma de la pila probada en Windows 7 (MinGW 13); con la 22.04 cairo no enlaza
     steps:
       - name: La app
         uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
             libtool gettext autopoint pkg-config zip nsis ca-certificates
-          pip install meson ninja
+          pip install --break-system-packages meson ninja
 
       - name: La pila de GTK2 (en caché)
         id: deps
