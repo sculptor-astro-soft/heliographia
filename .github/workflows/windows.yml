@@ -1,0 +1,95 @@
+# Windows: con cada cambio en main se rearma el instalador (y el zip portable) para Windows 7 en adelante y se
+# deja en el release «windows» del repositorio, siempre con el mismo nombre de archivo (el README lo enlaza).
+# En un PR solo se compila y se guarda como artefacto, para probarlo antes de fusionar.
+#
+# Se compila en Linux con MinGW-w64: la pila de GTK2 de observatorium/windows (build-deps.sh, guardada en caché
+# mientras no cambie), el zip con windows/make-app.sh y el instalador con NSIS (tools/windows-installer.nsi).
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  APP: heliographia
+  NAME: Heliographia
+  ARCH: i686
+
+jobs:
+  windows:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: La app
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: La suite (observatorium/windows)
+        uses: actions/checkout@v4
+        with:
+          repository: sculptor-astro-soft/observatorium
+          path: observatorium
+
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
+            libtool gettext autopoint pkg-config zip nsis ca-certificates
+          pip install meson ninja
+
+      - name: La pila de GTK2 (en caché)
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: observatorium/windows/build/${{ env.ARCH }}/root
+          key: windows-deps-${{ env.ARCH }}-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+
+      - name: Compilar la pila
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: sh observatorium/windows/build-deps.sh
+
+      - name: El zip portable
+        run: sh observatorium/windows/make-app.sh "$APP" "$GITHUB_WORKSPACE/app"
+
+      - name: El instalador
+        run: |
+          V=$(sed -n 's/.*VERSION "\([^"]*\)".*/\1/p' app/src/version.h | head -1)
+          N=$(printf '%s' "$V" | sed 's/[^0-9.].*//')
+          set -- $(printf '%s' "$N" | tr '.' ' ')
+          VERNUM="${1:-0}.${2:-0}.${3:-0}.$GITHUB_RUN_NUMBER"
+          OUT="$GITHUB_WORKSPACE/$APP-win7-$ARCH-setup.exe"
+          makensis -V2 -DAPP="$APP" -DNAME="$NAME" -DVERSION="$V" -DVERNUM="$VERNUM" \
+            -DSRC="$GITHUB_WORKSPACE/observatorium/windows/build/$ARCH/$APP-win7-$ARCH" \
+            -DICON="$GITHUB_WORKSPACE/app/art/icon/$APP.ico" -DOUTFILE="$OUT" app/tools/windows-installer.nsi
+          cp "observatorium/windows/build/$ARCH/$APP-win7-$ARCH.zip" "$GITHUB_WORKSPACE/"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          ls -l "$GITHUB_WORKSPACE"/*.exe "$GITHUB_WORKSPACE"/*.zip
+
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP }}-windows
+          path: |
+            ${{ env.APP }}-win7-${{ env.ARCH }}-setup.exe
+            ${{ env.APP }}-win7-${{ env.ARCH }}.zip
+
+      - name: Release «windows»
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd app
+          NOTES="$NAME $VERSION para Windows 7 en adelante (7, 8, 8.1, 10 y 11), armado automáticamente desde main ($(git rev-parse --short HEAD), $(date -u +%Y-%m-%d)).
+
+          - **$APP-win7-$ARCH-setup.exe**: el instalador. Instala en Archivos de programa\\Sculptor Observatorium\\$NAME, con acceso en el menú Inicio y, si se elige, en el escritorio. Se desinstala desde «Agregar o quitar programas»: pregunta si se borran también tus archivos (%LOCALAPPDATA%\\$APP); por omisión, no.
+          - **$APP-win7-$ARCH.zip**: la versión portable. Se descomprime en cualquier lugar y se abre bin\\$APP.exe; no instala nada."
+          gh release view windows >/dev/null 2>&1 || \
+            gh release create windows --prerelease --title "$NAME para Windows" --notes "$NOTES"
+          gh release edit windows --title "$NAME $VERSION para Windows" --notes "$NOTES"
+          gh release upload windows --clobber "$GITHUB_WORKSPACE/$APP-win7-$ARCH-setup.exe" \
+            "$GITHUB_WORKSPACE/$APP-win7-$ARCH.zip"
