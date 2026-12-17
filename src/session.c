@@ -241,10 +241,10 @@ void hg_draw_disk(cairo_t *cr, double x0, double y0, double rad, const HgObs *o,
         cairo_set_font_size(cr, fs);
         for (int i = 0; i < o->ngroups; i++) {
             const HgGroup *g = &o->groups[i];
-            double su = 0, sv = 0, maxv = -9;
+            double su = 0, maxv = -9;
             int n = 0;
             for (int j = 0; j < o->nspots; j++)
-                if (o->spots[j].group == g->id) { su += o->spots[j].u; sv += o->spots[j].v; n++; if (o->spots[j].v > maxv) maxv = o->spots[j].v; }
+                if (o->spots[j].group == g->id) { su += o->spots[j].u; n++; if (o->spots[j].v > maxv) maxv = o->spots[j].v; }
             if (!n) continue;
             char t[16];
             snprintf(t, sizeof t, "%d", g->number);

@@ -1,5 +1,5 @@
 # Heliographia — manchas solares y número de Wolf.
-# GTK 2.24 + Cairo. Compila en Slackware 15.0 y en cualquier Linux con GTK 2.24.
+# GTK 2.24 + Cairo. Compila en Slackware 15.0, en cualquier Linux con GTK 2.24 y en FreeBSD (con gmake).
 #
 #   make            programa
 #   make test       pruebas del núcleo (no necesitan GTK)
@@ -16,14 +16,19 @@ CFLAGS  ?= -O2 -g
 CFLAGS  += -std=gnu99 -D_FILE_OFFSET_BITS=64 -Wall -Wextra -Wno-unused-parameter
 LDLIBS  += -lm
 
+# FreeBSD y los otros BSD: gettext está en los paquetes (LOCALBASE), no en el sistema
+include tools/sas-bsd.mk
+CFLAGS  += $(SAS_CPPFLAGS)
+LDLIBS  += $(SAS_LIBS)
+
 # Sin los archivos de desarrollo de GTK 2, pkg-config no devuelve nada y el compilador se detiene en
 # «glib.h: No such file or directory». Se avisa antes, solo si se compila el programa (las pruebas no usan GTK).
 ifneq ($(if $(MAKECMDGOALS),$(filter all heliographia install install-icon,$(MAKECMDGOALS)),si),)
 ifneq ($(shell pkg-config --exists gtk+-2.0 2>/dev/null && echo si),si)
-$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext ; Slackware 15: vienen con gtk+2)
+$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext ; Slackware 15: vienen con gtk+2 ; FreeBSD: pkg install gtk2 pkgconf gettext-tools gmake)
 endif
 ifeq ($(shell command -v msgfmt 2>/dev/null),)
-$(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; Slackware 15: paquete gettext-tools)
+$(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; Slackware 15: paquete gettext-tools ; FreeBSD: pkg install gettext-tools)
 endif
 endif
 
@@ -74,19 +79,19 @@ test: tests/test_core
 
 asan:
 	$(CC) -std=gnu99 -D_FILE_OFFSET_BITS=64 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm
+	    $(SAS_CPPFLAGS) -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm $(SAS_LIBS)
 	./tests/test_core_asan
 
 install: $(APP) $(MO)
-	install -Dm755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
-	install -Dm644 data/themes/classic.gtkrc $(DESTDIR)$(DATADIR)/themes/classic.gtkrc
+	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts \
+	  $(DESTDIR)$(PREFIX)/share/applications $(DESTDIR)$(PREFIX)/share/doc/heliographia
+	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
+	install -m 644 data/themes/classic.gtkrc $(DESTDIR)$(DATADIR)/themes/classic.gtkrc
 	for l in $(LINGUAS); do install -d $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/heliographia.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
-	install -d $(DESTDIR)$(DATADIR)/fonts
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
-	install -Dm644 heliographia.desktop $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
-	install -Dm644 README.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/README.md
-	install -Dm644 docs/DISENO.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/DISENO.md
+	install -m 644 heliographia.desktop $(DESTDIR)$(PREFIX)/share/applications/heliographia.desktop
+	install -m 644 README.md docs/DISENO.md $(DESTDIR)$(PREFIX)/share/doc/heliographia/
 	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 	$(MAKE) install-icon
 

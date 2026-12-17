@@ -91,6 +91,15 @@ sudo make install          # o ./heliographia sin instalar
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git`
 
+**FreeBSD** (y GhostBSD), con GNU make:
+
+```sh
+pkg install gtk2 pkgconf gettext-tools gmake git
+gmake
+gmake test
+gmake install              # en /usr/local
+```
+
 **Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
 Makefile usa `$(shell …)`).
 
