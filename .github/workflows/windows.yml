@@ -48,7 +48,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: observatorium/windows/build/${{ env.ARCH }}/root
-          key: windows-deps-${{ env.ARCH }}-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+          key: win7-${{ env.ARCH }}-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
 
       - name: Compilar la pila
         if: steps.deps.outputs.cache-hit != 'true'
@@ -63,7 +63,7 @@ jobs:
           N=$(printf '%s' "$V" | sed 's/[^0-9.].*//')
           set -- $(printf '%s' "$N" | tr '.' ' ')
           VERNUM="${1:-0}.${2:-0}.${3:-0}.$GITHUB_RUN_NUMBER"
-          OUT="$GITHUB_WORKSPACE/$APP-win7-$ARCH-setup.exe"
+          OUT="$GITHUB_WORKSPACE/$APP-win7-setup.exe"
           makensis -V2 -DAPP="$APP" -DNAME="$NAME" -DVERSION="$V" -DVERNUM="$VERNUM" \
             -DSRC="$GITHUB_WORKSPACE/observatorium/windows/build/$ARCH/$APP-win7-$ARCH" \
             -DICON="$GITHUB_WORKSPACE/app/art/icon/$APP.ico" -DOUTFILE="$OUT" app/tools/windows-installer.nsi
@@ -76,7 +76,7 @@ jobs:
         with:
           name: ${{ env.APP }}-windows
           path: |
-            ${{ env.APP }}-win7-${{ env.ARCH }}-setup.exe
+            ${{ env.APP }}-win7-setup.exe
             ${{ env.APP }}-win7-${{ env.ARCH }}.zip
 
       - name: Release «windows»
@@ -87,10 +87,10 @@ jobs:
           cd app
           NOTES="$NAME $VERSION para Windows 7 en adelante (7, 8, 8.1, 10 y 11), armado automáticamente desde main ($(git rev-parse --short HEAD), $(date -u +%Y-%m-%d)).
 
-          - **$APP-win7-$ARCH-setup.exe**: el instalador. Instala en Archivos de programa\\Sculptor Observatorium\\$NAME, con acceso en el menú Inicio y, si se elige, en el escritorio. Se desinstala desde «Agregar o quitar programas»: pregunta si se borran también tus archivos (%LOCALAPPDATA%\\$APP); por omisión, no.
+          - **$APP-win7-setup.exe**: el instalador. Instala en Archivos de programa\\Sculptor Observatorium\\$NAME, con acceso en el menú Inicio y, si se elige, en el escritorio. Se desinstala desde «Agregar o quitar programas»: pregunta si se borran también tus archivos (%LOCALAPPDATA%\\$APP); por omisión, no.
           - **$APP-win7-$ARCH.zip**: la versión portable. Se descomprime en cualquier lugar y se abre bin\\$APP.exe; no instala nada."
           gh release view windows >/dev/null 2>&1 || \
             gh release create windows --prerelease --title "$NAME para Windows" --notes "$NOTES"
           gh release edit windows --title "$NAME $VERSION para Windows" --notes "$NOTES"
-          gh release upload windows --clobber "$GITHUB_WORKSPACE/$APP-win7-$ARCH-setup.exe" \
+          gh release upload windows --clobber "$GITHUB_WORKSPACE/$APP-win7-setup.exe" \
             "$GITHUB_WORKSPACE/$APP-win7-$ARCH.zip"

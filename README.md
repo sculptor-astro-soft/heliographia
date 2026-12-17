@@ -118,7 +118,7 @@ Windows 7 en adelante (7, 8, 8.1, 10 y 11), de 32 bits (anda también en los de 
 [«windows»](https://github.com/sculptor-astro-soft/heliographia/releases/tag/windows), que se rearma solo con cada
 cambio en `main`:
 
-- **[heliographia-win7-i686-setup.exe](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-i686-setup.exe)**,
+- **[heliographia-win7-setup.exe](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-setup.exe)**,
   el instalador: va a `Archivos de programa\Sculptor Observatorium\Heliographia`, con acceso en el menú Inicio
   (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. Pide permiso de administrador. Sale en el
   idioma de Windows (español, inglés, francés o portugués). Para actualizar, se instala encima.

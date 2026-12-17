@@ -6,7 +6,7 @@
 ;
 ;   makensis -DAPP=heliographia -DNAME=Heliographia -DVERSION=0.1 -DVERNUM=0.1.0.0 \
 ;            -DSRC=…/windows/build/i686/heliographia-win7-i686 -DICON=art/icon/heliographia.ico \
-;            -DOUTFILE=heliographia-win7-i686-setup.exe tools/windows-installer.nsi
+;            -DOUTFILE=heliographia-win7-setup.exe tools/windows-installer.nsi
 ;
 ; Instala en «Archivos de programa\Sculptor Observatorium\<Nombre>», con acceso en el menú Inicio (carpeta
 ; «Sculptor Observatorium») y, si se elige, en el escritorio. Queda en «Agregar o quitar programas». El
@@ -28,7 +28,7 @@ RequestExecutionLevel admin
 
 !define SUITE "Sculptor Observatorium"
 !define PUBLISHER "Sculptor Astro Soft"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sculptor ${NAME}"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sculptor Observatorium ${NAME}"
 !define DIR_KEY "Software\Sculptor Astro Soft\${NAME}"
 
 Name "${NAME}"
