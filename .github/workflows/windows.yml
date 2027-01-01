@@ -1,3 +1,9 @@
+# Desde enero de 2027 este archivo no publica nada: en este repo público solo compila, para comprobar que la
+# versión de Windows no se rompe, y no guarda artefactos. Los instaladores los arma y los guarda el repo privado
+# sculptor-astro-soft/windows-builds, que llama a este mismo archivo (workflow_call). No volver a agregar la
+# subida al release «windows» ni artefactos públicos. El Makefile y el script de NSIS siguen acá: son parte del
+# código fuente según la GPL.
+#
 # Windows: comprueba que Heliographia siga compilando para Windows 7 en adelante. Con cada cambio en main y en
 # cada PR arma la pila de GTK2 de observatorium/windows (guardada en caché mientras no cambie), el zip portable con
 # windows/make-app.sh y el instalador con NSIS (tools/windows-installer.nsi), y no publica nada: los instaladores
@@ -6,6 +12,7 @@
 name: Windows
 
 on:
+  workflow_call:   # lo llama sculptor-astro-soft/windows-builds (privado), que guarda los instaladores
   push:
     branches: [main]
   pull_request:
@@ -26,6 +33,7 @@ jobs:
       - name: La app
         uses: actions/checkout@v4
         with:
+          repository: sculptor-astro-soft/heliographia
           path: app
 
       - name: La suite (observatorium/windows)
@@ -67,3 +75,22 @@ jobs:
             -DSRC="$GITHUB_WORKSPACE/observatorium/windows/build/$ARCH/$APP-win7-$ARCH" \
             -DICON="$GITHUB_WORKSPACE/app/art/icon/$APP.ico" -DOUTFILE="$OUT" app/tools/windows-installer.nsi
           ls -l "$OUT" "observatorium/windows/build/$ARCH/$APP-win7-$ARCH.zip"
+
+      # Solo cuando lo llama windows-builds (privado): el instalador y el zip con nombres fijos, como artefacto de
+      # esa corrida. En este repo público no se guarda nada.
+      - name: Para windows-builds
+        if: github.repository == 'sculptor-astro-soft/windows-builds'
+        run: |
+          A="${ARCH:-i686}"
+          mkdir -p dist-ww
+          f=$(ls "$RUNNER_TEMP/$APP-win7-setup.exe" observatorium/windows/build/$A/$APP-*setup*.exe 2>/dev/null | head -1)
+          cp "$f" "dist-ww/$APP-win7-setup.exe"
+          cp "observatorium/windows/build/$A/$APP-win7-$A.zip" dist-ww/
+          ls -l dist-ww
+
+      - name: Artefacto para windows-builds
+        if: github.repository == 'sculptor-astro-soft/windows-builds'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP }}-windows
+          path: dist-ww/
