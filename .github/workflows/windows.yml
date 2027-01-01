@@ -4,12 +4,11 @@
 # subida al release «windows» ni artefactos públicos. El Makefile y el script de NSIS siguen acá: son parte del
 # código fuente según la GPL.
 #
-# Windows: con cada cambio en main se rearma el instalador (y el zip portable) para Windows 7 en adelante y se
-# deja en el release «windows» del repositorio, siempre con el mismo nombre de archivo (el README lo enlaza).
-# En un PR solo se compila y se guarda como artefacto, para probarlo antes de fusionar.
-#
-# Se compila en Linux con MinGW-w64: la pila de GTK2 de observatorium/windows (build-deps.sh, guardada en caché
-# mientras no cambie), el zip con windows/make-app.sh y el instalador con NSIS (tools/windows-installer.nsi).
+# Windows: comprueba que Heliographia siga compilando para Windows 7 en adelante. Con cada cambio en main y en
+# cada PR arma la pila de GTK2 de observatorium/windows (guardada en caché mientras no cambie), el zip portable con
+# windows/make-app.sh y el instalador con NSIS (tools/windows-installer.nsi), y no publica nada: los instaladores
+# se compilan y se guardan aparte (sculptor-astro-soft/windows-builds) y se distribuyen desde el sitio.
+# No agregar acá la subida a un release ni la carga de artefactos.
 name: Windows
 
 on:
@@ -71,19 +70,27 @@ jobs:
           N=$(printf '%s' "$V" | sed 's/[^0-9.].*//')
           set -- $(printf '%s' "$N" | tr '.' ' ')
           VERNUM="${1:-0}.${2:-0}.${3:-0}.$GITHUB_RUN_NUMBER"
-          OUT="$GITHUB_WORKSPACE/$APP-win7-setup.exe"
+          OUT="$RUNNER_TEMP/$APP-win7-setup.exe"
           makensis -V2 -DAPP="$APP" -DNAME="$NAME" -DVERSION="$V" -DVERNUM="$VERNUM" \
             -DSRC="$GITHUB_WORKSPACE/observatorium/windows/build/$ARCH/$APP-win7-$ARCH" \
             -DICON="$GITHUB_WORKSPACE/app/art/icon/$APP.ico" -DOUTFILE="$OUT" app/tools/windows-installer.nsi
-          cp "observatorium/windows/build/$ARCH/$APP-win7-$ARCH.zip" "$GITHUB_WORKSPACE/"
-          echo "VERSION=$V" >> "$GITHUB_ENV"
-          ls -l "$GITHUB_WORKSPACE"/*.exe "$GITHUB_WORKSPACE"/*.zip
+          ls -l "$OUT" "observatorium/windows/build/$ARCH/$APP-win7-$ARCH.zip"
 
-      - name: Guardar como artefacto
-        if: github.repository == 'sculptor-astro-soft/windows-builds'   # en el repo público no se guarda nada
+      # Solo cuando lo llama windows-builds (privado): el instalador y el zip con nombres fijos, como artefacto de
+      # esa corrida. En este repo público no se guarda nada.
+      - name: Para windows-builds
+        if: github.repository == 'sculptor-astro-soft/windows-builds'
+        run: |
+          A="${ARCH:-i686}"
+          mkdir -p dist-ww
+          f=$(ls "$RUNNER_TEMP/$APP-win7-setup.exe" observatorium/windows/build/$A/$APP-*setup*.exe 2>/dev/null | head -1)
+          cp "$f" "dist-ww/$APP-win7-setup.exe"
+          cp "observatorium/windows/build/$A/$APP-win7-$A.zip" dist-ww/
+          ls -l dist-ww
+
+      - name: Artefacto para windows-builds
+        if: github.repository == 'sculptor-astro-soft/windows-builds'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APP }}-windows
-          path: |
-            ${{ env.APP }}-win7-setup.exe
-            ${{ env.APP }}-win7-${{ env.ARCH }}.zip
+          path: dist-ww/
