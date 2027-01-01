@@ -54,32 +54,26 @@ liviana: tiene en memoria un solo cuadro por vez.
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | el instalador, en la [página oficial](https://sculptor-astro.net/escritorio/heliographia.html) ([más abajo](#windows-7-8-81-10-y-11)), o [compilando](#windows-7-8-81-10-y-11) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh heliographia`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Windows 7 en adelante (7, 8, 8.1, 10 y 11), de 32 bits (anda también en los de 64). Se baja del release
-[«windows»](https://github.com/sculptor-astro-soft/heliographia/releases/tag/windows), que se rearma solo con cada
-cambio en `main`:
-
-- **[heliographia-win7-setup.exe](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-setup.exe)**,
-  el instalador: va a `Archivos de programa\Sculptor Observatorium\Heliographia`, con acceso en el menú Inicio
-  (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. Pide permiso de administrador. Sale en el
-  idioma de Windows (español, inglés, francés o portugués). Para actualizar, se instala encima.
-- **[heliographia-win7-i686.zip](https://github.com/sculptor-astro-soft/heliographia/releases/download/windows/heliographia-win7-i686.zip)**,
-  la versión portable: se descomprime en cualquier carpeta (también un pendrive) y se abre `bin\heliographia.exe`.
-  No instala nada. `pruebas.cmd` corre las pruebas del núcleo.
+Windows 7 en adelante (7, 8, 8.1, 10 y 11), de 32 bits (funciona también en los de 64). El instalador ya compilado
+se obtiene en la [página oficial](https://sculptor-astro.net/escritorio/heliographia.html), solo o dentro del de la
+suite Sculptor Observatorium (se eligen las apps). Va a `Archivos de programa\Sculptor Observatorium\Heliographia`,
+con acceso en el menú Inicio (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. Pide permiso de
+administrador. Sale en el idioma de Windows (español, inglés, francés o portugués). Para actualizar, se instala
+encima.
 
 Trae su propio GTK 2, no hace falta nada más. Tus archivos quedan en `%LOCALAPPDATA%\heliographia`.
 
-Para armarlo desde Linux, con MinGW-w64: `windows/build-deps.sh` y `windows/make-app.sh heliographia` de
-[observatorium](https://github.com/sculptor-astro-soft/observatorium) dan el zip, y
-`tools/windows-installer.nsi` (NSIS, `makensis`) el instalador; los pasos están en `.github/workflows/windows.yml`.
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+**Compilarlo desde el código**, en Linux con MinGW-w64: `windows/build-deps.sh` y `windows/make-app.sh heliographia`
+de [observatorium](https://github.com/sculptor-astro-soft/observatorium) dan la versión portable (un zip que se
+descomprime en cualquier carpeta y se abre con `bin\heliographia.exe`; `pruebas.cmd` corre las pruebas del núcleo),
+y `tools/windows-installer.nsi` (NSIS, `makensis`) el instalador. Los pasos están en `.github/workflows/windows.yml`,
+que en cada cambio comprueba que todo siga compilando.
 
 ### Con la suite
 
