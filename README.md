@@ -49,7 +49,7 @@ liviana: tiene en memoria un solo cuadro por vez.
 - **Sello** (C): cierra la observación. Después solo se agregan notas (A), cada una con su fecha.
 - **Fichas** con la miniatura del disco dibujado, agrupables por fecha, instrumento, banda o rotación de Carrington.
 - **Una tecla por control.** F1 las lista.
-- **Guía de uso** en el menú Ayuda, en español e inglés. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 
 ## Instalar
 

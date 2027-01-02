@@ -1,0 +1,78 @@
+# Guia de uso do Heliographia
+
+## Apresentação
+
+O Heliographia é um programa para a contagem de manchas solares e o cálculo do número de Wolf a partir de imagens do Sol. Destina-se a telescópios de distância focal longa, nos quais o disco solar não cabe inteiro no sensor. Cada observação é composta por várias imagens que cobrem as regiões com manchas; o programa posiciona cada uma sobre o disco, de modo que nenhuma mancha seja contada mais de uma vez.
+
+A observação do Sol, visual ou fotográfica, exige um filtro solar certificado colocado à frente da objetiva.
+
+## Configuração do instrumento
+
+Antes da primeira observação, o instrumento deve ser definido em **Observação → Instrumentos**. Um instrumento é a combinação de um telescópio, uma câmera e um filtro. A partir da distância focal e do tamanho do pixel, o programa determina a escala da imagem e, com ela, o tamanho que o disco deve ter em cada quadro.
+
+Cada instrumento inclui o coeficiente pessoal do número de Wolf. Seu valor inicial é 1, e ele é ajustado quando houver observações suficientes para compará-las com os valores oficiais.
+
+O mesmo telescópio, usado com outra câmera ou outro filtro, constitui um instrumento diferente.
+
+## Nova observação
+
+O comando **Arquivo → Nova observação** (tecla `N`) solicita o instrumento e a data e hora da sessão. Quando as imagens são arquivos FITS com a hora registrada, ela é obtida deles.
+
+Todas as imagens de uma observação devem provir do mesmo instrumento. Se uma imagem não corresponder ao instrumento escolhido, o programa a recusa e informa o motivo.
+
+## Importação de imagens
+
+O comando **Arquivo → Importar imagens** (tecla `I`) incorpora as imagens da sessão. São aceitos os formatos FITS, PNG, JPG, TIFF e BMP. Cada imagem aparece como um quadro na lista à esquerda; as teclas `Tab` e `Shift+Tab` permitem percorrê-los.
+
+## Empilhamento de vídeos
+
+O comando **Arquivo → Empilhar um vídeo** (tecla `V`) processa um vídeo SER ou AVI, ou uma pasta com uma sequência de imagens. O programa seleciona os melhores quadros de cada região do disco e os combina em uma única imagem, que é acrescentada à observação como mais um quadro. O método é o mesmo usado pelo Planetographia.
+
+Junto com o empilhamento é mantida uma versão realçada, na qual os poros pequenos ficam mais visíveis. A tecla `W` alterna entre as duas. A versão realçada serve apenas para inspeção e marcação: a detecção do limbo e a contagem são feitas sempre sobre o empilhamento original.
+
+## Posicionamento das imagens no disco
+
+Para combinar as imagens, o programa precisa saber qual região do disco cada uma cobre. Para isso detecta o limbo: a tecla `L` o procura no quadro atual e `Shift+L` em todos os quadros. Basta que um arco da borda esteja visível.
+
+As teclas `1` e `2` alternam entre a vista **Quadro**, que mostra a imagem isolada, e a vista **Disco**, que mostra o Sol inteiro com cada imagem em sua posição. Na lista, cada quadro indica como foi posicionado: pelo limbo, manualmente ou ainda sem posição.
+
+As imagens do centro do disco, nas quais o limbo não é visível, são posicionadas manualmente: na vista Disco, desloca-se o contorno até que as manchas coincidam com as dos quadros vizinhos.
+
+## Marcação de manchas e grupos
+
+A tecla `M` ativa o modo de marcação; `Esc` o desativa.
+
+- Um clique marca uma mancha com umbra.
+- `Shift` e clique marca um poro.
+- O botão direito apaga a marca sob o cursor.
+- `G` faz com que o clique seguinte inicie um grupo novo.
+- `U` une o grupo selecionado a outro; `R` renumera os grupos da esquerda para a direita.
+- `X` ou `Delete` apagam a mancha selecionada.
+
+As marcas são registradas em coordenadas do disco, e não da imagem. Por isso, uma mancha marcada em um quadro aparece em todos os que a contêm e é contada uma única vez.
+
+As teclas `+` e `−`, ou a roda do mouse, alteram a ampliação; `0` restaura o enquadramento.
+
+## Número de Wolf
+
+A contagem é exibida permanentemente na parte inferior da janela: número de grupos, número de manchas e número de Wolf com o coeficiente do instrumento. Ela é atualizada a cada marca.
+
+## Selagem e notas
+
+Concluída a marcação, a tecla `C` sela a observação. As marcas de uma observação selada não podem mais ser alteradas; apenas notas podem ser acrescentadas (tecla `A`), cada uma com sua data. O critério e o formato são os mesmos do aplicativo Wolf Counter.
+
+## Fichas
+
+Cada observação é guardada como uma ficha com uma miniatura do disco. As fichas podem ser agrupadas por data, instrumento, filtro ou rotação solar.
+
+## Teclas
+
+A maioria dos comandos tem uma tecla atribuída, indicada ao lado de cada opção do menu. A tecla `F1` mostra a lista completa. As teclas de uma só letra não têm efeito durante a digitação em um campo de texto.
+
+## Localização dos arquivos
+
+As observações são guardadas na pasta do usuário: no GNU/Linux e no BSD, em `~/.local/share/heliographia`; no Windows, em `%LOCALAPPDATA%\heliographia`. Cada observação ocupa uma pasta com a ficha, os quadros, as marcas e a miniatura. O idioma e o perfil do observador são comuns a todos os programas da suíte.
+
+## Comunicação de problemas
+
+O programa está em versão alfa. Erros ou resultados anômalos podem ser comunicados a info@sculptor-astro.net ou no repositório do GitHub, com uma descrição do problema e, se possível, a imagem que o causou.
