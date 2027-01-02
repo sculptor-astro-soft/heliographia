@@ -405,6 +405,10 @@ void hg_keys_dialog(App *a)
     g_string_free(s, TRUE);
 }
 
+/* La guía de uso: docs/ayuda/<idioma>.txt, metida en el programa por tools/make_help.sh. */
+#include "help_text.h"
+void hg_help_dialog(App *a) { help_show(GTK_WINDOW(a->win), HELP_DOCS); }
+
 void hg_about_dialog(App *a)
 {
     const AboutText t = { "heliographia", "Heliographia", HG_VERSION,

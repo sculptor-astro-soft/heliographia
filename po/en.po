@@ -1784,3 +1784,9 @@ msgstr "Starting…"
 #: src/splash.c:234
 msgid "Listo."
 msgstr "Ready."
+
+msgid "_Guía de uso"
+msgstr "_User guide"
+
+msgid "Guía de uso"
+msgstr "User guide"

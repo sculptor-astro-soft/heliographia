@@ -1,0 +1,80 @@
+# Guía de uso de Heliographia
+
+## Para qué sirve
+
+Heliographia sirve para contar manchas solares y sacar el número de Wolf a partir de tus fotos del Sol. Está pensada para telescopios de focal larga, donde el disco no entra entero en la cámara: la observación se arma con varias fotos que cubren las zonas con manchas, y el programa las ubica sobre el disco para que ninguna mancha se cuente dos veces.
+
+Nunca mires ni fotografíes el Sol sin un filtro solar certificado delante del objetivo.
+
+## Primero, el instrumento
+
+Antes de la primera observación hay que cargar el instrumento, en **Observación → Instrumentos**. Un instrumento es una combinación de telescopio, cámara y filtro. Con la focal y el tamaño del píxel el programa sabe la escala de la imagen, y con eso calcula qué tamaño tiene que tener el disco en cada foto.
+
+Cada instrumento lleva también su coeficiente personal para el número de Wolf. Al principio queda en 1; cuando tengas suficientes observaciones para compararlas con los valores oficiales, se ajusta.
+
+Si usás el mismo telescopio con otra cámara o con otro filtro, cargalo como otro instrumento.
+
+## Una observación nueva
+
+Con `N` (o **Archivo → Nueva observación**) se elige el instrumento y la fecha y hora de la sesión. Si las fotos son FITS y traen la hora, se toma de ahí.
+
+Todas las imágenes de una observación tienen que ser del mismo instrumento. Si al importar una no coincide, el programa la rechaza y lo avisa: otra cámara o otro telescopio es otra observación.
+
+## Importar las imágenes
+
+Con `I` se agregan las fotos de la sesión. Lee FITS, PNG, JPG, TIFF y BMP. Cada imagen aparece como un cuadro en la lista de la izquierda; con `Tab` y `Mayús+Tab` se pasa de uno a otro.
+
+Si en vez de fotos tenés un video, se apila: mirá la sección siguiente.
+
+## Apilar un video
+
+Con `V` se elige un video SER o AVI, o una carpeta con una secuencia de imágenes. El programa se queda con los mejores cuadros de cada zona del disco y los suma en una sola imagen, que entra a la observación como un cuadro más. Usa el mismo método que Planetographia.
+
+Además del apilado, guarda una versión realzada que deja ver mejor los poros chicos. Con `W` se cambia entre las dos. La versión realzada es solo para mirar y marcar: el borde del disco y la cuenta se hacen siempre sobre el apilado sin realzar.
+
+## Ubicar cada imagen en el disco
+
+Para juntar las fotos, el programa necesita saber en qué parte del Sol cae cada una. Lo hace buscando el borde del disco: `L` lo busca en el cuadro que estás viendo y `Mayús+L` en todos. Alcanza con que se vea un pedazo del borde.
+
+Con `1` y `2` se pasa de la vista **Cuadro**, la foto sola, a la vista **Disco**, el Sol entero con cada foto en su lugar. En la lista, cada cuadro dice cómo quedó ubicado: por el borde, a mano o todavía sin ubicar.
+
+Las fotos del centro del disco, donde no se ve el borde, se ubican a mano: en la vista Disco se arrastra su contorno hasta que las manchas coincidan con las de los cuadros vecinos.
+
+## Marcar manchas y grupos
+
+Con `M` se entra al modo marcar, y con `Esc` se sale.
+
+- Un clic marca una mancha con umbra.
+- `Mayús` y clic marca un poro.
+- El clic derecho borra la marca que está debajo.
+- `G` hace que el próximo clic empiece un grupo nuevo.
+- `U` une el grupo elegido con otro, y `R` renumera los grupos de izquierda a derecha.
+- `X` o `Supr` borran la mancha seleccionada.
+
+Las marcas quedan guardadas sobre el disco, no sobre la foto. Por eso una mancha marcada en un cuadro aparece en todos los que la muestran, y cuenta una sola vez.
+
+Para acercar y alejar se usan `+`, `−` y la rueda del mouse; `0` vuelve a encuadrar.
+
+## El número de Wolf
+
+La cuenta está siempre a la vista, abajo: la cantidad de grupos, la de manchas y el número de Wolf con el coeficiente del instrumento. Se actualiza con cada marca.
+
+## Sellar y agregar notas
+
+Cuando terminaste de marcar, `C` sella la observación. Una observación sellada ya no cambia: se pueden agregar notas con `A`, cada una con su fecha, pero no mover ni borrar marcas. Es la misma idea que en la app Wolf Counter, y las dos usan el mismo formato.
+
+## Las fichas
+
+Cada observación queda como una ficha con una miniatura del disco dibujado. Las fichas se pueden agrupar por fecha, por instrumento, por filtro o por rotación solar.
+
+## Teclas
+
+Casi todo tiene una tecla de una letra, que se muestra al lado de cada opción del menú. `F1` abre la lista completa. Las teclas de una letra no hacen nada mientras se escribe en un cuadro de texto.
+
+## Dónde quedan tus archivos
+
+Las observaciones se guardan en tu carpeta personal: en GNU/Linux y BSD, en `~/.local/share/heliographia`; en Windows, en `%LOCALAPPDATA%\heliographia`. Cada observación es una carpeta con la ficha, los cuadros, las marcas y la miniatura. El idioma y el perfil del observador se comparten con los demás programas de la suite.
+
+## Si algo no anda
+
+El programa está en versión alfa. Si algo falla o da un resultado raro, escribí a info@sculptor-astro.net o abrí un aviso en el repositorio de GitHub, con una descripción de lo que pasó y, si podés, la foto que lo produjo.

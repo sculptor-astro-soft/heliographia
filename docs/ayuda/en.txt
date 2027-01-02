@@ -1,0 +1,80 @@
+# Heliographia user guide
+
+## What it is for
+
+Heliographia counts sunspots and works out the Wolf number from your photos of the Sun. It is made for long-focus telescopes, where the disc does not fit in the camera: an observation is built from several photos that cover the areas with spots, and the program places them on the disc so no spot is counted twice.
+
+Never look at or photograph the Sun without a certified solar filter in front of the objective.
+
+## First, the instrument
+
+Before the first observation you need to enter the instrument, in **Observation → Instruments**. An instrument is a combination of telescope, camera and filter. From the focal length and the pixel size the program knows the image scale, and from that it works out how big the disc should be in each photo.
+
+Each instrument also carries its personal coefficient for the Wolf number. At first it is 1; once you have enough observations to compare with the official values, you adjust it.
+
+If you use the same telescope with another camera or another filter, enter it as another instrument.
+
+## A new observation
+
+With `N` (or **File → New observation**) you pick the instrument and the date and time of the session. If the photos are FITS files with the time in them, it is taken from there.
+
+All the images of an observation must come from the same instrument. If one does not match when you import it, the program rejects it and tells you: another camera or telescope is another observation.
+
+## Importing the images
+
+`I` adds the photos of the session. It reads FITS, PNG, JPG, TIFF and BMP. Each image shows up as a frame in the list on the left; `Tab` and `Shift+Tab` move from one to the next.
+
+If you have a video instead of photos, stack it: see the next section.
+
+## Stacking a video
+
+`V` picks a SER or AVI video, or a folder with an image sequence. The program keeps the best frames for each area of the disc and adds them into a single image, which joins the observation as one more frame. It uses the same method as Planetographia.
+
+Besides the stack, it keeps a sharpened version where small pores are easier to see. `W` switches between the two. The sharpened version is only for looking and marking: the edge of the disc and the count always use the plain stack.
+
+## Placing each image on the disc
+
+To put the photos together, the program needs to know which part of the Sun each one shows. It does that by finding the edge of the disc: `L` looks for it in the frame you are viewing and `Shift+L` in all of them. A short piece of edge is enough.
+
+`1` and `2` switch between the **Frame** view, the photo on its own, and the **Disc** view, the whole Sun with each photo in place. In the list, each frame says how it was placed: by the edge, by hand, or not placed yet.
+
+Photos from the middle of the disc, where no edge shows, are placed by hand: in the Disc view you drag their outline until the spots line up with those of the neighbouring frames.
+
+## Marking spots and groups
+
+`M` starts marking mode, and `Esc` leaves it.
+
+- A click marks a spot with an umbra.
+- `Shift` and click marks a pore.
+- A right click deletes the mark under it.
+- `G` makes the next click start a new group.
+- `U` merges the chosen group with another, and `R` renumbers the groups from left to right.
+- `X` or `Delete` removes the selected spot.
+
+Marks are stored on the disc, not on the photo. That is why a spot marked in one frame shows up in every frame that contains it, and counts only once.
+
+To zoom in and out use `+`, `−` and the mouse wheel; `0` fits the image again.
+
+## The Wolf number
+
+The count is always visible at the bottom: the number of groups, the number of spots and the Wolf number with the instrument's coefficient. It updates with every mark.
+
+## Sealing and adding notes
+
+When you are done marking, `C` seals the observation. A sealed observation no longer changes: you can add notes with `A`, each with its date, but marks cannot be moved or deleted. It is the same idea as in the Wolf Counter app, and both use the same format.
+
+## The cards
+
+Each observation is kept as a card with a thumbnail of the drawn disc. Cards can be grouped by date, instrument, filter or solar rotation.
+
+## Keys
+
+Almost everything has a one-letter key, shown next to each menu option. `F1` opens the full list. One-letter keys do nothing while you are typing in a text box.
+
+## Where your files are
+
+Observations are saved in your personal folder: on GNU/Linux and BSD, in `~/.local/share/heliographia`; on Windows, in `%LOCALAPPDATA%\heliographia`. Each observation is a folder with the card, the frames, the marks and the thumbnail. The language and the observer profile are shared with the other programs of the suite.
+
+## If something goes wrong
+
+The program is in alpha. If something fails or gives an odd result, write to info@sculptor-astro.net or open an issue in the GitHub repository, with a description of what happened and, if you can, the photo that caused it.
