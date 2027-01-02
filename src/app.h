@@ -50,6 +50,7 @@ typedef struct {
 void hg_instruments_dialog(App *a);
 int  hg_new_obs_dialog(App *a);          /* 1 si se creó y abrió */
 void hg_keys_dialog(App *a);
+void hg_help_dialog(App *a);
 void hg_about_dialog(App *a);
 void hg_note_dialog(App *a);
 void hg_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));

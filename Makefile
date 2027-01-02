@@ -47,7 +47,7 @@ APP  = heliographia
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
        core/json.o core/ephem.o core/limb.o core/obs.o \
        core/video.o core/fft.o core/stack.o core/surface.o core/enhance.o core/solarstack.o core/sas_compat.o
-SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/sculptor_icons.o src/hg_icons.o src/app.o
+SRC  = src/frameimg.o src/session.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/help.o src/sculptor_icons.o src/hg_icons.o src/app.o
 
 all: $(APP) $(MO)
 
@@ -56,6 +56,12 @@ $(APP): $(CORE) $(SRC)
 
 core/%.o: core/%.c core/*.h
 	$(CC) $(CFLAGS) $(I18N) -c -o $@ $<
+
+# La guía de uso (docs/ayuda/*.txt) va dentro del programa: ver src/help.h.
+src/help_text.h: docs/ayuda/*.txt tools/make_help.sh
+	sh tools/make_help.sh
+
+src/dialogs.o: src/help_text.h
 
 src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CFLAGS) -Wno-deprecated-declarations -DDATADIR='"$(DATADIR)"' $(I18N) $(GTK_CFLAGS) -c -o $@ $<
@@ -146,6 +152,8 @@ $(WB)/test_core.exe: tests/test_core.c $(WCORE)
 $(WB)/core/%.o: core/%.c core/*.h
 	@mkdir -p $(dir $@)
 	$(WINHOST)-gcc $(WCFLAGS) $(I18N) -c -o $@ $<
+
+$(WB)/src/dialogs.o: src/help_text.h
 
 $(WB)/src/%.o: src/%.c src/*.h core/*.h
 	@mkdir -p $(dir $@)

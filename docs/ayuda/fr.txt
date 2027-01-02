@@ -1,0 +1,78 @@
+# Guide d’utilisation de Heliographia
+
+## Présentation
+
+Heliographia est un programme de comptage des taches solaires et de calcul du nombre de Wolf à partir d’images du Soleil. Il est destiné aux télescopes à longue focale, dans lesquels le disque solaire n’entre pas en entier sur le capteur. Chaque observation se compose de plusieurs images couvrant les régions tachées ; le programme place chacune d’elles sur le disque, de sorte qu’aucune tache n’est comptée plus d’une fois.
+
+L’observation du Soleil, visuelle ou photographique, exige un filtre solaire certifié placé devant l’objectif.
+
+## Configuration de l’instrument
+
+Avant la première observation, l’instrument doit être défini dans **Observation → Instruments**. Un instrument est la combinaison d’un télescope, d’une caméra et d’un filtre. À partir de la focale et de la taille du pixel, le programme détermine l’échelle de l’image et, par conséquent, la taille que doit avoir le disque dans chaque image.
+
+Chaque instrument comporte le coefficient personnel du nombre de Wolf. Sa valeur initiale est 1 ; il est ajusté lorsque les observations sont assez nombreuses pour être comparées aux valeurs officielles.
+
+Le même télescope utilisé avec une autre caméra ou un autre filtre constitue un instrument distinct.
+
+## Nouvelle observation
+
+La commande **Fichier → Nouvelle observation** (touche `N`) demande l’instrument ainsi que la date et l’heure de la séance. Lorsque les images sont des fichiers FITS qui contiennent l’heure, celle-ci en est tirée.
+
+Toutes les images d’une observation doivent provenir du même instrument. Si une image ne correspond pas à l’instrument choisi, le programme la refuse et en indique la raison.
+
+## Importation des images
+
+La commande **Fichier → Importer des images** (touche `I`) ajoute les images de la séance. Les formats FITS, PNG, JPG, TIFF et BMP sont acceptés. Chaque image figure dans la liste de gauche ; les touches `Tab` et `Maj+Tab` permettent de les parcourir.
+
+## Empilement de vidéos
+
+La commande **Fichier → Empiler une vidéo** (touche `V`) traite une vidéo SER ou AVI, ou un dossier contenant une séquence d’images. Le programme retient les meilleures images de chaque région du disque et les combine en une seule, qui s’ajoute à l’observation. La méthode est celle de Planetographia.
+
+Une version accentuée est conservée avec l’empilement ; les petits pores y sont plus visibles. La touche `W` passe de l’une à l’autre. La version accentuée sert uniquement à l’examen et au marquage : la détection du limbe et le comptage utilisent toujours l’empilement d’origine.
+
+## Placement des images sur le disque
+
+Pour combiner les images, le programme doit connaître la région du disque que couvre chacune d’elles. Il détecte pour cela le limbe : la touche `L` le recherche dans l’image courante et `Maj+L` dans toutes les images. Un arc visible du bord suffit.
+
+Les touches `1` et `2` font passer de la vue **Image**, qui montre l’image seule, à la vue **Disque**, qui montre le Soleil entier avec chaque image à sa place. Dans la liste, chaque image indique la manière dont elle a été placée : par le limbe, à la main, ou pas encore placée.
+
+Les images du centre du disque, où le limbe n’est pas visible, se placent à la main : dans la vue Disque, on déplace leur contour jusqu’à ce que les taches coïncident avec celles des images voisines.
+
+## Marquage des taches et des groupes
+
+La touche `M` active le mode de marquage ; `Échap` le désactive.
+
+- Un clic marque une tache avec ombre.
+- `Maj` et clic marque un pore.
+- Le bouton droit supprime la marque située sous le pointeur.
+- `G` fait commencer un nouveau groupe au clic suivant.
+- `U` fusionne le groupe sélectionné avec un autre ; `R` renumérote les groupes de gauche à droite.
+- `X` ou `Suppr` suppriment la tache sélectionnée.
+
+Les marques sont enregistrées en coordonnées du disque et non de l’image. C’est pourquoi une tache marquée dans une image apparaît dans toutes celles qui la contiennent et n’est comptée qu’une fois.
+
+Les touches `+` et `−`, ou la molette de la souris, modifient le grossissement ; `0` rétablit le cadrage.
+
+## Nombre de Wolf
+
+Le comptage est affiché en permanence en bas de la fenêtre : nombre de groupes, nombre de taches et nombre de Wolf avec le coefficient de l’instrument. Il est mis à jour à chaque marque.
+
+## Scellement et notes
+
+Une fois le marquage terminé, la touche `C` scelle l’observation. Les marques d’une observation scellée ne peuvent plus être modifiées ; seules des notes peuvent être ajoutées (touche `A`), chacune avec sa date. Le principe et le format sont les mêmes que dans l’application Wolf Counter.
+
+## Fiches
+
+Chaque observation est conservée sous forme de fiche avec une miniature du disque. Les fiches peuvent être regroupées par date, instrument, filtre ou rotation solaire.
+
+## Touches
+
+La plupart des commandes disposent d’une touche, indiquée à côté de chaque option du menu. La touche `F1` affiche la liste complète. Les touches d’une seule lettre sont sans effet pendant la saisie dans un champ de texte.
+
+## Emplacement des fichiers
+
+Les observations sont enregistrées dans le dossier de l’utilisateur : sous GNU/Linux et BSD, dans `~/.local/share/heliographia` ; sous Windows, dans `%LOCALAPPDATA%\heliographia`. Chaque observation occupe un dossier contenant la fiche, les images, les marques et la miniature. La langue et le profil de l’observateur sont communs à tous les programmes de la suite.
+
+## Signalement des problèmes
+
+Le programme est en version alpha. Les erreurs ou résultats anormaux peuvent être signalés à info@sculptor-astro.net ou dans le dépôt GitHub, avec une description du problème et, si possible, l’image qui l’a provoqué.

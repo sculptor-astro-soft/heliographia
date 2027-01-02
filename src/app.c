@@ -1187,6 +1187,7 @@ CB(seal, act_seal(a))
 CB(note, hg_note_dialog(a))
 CB(instruments, hg_instruments_dialog(a))
 CB(keys, hg_keys_dialog(a))
+CB(help, hg_help_dialog(a))
 CB(about, hg_about_dialog(a))
 CB(view_frame, set_view(a, VIEW_FRAME))
 CB(view_disk, set_view(a, VIEW_DISK))
@@ -1412,6 +1413,7 @@ static void build(App *a)
     gtk_menu_shell_append(GTK_MENU_SHELL(m), th);
     menu_item(m, _("_Idioma…"), NULL, G_CALLBACK(cb_language), a);
     m = submenu(bar, _("Ay_uda"));
+    menu_item(m, _("_Guía de uso"), NULL, G_CALLBACK(cb_help), a);
     menu_item(m, _("_Teclas"), "F1", G_CALLBACK(cb_keys), a);
     menu_item(m, _("_Acerca de Heliographia"), NULL, G_CALLBACK(cb_about), a);
     gtk_box_pack_start(GTK_BOX(vb), bar, FALSE, FALSE, 0);
